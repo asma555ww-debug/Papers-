@@ -13,6 +13,7 @@
 | `Wind-Wavelet-Analysis.docx` | An Adaptive Multiscale Wavelet Framework for Analyzing Observed Wind Speed Dynamics: Detecting Structural Shifts, Multiband Fluctuations, and Seasonal Variability with Reliable Uncertainty Quantification |
 | `Fractional-Evolution-Solver.docx` | Adaptive Wavelet-Based Solver for Multidimensional Fractional Evolution Equations with a Posteriori Error Estimates |
 | `Inverse-Problems-Regularization.docx` | A Regularization Framework for Nonlinear Ill-Posed Inverse Problems with Adaptive Regularization Parameter Choice |
+| `Paper3_Structure_Preserving_Reaction_Diffusion.docx` | Structure-Preserving Numerical Framework for Nonlinear Reaction-Diffusion Systems |
 
 جميع المعادلات في ملفات Word مكتوبة بصيغة `OMML` الأصلية في Word، فتظهر بمنظر رياضي احترافي وقابلة للتحرير مباشرة من محرر المعادلات في Word.
 

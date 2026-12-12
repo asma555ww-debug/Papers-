@@ -5,11 +5,11 @@
 | Symbol | Meaning |
 |---|---|
 | $\mathbb{N}, \mathbb{Z}, \mathbb{Q}, \mathbb{R}, \mathbb{C}$ | standard number systems |
-| $\overline{\mathbb{R}}$ | ℝ together with $\pm\infty$ |
+| $\overline{\mathbb{R}}$ | \mathbb{R} together with $\pm\infty$ |
 | $\sup, \inf, \limsup, \liminf$ | suprema, infima, limits superior and inferior |
 | $\chi_E, \mathbf{1}_E$ | indicator function of $E$ |
 | $m, m^*$ | Lebesgue measure, outer measure |
-| $\mathcal{B}, \mathcal{L}$ | Borel and Lebesgue σ-algebras |
+| $\mathcal{B}, \mathcal{L}$ | Borel and Lebesgue $\sigma$-algebras |
 | a.e. | almost everywhere |
 | $\|f\|_p, \|f\|_\infty$ | $L^p$ and essential-supremum norms |
 | $C[a,b], C^1, C_c$ | continuous, continuously differentiable, compactly supported |
@@ -21,7 +21,7 @@
 
 ## Appendix B: Greek Letters
 
-$\alpha$ — angle / index; $\beta$ — parameter; $\Gamma, \gamma$ — curves; $\delta$ — tolerance; $\varepsilon$ — small quantity; $\theta$ — angle; $\lambda$ — eigenvalue / parameter; $\mu$ — measure; $\xi, \eta$ — intermediate points; $\pi$ — the constant; $\rho$ — metric; $\sigma$ — σ-algebra / homogeneity; $\varphi, \phi$ — test functions; $\chi$ — indicator; $\psi$ — wavelet / test function; $\Omega$ — domain; $\omega$ — modulus of continuity.
+$\alpha$ — angle / index; $\beta$ — parameter; $\Gamma, \gamma$ — curves; $\delta$ — tolerance; $\varepsilon$ — small quantity; $\theta$ — angle; $\lambda$ — eigenvalue / parameter; $\mu$ — measure; $\xi, \eta$ — intermediate points; $\pi$ — the constant; $\rho$ — metric; $\sigma$ — $\sigma$-algebra / homogeneity; $\varphi, \phi$ — test functions; $\chi$ — indicator; $\psi$ — wavelet / test function; $\Omega$ — domain; $\omega$ — modulus of continuity.
 
 ## Appendix C: Glossary of English–Arabic Terms
 
@@ -60,7 +60,7 @@ $\alpha$ — angle / index; $\beta$ — parameter; $\Gamma, \gamma$ — curves; 
 | Riemann integral | تكامل ريمان |
 | separability | الانفصالية |
 | sequence / series | متتالية / متسلسلة |
-| σ-algebra | طور سيجما |
+| $\sigma$-algebra | طور سيجما |
 | simple function | دالة بسيطة |
 | Stone–Weierstrass | نظرية ستون–فايرشتراس |
 | supremum | الحد الأعلى الأصغري |

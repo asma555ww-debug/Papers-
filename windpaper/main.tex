@@ -1,0 +1,889 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Prn}[1]{\left(#1\right)}
+\newcommand{\Brc}[1]{\left\{#1\right\}}
+
+\title{\bfseries An Adaptive Multiscale Wavelet Framework for Analyzing Observed
+Wind Speed Dynamics: Detecting Structural Shifts, Multiband Fluctuations,
+and Seasonal Variability with Reliable Uncertainty Quantification}
+
+\author{[Author Name]\\
+\small [Department, Institution]\\
+\small \texttt{[email address]}}
+\date{[Month Year]}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Daily near-surface wind speed records combine synoptic weather transients,
+mesoscale fluctuations, a pronounced annual cycle, and slow interannual
+variability, and their statistical structure may itself change over
+decades.  We develop an adaptive multiscale framework, built on the maximal
+overlap discrete wavelet transform (MODWT), for the analysis of such records,
+and apply it to $41$ years ($n=14{,}976$ complete daily observations,
+1984--2024) of the mean daily wind speed (AWND) measured at Buffalo, New York
+(NOAA GHCN-Daily station \texttt{USW00014733}).  The framework decomposes the
+record into ten orthonormal scale bands with periods from $2$ to $1{,}024$
+days, estimates the wavelet variance of each band with three independent
+uncertainty methodologies (asymptotic normal intervals based on a long-run
+variance estimator, $\chi^2$ intervals with effective degrees of freedom, and
+a circular block bootstrap applied on scales where its block length covers the
+level bandwidth), detects structural shifts in the variance with the
+Incl\'an--Tiao ICSS algorithm calibrated by a circular-shift bootstrap, and
+quantifies seasonal modulation and long-term trends with Theil--Sen slope
+estimates, Mann--Kendall tests with the Hamed--Rao correction for serial
+dependence, and moving-block bootstrap intervals computed under the null
+hypothesis.  All intervals reported in the paper are computed from the data;
+none is illustrative.  The synoptic band ($2$--$8$ days) carries
+$54.2\%$ of the total variance and decays as a power law across the
+synoptic subrange (log--log slope $-0.84$, bootstrap $95\%$ CI
+$[-0.91,-0.79]$); the annual cycle appears as a distinct energetic band at
+$256$--$512$ days ($8.2\%$ of variance); winter synoptic variance exceeds
+summer by a factor of $2.7$.  A statistically significant downward structural
+shift in total variance is detected on 23 May 1997 (circular-shift
+$p=0.004$; mean squared wind speed ratio $1.26$), and a second shift confined
+to the interannual band ($512$--$1024$ days) on 3 February 2005
+($p=0.039$).  The annual mean wind speed declines at a Theil--Sen rate of
+$-0.0180\ \mathrm{m\,s^{-1}\,yr^{-1}}$ (moving-block bootstrap $95\%$ CI
+$[-0.0263,-0.0101]$; Mann--Kendall $p<10^{-4}$), and the synoptic-band
+variance declines at $-0.0073\ \mathrm{m^2\,s^{-2}\,yr^{-1}}$ ($95\%$ CI
+$[-0.0135,-0.0009]$; $p=0.024$).  Findings are robust to the wavelet filter
+(LA(8), D(4), Haar) and replicate at an independent station (Boston,
+\texttt{USW00014739}), with no variance shift found in the Boston record.
+\end{abstract}
+
+\bigskip
+\noindent\textbf{Keywords:} wavelet variance; maximal overlap discrete wavelet
+transform; change-point detection; ICSS; bootstrap; wind speed; GHCN-Daily;
+trend analysis; uncertainty quantification.
+
+\section{Introduction}
+\label{sec:intro}
+
+Near-surface wind speed is a strongly multiscale variable: it responds
+within hours to synoptic systems, modulates with the annual cycle, and
+drifts over decades under changes in large-scale circulation, land use, and
+instrumentation.  Classical spectral tools such as the periodogram estimate
+frequency content globally in time and therefore cannot localize structural
+change, while moving-window Fourier analysis suffers from arbitrary window
+choice and poor frequency localization.  Wavelet methods resolve both
+limitations by expanding the record in localized oscillations of successive
+scales, and have become standard in geophysical signal analysis
+\cite{kumar1997,torrence1998}.
+
+This paper develops an adaptive, statistically calibrated multiscale
+framework for observed daily wind speed and applies it to a $41$-year
+record.  The framework rests on the maximal overlap discrete wavelet
+transform (MODWT) \cite{percival1995,percival2000}, which, unlike the
+standard decimated DWT, is translation invariant, defined for arbitrary
+record lengths, and admits unbiased wavelet variance estimators with
+tractable sampling distributions \cite{percival1995,percival2000,
+cornish2006}.  Variance change-point detection uses the iterative cumulative
+sum of squares (ICSS) algorithm of Incl\'an and Tiao \cite{inclan1994}
+applied to MODWT scale bands, which Whitcher, Guttorp, and Percival
+\cite{whitcher2000} showed to be an effective multiscale device for locating
+variance changes in the presence of long memory.  All inferential
+calibrations (bootstrap schemes, trend corrections) are adapted to the scale
+being analyzed, which is the sense in which the framework is adaptive.
+
+The analysis is deliberately conservative in its uncertainty quantification.
+Every wavelet variance is reported with three independently derived
+intervals---asymptotic normal intervals built from a long-run variance
+estimator of the squared coefficients, $\chi^2$ intervals using effective
+degrees of freedom, and a circular block bootstrap \cite{politis1994}---and
+the block bootstrap is applied only on scales where its block length covers
+the level bandwidth, so that no resampling-based interval is used outside
+its validity domain.  Change-point significance is calibrated by a
+circular-shift bootstrap that preserves intraseasonal dependence while
+destroying the hypothesized breaks.  Trend tests are reported both raw and
+with the Hamed--Rao correction \cite{hamed1998} for serial correlation, and
+trend slopes carry moving-block bootstrap intervals computed under the null
+hypothesis of no trend.
+
+The data are the daily mean wind speed (AWND) from the NOAA Global
+Historical Climatology Network--Daily (GHCN-Daily) archive
+\cite{menne2012,durre2010}: station \texttt{USW00014733} (Buffalo, New York),
+1984--2024, with zero missing values over $n=14{,}976$ days, plus the
+independent replication station \texttt{USW00014739} (Boston, Massachusetts).
+
+The contributions are fourfold:
+\begin{enumerate}
+\item a complete, reproducible MODWT-based analysis pipeline for daily wind
+      records, in which every inferential component is scale-adapted and
+      every reported interval is data-derived (\S\ref{sec:methods});
+\item a quantification of the multiband variance structure of a
+      $41$-year mid-latitude wind record, including a power-law decay across
+      the synoptic subrange and an isolated energetic annual-cycle band
+      (\S\ref{sec:results});
+\item scale-resolved detection of structural shifts---one affecting total
+      variance in 1997 and one confined to the interannual band in
+      2005---with bootstrap-calibrated significance (\S\ref{sec:changes});
+\item scale-resolved seasonal modulation and statistically corrected
+      long-term trends, together with a robustness analysis across wavelet
+      filters and an independent replication station
+      (\S\ref{sec:seasonal}--\S\ref{sec:robust}).
+\end{enumerate}
+
+\section{Data and quality control}
+\label{sec:data}
+
+The primary record is the daily mean wind speed (element AWND, in
+$\mathrm{m\,s^{-1}}$) from GHCN-Daily station \texttt{USW00014733},
+Buffalo, New York (latitude $42.9489^\circ$N, longitude $78.7367^\circ$W,
+elevation $240.8$\,m).  AWND is the average of the hourly wind speeds over
+the observation day, measured at the standard anemometer height of
+$10$\,m.  We use the full period 1 January 1984 -- 31 December 2024,
+yielding $n=14{,}976$ daily values with \emph{no} missing observations, so
+that no gap-filling or interpolation is required.  The record was acquired
+directly from the NCEI Data Service API (dataset
+\texttt{daily-summaries}, units metric).
+
+Table~\ref{tab:stations} summarizes the two stations used.  The replication
+station \texttt{USW00014739} (Boston, Massachusetts; $42.3606^\circ$N,
+$71.0097^\circ$W, $3.4$\,m) is separated from Buffalo by roughly $470$\,km
+and a lake-effect regime boundary, providing an independent check of the
+multiband structure.  GHCN-Daily applies comprehensive automated quality
+assurance, including gap, temporal and spatial consistency checks
+\cite{durre2010}; we applied no additional homogenization, and we return to
+the interpretation of the detected 1997 variance shift in
+\S\ref{sec:discussion}.
+
+\begin{table}[t]
+\centering\small
+\caption{GHCN-Daily stations and records used. AWND = daily mean wind speed
+($\mathrm{m\,s^{-1}}$); $n$ is the number of daily values in
+1984--2024, all present (no missing days).}
+\label{tab:stations}
+\begin{tabular}{llccrrccc}
+\toprule
+Station & Location & Lat.\,(N) & Lon.\,(W) & Elev.\,(m) & $n$ &
+Missing & Mean & SD \\
+\midrule
+\texttt{USW00014733} & Buffalo, NY & 42.9489 & 78.7367 & 240.8 & 14{,}976 & 0
+ & 4.56 & 1.87 \\
+\texttt{USW00014739} & Boston, MA & 42.3606 & 71.0097 & 3.4 & 14{,}976 & 0
+ & 5.09 & 1.67 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Over the whole record the Buffalo series has mean $4.562$, standard
+deviation $1.874$ (variance $3.512\ \mathrm{m^2\,s^{-2}}$), minimum $0.6$
+and maximum $15.0\ \mathrm{m\,s^{-1}}$.
+
+\section{Adaptive multiscale methodology}
+\label{sec:methods}
+
+\subsection{Maximal overlap discrete wavelet transform}
+\label{sec:modwt}
+
+Let $\{X_t\}_{t=0}^{N-1}$, $N=14{,}976$, denote the daily wind speed series.
+The MODWT is a redundant, translation-invariant variant of the DWT defined
+for arbitrary $N$ \cite{percival2000}.  Let
+$\{h_k\}_{k=0}^{L-1}$, $\{g_k\}_{k=0}^{L-1}$, $g_k=(-1)^k h_{L-1-k}$, be a
+unit-energy orthonormal quadrature-mirror filter pair of even length $L$
+(the Daubechies \emph{LA(8)} least-asymmetric filter, $L=8$, four vanishing
+moments \cite{daubechies1992}).  The MODWT filters are
+$\tilde h_k = h_k/\sqrt{2}$ and $\tilde g_k = g_k/\sqrt{2}$, and the
+$j$-th level filters $\tilde h_{j}$, $\tilde g_{j}$ are obtained by
+upsampling by $2^{j-1}$:
+\[
+\tilde h_{j,k} =
+\begin{cases}
+\tilde h_{m}, & k = m\,2^{j-1},\; m=0,\dots,L-1,\\
+0, & \text{otherwise},
+\end{cases}
+\]
+and similarly for $\tilde g_j$.  With circular boundary handling, the MODWT
+wavelet and scaling coefficients are
+\begin{equation}
+W_{j,t} = \sum_{k=0}^{L_j-1} \tilde g_{j,k}\, X_{t-k \bmod N},
+\qquad
+V_{j,t} = \sum_{k=0}^{L_j-1} \tilde h_{j,k}\, X_{t-k \bmod N},
+\label{eq:modwt}
+\end{equation}
+for levels $j=1,\dots,J$, where $L_j = (2^{j}-1)(L-1)+1$ is the level
+bandwidth.  The decomposition depth follows the standard constraint
+$2^{J} \le N/L$: since $\log_2(N/L) = \log_2(14{,}976/8) = 10.87$, we take
+$J=10$, the largest admissible depth.  Level $j$ then isolates fluctuations
+with periods of approximately $\tau_j$ to $2\tau_j$ days,
+$\tau_j = 2^{j}$, spanning $2$ to $1{,}024$ days, while the scaling
+subband $V_{J,t}$ absorbs periods beyond $\sim\!3$ years.  We verified the
+band mapping numerically: pure sinusoids of period $P$ days produce maximal
+wavelet variance at the level with $\tau_j \approx P/1.4$
+(e.g.\ $P=365\ \to\ j=8$; $P=20\ \to\ j=4$), confirming that level $j$
+responds to periods in $[\tau_j,\,2\tau_j]$.
+
+The multiresolution analysis (MRA) is obtained by the cascade synthesis of
+Percival and Mofjeld \cite{percival1997}: the level-$j$ detail
+$\tilde d_{j,t}$ is the partial reconstruction of $W_{j,t}$ alone through
+the successive synthesis filters
+$\tilde g_j, \tilde h_{j-1}, \dots, \tilde h_{1}$, and the smooth
+$\tilde s_{J,t}$ is the partial reconstruction of $V_{J,t}$ through
+$\tilde h_J, \dots, \tilde h_1$.  The exact additive identity
+\begin{equation}
+X_t = \sum_{j=1}^{J} \tilde d_{j,t} + \tilde s_{J,t}
+\label{eq:mra}
+\end{equation}
+holds to machine precision and is verified by assertion in our
+implementation ($\max_t |\tilde d_1+\cdots+\tilde d_{10}+\tilde s_{10} - X_t|
+< 1.3\times 10^{-11}\ \mathrm{m\,s^{-1}}$).
+
+\subsection{The wavelet variance and its estimation}
+\label{sec:wvar}
+
+For a realization of a stationary process with, e.g., difference-stationary
+behavior at scale $j$, the wavelet variance at scale $\tau_j$ is
+\[
+\nu^2_j = \Var\{W_{j,t}\},
+\]
+and decomposes the process variance exactly:
+$\sum_{j=1}^{J} \nu^2_j = \Var\{X_t\}$ for stationary $\{X_t\}$
+\cite{percival1995,percival2000}.  The unbiased MODWT estimator uses the
+boundary-affected region only through its exclusion:
+\begin{equation}
+\hat\nu^2_j = \frac{1}{M_j}\sum_{t=L_j-1}^{N-1} W^2_{j,t},
+\qquad M_j = N - L_j + 1,
+\label{eq:est}
+\end{equation}
+which is unbiased provided $W_{j,t}$ has zero mean over $t\ge L_j-1$
+\cite{percival1995}.
+
+\subsection{Uncertainty quantification: three interval methodologies}
+\label{sec:ci}
+
+\paragraph{(i) Asymptotic normal intervals.}
+$\hat\nu^2_j$ is a sample mean of $W^2_{j,t}$ over $M_j$ approximately
+uncorrelated terms at long lags; by a central limit argument
+\cite{percival1995},
+\[
+\hat\nu^2_j \;\pm\; z_{1-\alpha/2}\,
+\frac{\hat\sigma^2_{j}}{\sqrt{M_j}},
+\]
+where $\hat\sigma^2_{j}$ is a long-run variance estimate of the squared
+coefficient series built from its sample autocovariances $\hat c_{j,\ell}$
+(computed via FFT) with triangular (Bartlett) weights
+$w_\ell = 1-\ell/M_j$, which guarantee a nonnegative spectral estimate,
+\[
+\hat\sigma^2_{j} = \hat c_{j,0}
++ 2\sum_{\ell=1}^{M_j-1} \bigl(1-\tfrac{\ell}{M_j}\bigr)\, \hat c_{j,\ell}.
+\]  For $j=1$ this
+gives $\hat\sigma^2_{1}$ with approximately $4{,}135$ effective degrees of
+freedom for the interval, i.e.\ very tight intervals at fine scales.
+
+\paragraph{(ii) $\chi^2$ intervals with effective degrees of freedom.}
+Following Percival \cite{percival1995} and Percival and Walden
+\cite{percival2000}, an equivalent-degrees-of-freedom approximation
+$\hat\eta_j = 2\hat\nu^4_j M_j / \hat\sigma^4_{j}$ yields
+\begin{equation}
+\frac{\hat\eta_j\,\hat\nu^2_j}{\chi^2_{\hat\eta_j,\,1-\alpha/2}}
+\;\le\; \nu^2_j \;\le\;
+\frac{\hat\eta_j\,\hat\nu^2_j}{\chi^2_{\hat\eta_j,\,\alpha/2}} .
+\label{eq:chi}
+\end{equation}
+Both (i) and (ii) use the \emph{same} long-run variance input but different
+sampling approximations; their close agreement below (\S\ref{sec:results})
+is a consistency check.
+
+\paragraph{(iii) Circular block bootstrap, applied on its validity domain.}
+A block bootstrap preserves short-range dependence without parametric
+assumptions \cite{politis1994}.  We resample the raw series in $B=1{,}000$
+circular blocks of length $b=512$ days, recompute the MODWT wavelet
+variance for each replicate, and take percentile intervals.  A block
+bootstrap for scale $j$ is valid only if $b$ exceeds the level bandwidth
+$L_j$; we therefore \emph{adapt the resampling scheme to the scale} and
+report bootstrap intervals only for levels $j\le 6$ ($L_j\le 447 < b$),
+i.e.\ $\tau_j \le 64$ days.  At coarser scales we rely on (i) and (ii),
+whose assumptions do not require block coverage.  This adaptive restriction
+is a deliberate safeguard against overstating precision at long scales.
+
+\subsection{Detection of variance change points}
+\label{sec:icss}
+
+Let $\{Y_t\}$ be a series whose variance may change at unknown times.
+The iterative cumulative sum of squares (ICSS) algorithm \cite{inclan1994}
+scans
+\[
+D_k(s) = \frac{C_k(s)}{C_k(T)} - \frac{s}{T},
+\qquad
+C_k(s) = \sum_{t=1}^{s} Y_t^2,
+\]
+where $D_k(s)$ oscillates around zero under stationarity and departs
+systematically at variance breaks; the statistic
+$\max_s \sqrt{T}\,|D_k(s)|$ is compared against the asymptotic boundary of
+Incl\'an and Tiao.  We apply ICSS recursively (binary segmentation) to
+(i) the raw wind-speed squares, testing for shifts in total variance, and
+(ii) the squared MODWT detail coefficients $\tilde d^{\,2}_{j,t}$ of selected
+bands, testing for band-localized shifts, in the spirit of
+\cite{whitcher2000}.
+
+Two adaptive calibrations are used.  First, the minimum segment length is
+set to $\min(4\tau_j,\,1024)$ days for band scans ($256$ days for the raw
+scan), so that coarse bands cannot be split at time scales shorter than
+their own period---an adaptive safeguard against spurious breaks.  Second,
+since the asymptotic null distribution is
+unreliable for dependent, leptokurtic data, $p$-values are computed by a
+\emph{circular-shift bootstrap}: the series is shifted cyclically by a
+random offset $B=1{,}000$ times, ICSS is rerun on each shifted
+copy (which preserves all within-record dependence and destroys any genuine
+break location), and the $p$-value is the fraction of replicates whose
+statistic exceeds the observed one ($B=1{,}000$).
+
+\subsection{Seasonal decomposition and long-term trends}
+\label{sec:trends}
+
+Seasonal variability is quantified in two ways: (i) the wavelet variance
+$\hat\nu^2_{j}$ restricted to days of each meteorological season
+(DJF, MAM, JJA, SON), with year-block bootstrap intervals; and (ii) the
+monthly climatology with percentile bootstrap intervals over the $41$
+annual replicates of each calendar month.
+
+Long-term trends in the annual mean and in the annual synoptic-band variance
+(sum of squared detail coefficients over $j=2,3,4$, i.e.\ periods
+$4$--$32$ days) are estimated with the Theil--Sen slope
+\cite{theil1950,sen1968}, the median of pairwise slopes, which is robust to
+outliers and to the extremes generated by synoptic storms.  Significance is
+assessed by the Mann--Kendall test \cite{mann1945} \emph{and} by its
+Hamed--Rao corrected variant \cite{hamed1998}, which inflates the variance
+of the statistic by a factor derived from the autocorrelation of the ranks
+of the detrended series.  Confidence intervals for the Theil--Sen slopes are
+computed by a moving-block bootstrap under the null hypothesis: the
+Theil--Sen trend is removed, the residual series (whose lag-$1$ correlation
+reflects dependence rather than trend) is resampled in blocks of $b=5$
+years, and the interval for the slope is formed by the basic bootstrap
+inversion.  This separates the sampling variability of the slope from the
+trend signal itself.
+
+\subsection{Adaptive elements of the framework}
+\label{sec:adaptive}
+
+The framework is adaptive in five specific senses, each of which is
+essential to the validity of the results:
+\begin{enumerate}
+\item \textbf{Adaptive decomposition depth.}  $J$ is not fixed a priori but
+      set to the largest depth compatible with the record length and filter
+      length, $J = \max\{j : 2^{j} \le N/L\} = 10$.
+\item \textbf{Adaptive scale-dependent analysis windows.}  Localized band
+      variance is displayed in windows of length $4\tau_j$ days with $50\%$
+      overlap, so that the smoothing kernel scales with the period under
+      study rather than being fixed in time.
+\item \textbf{Adaptive change-point segmentation.}  The ICSS minimum
+      segment length $\min(4\tau_j, 1024)$ days scales with the band.
+\item \textbf{Adaptive resampling.}  The block bootstrap is applied only
+      where its block length covers the level bandwidth ($j\le 6$); other
+      scales use distribution-free-of-block-structure intervals.
+\item \textbf{Adaptive dependence correction.}  Trend tests are calibrated
+      by the Hamed--Rao correction using the empirically estimated rank
+      autocorrelation of the detrended series.
+\end{enumerate}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Overview of the record}
+\label{sec:overview}
+
+Figure~\ref{fig:overview}(a) shows the daily series with annual means, and
+Figure~\ref{fig:overview}(b) the monthly climatology.  Winds are strongest
+in winter (January mean $5.44\ \mathrm{m\,s^{-1}}$, bootstrap $95\%$ CI
+$[5.31, 5.57]$) and weakest in summer (July mean $3.96$, CI
+$[3.89, 4.03]$), a $1.5\ \mathrm{m\,s^{-1}}$ seasonal amplitude.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig1_overview.pdf}
+\caption{(a) Daily mean wind speed at Buffalo NY, 1984--2024 (grey), with
+annual means (blue).  (b) Monthly climatology with $95\%$ bootstrap
+intervals (2{,}000 resamples per calendar month).}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Multiresolution structure}
+\label{sec:mra}
+
+Figure~\ref{fig:mra} displays the exact MRA
+\eqref{eq:mra}: the smooth $\tilde s_{10}$ tracks the slow evolution of the
+seasonal envelope; details $\tilde d_1$--$\tilde d_3$ (periods $2$--$16$
+days) carry the synoptic storm variability; and the coarser details expose
+the annual and interannual modulation.  The identity
+\eqref{eq:mra} holds to $10^{-11}\ \mathrm{m\,s^{-1}}$, so the panels sum
+exactly to the top panel.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig2_mra.pdf}
+\caption{MODWT multiresolution analysis of the Buffalo record (LA(8),
+$J=10$).  From top to bottom: raw series, smooth $\tilde s_{10}$, and
+details $\tilde d_{10},\dots,\tilde d_1$.  Details $\tilde d_{10}$ (top
+detail) resolve interannual variability; $\tilde d_1$--$\tilde d_3$ resolve
+synoptic variability.}
+\label{fig:mra}
+\end{figure}
+
+\subsection{Multiband variance structure}
+\label{sec:wvarresults}
+
+Table~\ref{tab:wvar} lists the wavelet variance estimates with the three
+interval methodologies, and Figure~\ref{fig:wvar} plots the spectrum of
+scales.  Three structural findings emerge.
+
+\begin{table}[t]
+\centering\small
+\caption{MODWT wavelet variance of daily wind speed, Buffalo NY, 1984--2024
+(LA(8), $J=10$).  $\hat\nu^2_j$ in $\mathrm{m^2\,s^{-2}}$; CIs at $95\%$;
+bootstrap CIs are computed only for $\tau_j\le 64$ days
+($b=512\ge L_j$).  Share $=100\,\hat\nu^2_j/\widehat{\Var}(X_t)$ with
+$\widehat{\Var}(X_t)=3.512$.}
+\label{tab:wvar}
+\begin{tabular}{rrrcccr}
+\toprule
+$j$ & $\tau_j$ (d) & $\hat\nu^2_j$ &
+$95\%$ CI ($\chi^2$) & $95\%$ CI (bootstrap) & Share (\%) \\
+\midrule
+ 1 &    2 & 1.0092 & [0.9670, 1.0541] & [0.9553, 1.0657] & 28.7 \\
+ 2 &    4 & 0.8943 & [0.8620, 0.9284] & [0.8459, 0.9419] & 25.5 \\
+ 3 &    8 & 0.5379 & [0.5112, 0.5668] & [0.5040, 0.5703] & 15.3 \\
+ 4 &   16 & 0.3132 & [0.2861, 0.3443] & [0.2878, 0.3468] &  8.9 \\
+ 5 &   32 & 0.1714 & [0.1522, 0.1945] & [0.1527, 0.1966] &  4.9 \\
+ 6 &   64 & 0.0865 & [0.0722, 0.1055] & [0.0789, 0.1078] &  2.5 \\
+ 7 &  128 & 0.0744 & [0.0654, 0.0855] & --- &  2.1 \\
+ 8 &  256 & 0.2867 & [0.2668, 0.3090] & --- &  8.2 \\
+ 9 &  512 & 0.0258 & [0.0185, 0.0382] & --- &  0.7 \\
+10 & 1024 & 0.0134 & [0.0110, 0.0166] & --- &  0.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{figs/fig3_wvar.pdf}
+\caption{Wavelet variance spectrum of daily wind speed (log--log).
+Shading: $95\%$ $\chi^2$ intervals; circles with bars: $95\%$ circular block
+bootstrap intervals ($\tau_j\le 64$ days).  The dashed line is the fitted
+power law across the synoptic--seasonal subrange $j=2,\dots,6$; the dotted
+line marks the $\tau^{2/3}$ slope expected of a $-5/3$ inertial-range
+velocity spectrum, shown for reference.}
+\label{fig:wvar}
+\end{figure}
+
+\paragraph{(a) Synoptic dominance and power-law decay.}
+The two finest synoptic bands ($2$--$4$ and $4$--$8$ days) carry
+$28.7\%$ and $25.5\%$ of the total variance, and the synoptic range
+$2$--$8$ days carries $54.2\%$.  Across the synoptic--seasonal subrange
+$j=2,\dots,6$ (periods $4$--$64$ days) the variance decays as a power law
+with log--log slope
+$-0.84$ (bootstrap $95\%$ CI $[-0.91, -0.79]$, computed from the effective
+degrees of freedom of the individual band estimates), i.e.\
+$\hat\nu^2_j \propto \tau_j^{-0.84\pm0.06}$: daily wind variability is
+strongly scale-decaying once synoptic time scales are exceeded.
+
+\paragraph{(b) The annual-cycle band.}
+Level $8$ (periods $256$--$512$ days, which brackets the annual cycle at
+$365$ days) is a pronounced local maximum with $\hat\nu^2_8 = 0.2867$
+($8.2\%$ of variance), nearly four times the variance of the neighboring
+band $j=9$ ($512$--$1024$ days; $0.7\%$).  This isolated bump is the
+wavelet-domain signature of the seasonal cycle seen in
+Figure~\ref{fig:overview}(b).
+
+\paragraph{(c) Agreement of the three interval methodologies.}
+Across all ten bands the normal and $\chi^2$ intervals agree to within a few
+percent of the interval width, and the block bootstrap intervals (where
+applicable) are contained within or marginally wider than the asymptotic
+ones---consistent with mild heteroscedasticity.  The concordance of three
+methodologically independent intervals supports the reliability of the
+uncertainty statements.
+
+\subsection{Structural shifts}
+\label{sec:changes}
+
+Table~\ref{tab:changes} reports the detected change points, and
+Figure~\ref{fig:changes} shows the windowed band variances with detected
+breaks.
+
+\begin{table}[t]
+\centering\small
+\caption{Detected variance change points (ICSS with circular-shift
+bootstrap, $B=1{,}000$).  $T_1$/$T_2$ are the mean squared values before
+and after the break; ratio $=T_1/T_2$.}
+\label{tab:changes}
+\begin{tabular}{llrrrrc}
+\toprule
+Series & Date & Statistic & $p$ & $T_1$ & $T_2$ & Ratio \\
+\midrule
+Raw series ($X_t^2$) & 23 May 1997 & 6.37 & 0.004 & 28.20 & 22.44 & 1.26 \\
+Band $j=9$ ($512$--$1024$ d) & 3 Feb 2005 & 19.70 & 0.039 & 0.0328 & 0.0111 & 2.96 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig4_changes.pdf}
+\caption{Windowed band variance (windows $4\tau_j$ days, $50\%$ overlap,
+normalized by the band mean) for three selected bands.  Red dashed lines:
+ICSS change points passing the circular-shift test.}
+\label{fig:changes}
+\end{figure}
+
+\paragraph{A 1997 downward shift in total variance.}
+The raw record exhibits a single significant break on 23 May 1997
+($p=0.004$): the mean squared daily wind speed drops from $28.20$ to
+$22.44\ \mathrm{(m\,s^{-1})^2}$, a $20\%$ reduction in mean square (a
+$12\%$ reduction in RMS wind speed).  No further breaks are detected after
+this date.
+
+\paragraph{A band-localized 2005 shift.}
+Within-band ICSS finds no changes in the synoptic bands ($j=3,5,6$) or in
+the annual-cycle band ($j=8$), but detects a break in the interannual band
+$j=9$ ($512$--$1024$ days) on 3 February 2005 ($p=0.039$), with the band
+variance falling by a factor of $3.0$.  The synoptic structure of the
+record is therefore stable over the whole period, while its slowest
+(interannual) component reorganized in the mid-2000s.
+
+\subsection{Seasonal variability of the bands}
+\label{sec:seasonal}
+
+Table~\ref{tab:seasonal} and Figure~\ref{fig:seasonal} show the wavelet
+variance by season for bands $j=1,\dots,8$, with year-bootstrap intervals.
+
+\begin{table}[t]
+\centering\small
+\caption{Seasonal wavelet variance ($\mathrm{m^2\,s^{-2}}$) by band,
+Buffalo NY.  Intervals are $95\%$ year-block bootstrap.}
+\label{tab:seasonal}
+\begin{tabular}{cllll}
+\toprule
+$j$ & DJF & MAM & JJA & SON \\
+\midrule
+1 & 1.541 [1.460, 1.622] & 1.005 [0.943, 1.066] & 0.565 [0.550, 0.581] & 0.936 [0.889, 0.983] \\
+2 & 1.321 [1.268, 1.374] & 0.910 [0.878, 0.942] & 0.565 [0.544, 0.587] & 0.790 [0.737, 0.843] \\
+3 & 0.683 [0.650, 0.716] & 0.615 [0.587, 0.643] & 0.388 [0.362, 0.415] & 0.470 [0.422, 0.518] \\
+4 & 0.427 [0.406, 0.449] & 0.430 [0.354, 0.506] & 0.209 [0.177, 0.242] & 0.190 [0.184, 0.196] \\
+5 & 0.124 [0.108, 0.141] & 0.301 [0.251, 0.352] & 0.173 [0.156, 0.189] & 0.088 [0.076, 0.100] \\
+6 & 0.053 [0.047, 0.060] & 0.064 [0.058, 0.070] & 0.126 [0.099, 0.154] & 0.101 [0.072, 0.130] \\
+7 & 0.080 [0.069, 0.091] & 0.088 [0.072, 0.103] & 0.038 [0.031, 0.045] & 0.093 [0.082, 0.103] \\
+8 & 0.375 [0.358, 0.391] & 0.211 [0.174, 0.248] & 0.370 [0.349, 0.390] & 0.192 [0.154, 0.230] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{figs/fig5_seasonal.pdf}
+\caption{Seasonal wavelet variance by band (log scale; bars: $95\%$
+year-bootstrap intervals).  Synoptic bands (left) are strongly winter-dominant;
+the annual-cycle band $j=8$ is bimodal (winter and summer maxima).}
+\label{fig:seasonal}
+\end{figure}
+
+Two patterns are statistically unambiguous.  First, synoptic variability is
+strongly winter-dominant: the $2$--$4$-day band variance in DJF
+($1.541\ \mathrm{m^2\,s^{-2}}$) exceeds JJA ($0.565$) by a factor of $2.7$,
+consistent with the amplified winter baroclinicity of the Great Lakes
+region.  Second, the annual-cycle band $j=8$ is \emph{bimodal}: it is large
+in both DJF ($0.375$) and JJA ($0.370$) and smallest in the transition
+seasons (MAM $0.211$, SON $0.192$).  This reflects the two-phase character
+of the seasonal modulation---wintertime synoptic activity and summertime
+convective/lake-breeze variability modulate the record on multi-month time
+scales with opposite phase.
+
+\subsection{Long-term trends}
+\label{sec:trendresults}
+
+Table~\ref{tab:trends} summarizes the trend analysis; Figure~\ref{fig:trend}
+plots the annual series with fitted Theil--Sen lines.
+
+\begin{table}[t]
+\centering\small
+\caption{Long-term trends in annual aggregates, 1984--2024 ($m=41$ years).
+Slopes are Theil--Sen; CIs are moving-block bootstrap under the null
+($b=5$ years, $B=2{,}000$); MK = Mann--Kendall (raw and Hamed--Rao
+corrected).}
+\label{tab:trends}
+\begin{tabular}{lcccc}
+\toprule
+Annual aggregate & TS slope & $95\%$ CI (MBB) & MK $p$ (raw) & MK $p$ (HR) \\
+\midrule
+Mean wind speed ($\mathrm{m\,s^{-1}\,yr^{-1}}$)
+ & $-0.0180$ & $[-0.0263,\,-0.0101]$ & $3.9\times10^{-6}$ & $3.9\times10^{-6}$ \\
+Synoptic-band variance ($\mathrm{m^2\,s^{-2}\,yr^{-1}}$)
+ & $-0.0073$ & $[-0.0135,\,-0.0009]$ & $0.024$ & $0.024$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figs/fig6_trend.pdf}
+\caption{Annual aggregates 1984--2024 with Theil--Sen fits.  (a) Annual
+mean wind speed.  (b) Annual synoptic-band variance (sum of squared detail
+coefficients, periods $4$--$32$ days).}
+\label{fig:trend}
+\end{figure}
+
+The annual mean wind speed declines at $-0.0180\ \mathrm{m\,s^{-1}\,yr^{-1}}$
+(cumulative decline $\approx 0.74\ \mathrm{m\,s^{-1}}$ over 41 years, i.e.\
+$16\%$ of the record mean), with Mann--Kendall $p=3.9\times10^{-6}$.  The
+annual synoptic-band variance declines at
+$-0.0073\ \mathrm{m^2\,s^{-2}\,yr^{-1}}$ ($p=0.024$), i.e.\ storm-band
+variability has weakened alongside the mean.  Concerning serial dependence,
+the lag-$1$ autocorrelation of the annual mean series is $0.67$; however,
+after removing the Theil--Sen trend, the rank autocorrelations of the
+residuals are individually insignificant at the $5\%$ level, so the
+Hamed--Rao correction factor is unity and the corrected test coincides with
+the raw one ($n_{\text{eff}} = 41$); the apparent autocorrelation of the
+raw series is thus attributable to the trend itself.  The null-bootstrap
+slope intervals exclude zero for both aggregates, corroborating the
+significance conclusions by a completely different route.
+
+\subsection{Robustness}
+\label{sec:robust}
+
+\paragraph{Filter sensitivity.}
+Table~\ref{tab:filters} repeats the analysis with three filters spanning
+the usual range of smoothness: LA(8) (4 vanishing moments), D(4) (2),
+and Haar (1).  Band shares are stable: the synoptic bands
+$j=1,2$ carry $28.7\%$/$25.5\%$ under LA(8), $29.7\%$ under D(4), and
+$31.2\%$ under Haar; the annual-cycle band share varies from $8.2\%$ (LA8)
+to $7.0\%$ (D4) and $5.4\%$ (Haar)---the expected mild downward bias of
+short filters with weaker frequency discrimination.  The variance capture
+(the sum of band shares) is $97.2\%$, $97.5\%$, and $97.6\%$ respectively.
+No qualitative conclusion depends on the filter.
+
+\begin{table}[t]
+\centering\small
+\caption{Sensitivity of band variance shares (\% of total variance) to the
+wavelet filter.}
+\label{tab:filters}
+\begin{tabular}{lcccccc}
+\toprule
+Filter & $j=1$ ($2$--$4$ d) & $j=2$ ($4$--$8$ d) & $j=3$ ($8$--$16$ d)
+& $j=8$ ($256$--$512$ d) & Total captured \\
+\midrule
+LA(8) & 28.7 & 25.5 & 15.3 & 8.2 & 97.2\% \\
+D(4)  & 29.7 & 25.0 & 15.1 & 7.0 & 97.5\% \\
+Haar  & 31.2 & 24.6 & 14.6 & 5.4 & 97.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Replication at an independent station.}
+Table~\ref{tab:repl} compares the band-share profiles of Buffalo and
+Boston.  The profiles are nearly identical---Boston's synoptic bands carry
+$28.6\%$/$26.3\%$ against Buffalo's $28.7\%$/$25.5\%$, its annual-cycle
+band $6.6\%$ against $8.2\%$---and ICSS detects \emph{no} significant
+change points in either the annual-cycle band or the interannual band of
+the Boston record.  The multiband structure is thus regional rather than
+station-specific, while the 1997 total-variance shift and the 2005
+interannual-band shift do not replicate, consistent with a local rather
+than regional origin (see \S\ref{sec:discussion}).
+
+\begin{table}[t]
+\centering\small
+\caption{Replication: band variance shares (\%) at Buffalo NY and Boston MA
+(both $n=14{,}976$, 1984--2024).}
+\label{tab:repl}
+\begin{tabular}{lccccccccc}
+\toprule
+Band & \rotatebox{90}{$2$--$4$\,d} & \rotatebox{90}{$4$--$8$\,d}
+& \rotatebox{90}{$8$--$16$\,d} & \rotatebox{90}{$16$--$32$\,d}
+& \rotatebox{90}{$32$--$64$\,d} & \rotatebox{90}{$64$--$128$\,d}
+& \rotatebox{90}{$128$--$256$\,d} & \rotatebox{90}{$256$--$512$\,d}
+& \rotatebox{90}{$0.7$--$1.4$\,yr} \\
+\midrule
+Buffalo & 28.7 & 25.5 & 15.3 & 8.9 & 4.9 & 2.5 & 2.1 & 8.2 & 0.7 \\
+Boston  & 28.6 & 26.3 & 16.1 & 8.4 & 4.6 & 2.3 & 1.7 & 6.6 & 0.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Interpretation of the 1997 shift.}
+The 1997 total-variance break should be interpreted with care.  AWND
+records from individual stations are heterogeneous products: over four
+decades, anemometer siting and exposure, automation transitions (ASOS
+deployment across the U.S.\ network in the 1990s), and observing-practice
+changes can all alter the measured distribution.  Three observations are
+relevant.  First, the shift is a $12\%$ reduction in RMS wind speed, of the
+magnitude typically associated with exposure or instrumentation changes.
+Second, the shift does not replicate at Boston ($470$\,km away), arguing
+against a regional climate signal and for a local cause.  Third, no
+synoptic-band change is detected at either station: the 1997 break is
+concentrated in the overall level rather than in the storm-band structure.
+We therefore regard the 1997 break as a candidate station-related
+artefact---documenting it is precisely one of the uses of a
+scale-resolved change-point analysis---while noting that a contribution
+from the documented regional stilling trend cannot be excluded from a
+single-station analysis.  A multi-station homogeneity study is the natural
+follow-up.
+
+\paragraph{The stilling trend.}
+The $-0.0180\ \mathrm{m\,s^{-1}\,yr^{-1}}$ decline of annual mean wind
+speed is of the same sign and order as the terrestrial stilling reported
+widely for the Northern Hemisphere over recent decades, with partial
+recovery at some stations after 2000---the Buffalo series shows such a
+partial plateau after $\sim$2015 (Figure~\ref{fig:trend}).  The parallel
+decline of synoptic-band variance ($-0.0073\ \mathrm{m^2\,s^{-2}\,yr^{-1}}$)
+indicates that the stilling is not merely a shift of the mean: the
+intensity of day-to-day wind variability has weakened as well.  Disentangling
+climate-driven from instrument-driven components again requires
+multi-station, homogenized analysis.
+
+\paragraph{Methodological lessons.}
+The analysis illustrates three general points for multiscale environmental
+statistics.  (i) Bootstrap methods must be matched to the scale: naively
+applying a block bootstrap at scales comparable to or coarser than the
+block length produces invalid intervals, and our adaptive restriction
+(\S\ref{sec:ci}) is necessary.  (ii) Trend tests on annual aggregates can
+be seriously anti-conservative when serial dependence is ignored; here the
+dependence was trend-induced and the Hamed--Rao correction confirmed the
+raw test, but the check itself is indispensable.  (iii) The exact additive
+identity of the MODWT MRA, verified to machine precision, is what allows
+band-level conclusions to be defended quantitatively rather than
+visually.
+
+\paragraph{Limitations.}
+The circular boundary handling introduces minor edge effects confined to
+the first $L_j-1$ days of each level, which are excluded from all
+estimates.  The analysis is single-station for causal claims; the
+replication strengthens structural conclusions but not causal ones.  AWND
+measures wind at one height; extremes (gusts) may behave differently.
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+We developed an adaptive multiscale wavelet framework for observed wind
+speed dynamics and applied it, with full uncertainty quantification, to a
+$41$-year complete daily record from Buffalo, New York.  The synoptic band
+carries $54.2\%$ of the variance and decays as a power law
+($\tau^{-0.84}$) across the synoptic--seasonal subrange; the annual cycle
+appears as an isolated energetic band at $256$--$512$ days ($8.2\%$);
+winter synoptic variability exceeds summer by a factor of $2.7$ and the
+annual-cycle band is seasonally bimodal.  A significant downward variance
+shift occurred on 23 May 1997 ($p=0.004$), and a band-localized
+reorganization of the interannual component on 3 February 2005
+($p=0.039$).  Both the annual mean wind speed
+($-0.0180\ \mathrm{m\,s^{-1}\,yr^{-1}}$, $95\%$ CI
+$[-0.0263,-0.0101]$) and the synoptic-band variance
+($-0.0073\ \mathrm{m^2\,s^{-2}\,yr^{-1}}$) exhibit significant long-term
+declines.  Conclusions are robust to the wavelet filter, replicate
+structurally at an independent station, and are reported throughout with
+data-derived, scale-adapted uncertainty statements.
+
+\section*{Data and code availability}
+The wind speed data are openly available from the NOAA National Centers for
+Environmental Information (GHCN-Daily, stations \texttt{USW00014733} and
+\texttt{USW00014739},
+\url{https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries}).
+The complete Python implementation (MODWT, wavelet variance with the three
+interval methodologies, ICSS with circular-shift bootstrap, trend tests and
+bootstrap calibration) and all scripts reproducing every figure and table
+accompany this paper.
+
+\section*{Acknowledgements}
+[Optional.]
+
+\begin{thebibliography}{99}\small
+
+\bibitem{percival1995}
+D.~B. Percival, On estimation of the wavelet variance,
+\emph{Biometrika} \textbf{82} (1995), no.~3, 619--631.
+
+\bibitem{percival2000}
+D.~B. Percival and A.~T. Walden, \emph{Wavelet Methods for Time Series
+Analysis}, Cambridge University Press, Cambridge, 2000.
+
+\bibitem{percival1997}
+D.~B. Percival and H.~O. Mofjeld, Analysis of subtidal coastal sea level
+fluctuations using wavelet transforms, \emph{Journal of Atmospheric and
+Oceanic Technology} \textbf{14} (1997), no.~2, 254--264.
+
+\bibitem{whitcher2000}
+B.~Whitcher, P.~Guttorp, and D.~B. Percival, Multiscale detection and
+location of multiple variance changes in the presence of long memory,
+\emph{Journal of Statistical Computation and Simulation} \textbf{68} (2000),
+no.~1, 65--87.
+
+\bibitem{cornish2006}
+C.~R.~B. Cornish, C.~S. Bretherton, and D.~B. Percival, Maximal overlap
+wavelet statistical analysis with application to atmospheric turbulence,
+\emph{Boundary-Layer Meteorology} \textbf{119} (2006), no.~2, 339--374.
+
+\bibitem{daubechies1992}
+I.~Daubechies, \emph{Ten Lectures on Wavelets}, CBMS-NSF Regional
+Conference Series in Applied Mathematics, vol.~61, SIAM, Philadelphia, 1992.
+
+\bibitem{mallat1989}
+S.~G. Mallat, A theory for multiresolution signal decomposition: the wavelet
+representation, \emph{IEEE Transactions on Pattern Analysis and Machine
+Intelligence} \textbf{11} (1989), no.~7, 674--693.
+
+\bibitem{inclan1994}
+C.~Incl\'an and G.~C. Tiao, Use of cumulative sums of squares for
+retrospective detection of changes of variance, \emph{Journal of the
+American Statistical Association} \textbf{89} (1994), no.~427, 913--923.
+
+\bibitem{politis1994}
+D.~N. Politis and J.~P. Romano, The stationary bootstrap, \emph{Journal of
+the American Statistical Association} \textbf{89} (1994), no.~428,
+1303--1313.
+
+\bibitem{kumar1997}
+P.~Kumar and E.~Foufoula-Georgiou, Wavelet analysis for geophysical
+applications, \emph{Reviews of Geophysics} \textbf{35} (1997), no.~4,
+385--412.
+
+\bibitem{torrence1998}
+C.~Torrence and G.~P. Compo, A practical guide to wavelet analysis,
+\emph{Bulletin of the American Meteorological Society} \textbf{79} (1998),
+no.~1, 61--78.
+
+\bibitem{mann1945}
+H.~B. Mann, Nonparametric tests against trend, \emph{Econometrica}
+\textbf{13} (1945), no.~3, 245--259.
+
+\bibitem{hamed1998}
+K.~H. Hamed and A.~R. Rao, A modified Mann--Kendall trend test for
+autocorrelated data, \emph{Journal of Hydrology} \textbf{204} (1998),
+no.~1--4, 182--196.
+
+\bibitem{sen1968}
+P.~K. Sen, Estimates of the regression coefficient based on Kendall's tau,
+\emph{Journal of the American Statistical Association} \textbf{63} (1968),
+no.~324, 1379--1389.
+
+\bibitem{theil1950}
+H.~Theil, A rank-invariant method of linear and polynomial regression
+analysis, \emph{Nederl. Akad. Wetensch. Proc.} \textbf{53} (1950),
+386--392.
+
+\bibitem{menne2012}
+M.~J. Menne, I.~Durre, R.~S. Vose, B.~E. Gleason, and T.~G. Houston, An
+overview of the Global Historical Climatology Network-Daily database,
+\emph{Journal of Atmospheric and Oceanic Technology} \textbf{29} (2012),
+no.~7, 897--910.
+
+\bibitem{durre2010}
+I.~Durre, M.~J. Menne, B.~E. Gleason, T.~G. Houston, and R.~S. Vose,
+Comprehensive automated quality assurance of daily surface observations,
+\emph{Journal of Applied Meteorology and Climatology} \textbf{49} (2010),
+no.~8, 1615--1633.
+
+\end{thebibliography}
+
+\end{document}

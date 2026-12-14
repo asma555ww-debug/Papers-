@@ -54,7 +54,15 @@ $[-0.91,-0.79]$); the annual cycle appears as a distinct energetic band at
 $256$--$512$ days ($8.2\%$ of variance); winter synoptic variance exceeds
 summer by a factor of $2.7$.  A statistically significant downward structural
 shift in total variance is detected on 23 May 1997 (circular-shift
-$p=0.004$; mean squared wind speed ratio $1.26$), and a second shift confined
+$p=0.004$; mean squared wind speed ratio $1.26$).  Decomposition and
+re-testing establish it as a genuine variance change rather than a mean
+artefact: after removal of the deterministic seasonal cycle the break
+persists on 17 May 1997 ($p=0.010$; anomaly-variance ratio $1.24$,
+a $19\%$ decline), while the dominant mean-level drop is detected
+independently as a step on 2 December 1994 (Pettitt $p<10^{-10}$) and
+contributes $88\%$ of the raw second-moment change; a stationary-bootstrap
+calibration and a Monte Carlo size-and-power study confirm the change-point
+inference, and a second shift confined
 to the interannual band ($512$--$1024$ days) on 3 February 2005
 ($p=0.039$).  The annual mean wind speed declines at a Theil--Sen rate of
 $-0.0180\ \mathrm{m\,s^{-1}\,yr^{-1}}$ (moving-block bootstrap $95\%$ CI
@@ -240,7 +248,13 @@ X_t = \sum_{j=1}^{J} \tilde d_{j,t} + \tilde s_{J,t}
 \end{equation}
 holds to machine precision and is verified by assertion in our
 implementation ($\max_t |\tilde d_1+\cdots+\tilde d_{10}+\tilde s_{10} - X_t|
-< 1.3\times 10^{-11}\ \mathrm{m\,s^{-1}}$).
+< 1.3\times 10^{-11}\ \mathrm{m\,s^{-1}}$).  All statistics in the paper
+are computed from the coefficients $W_{j,t}$ via the boundary-corrected
+estimator~\eqref{eq:est}, with the first $L_j-1$ circular boundary
+coefficients excluded at every level; the MRA details $\tilde d_{j,t}$ are
+used only for display (Figure~\ref{fig:mra}), because the variances of the
+reconstructed details differ from the coefficient wavelet variances by
+small filter-induced covariances between adjacent levels.
 
 \subsection{The wavelet variance and its estimation}
 \label{sec:wvar}
@@ -296,7 +310,10 @@ $\hat\eta_j = 2\hat\nu^4_j M_j / \hat\sigma^4_{j}$ yields
 \end{equation}
 Both (i) and (ii) use the \emph{same} long-run variance input but different
 sampling approximations; their close agreement below (\S\ref{sec:results})
-is a consistency check.
+is a consistency check of the two sampling approximations, not an
+independent validation of the variance input itself, which is shared.  The
+methodologically independent cross-check is the circular block bootstrap
+(iii), which makes no use of this input.
 
 \paragraph{(iii) Circular block bootstrap, applied on its validity domain.}
 A block bootstrap preserves short-range dependence without parametric
@@ -309,6 +326,11 @@ report bootstrap intervals only for levels $j\le 6$ ($L_j\le 447 < b$),
 i.e.\ $\tau_j \le 64$ days.  At coarser scales we rely on (i) and (ii),
 whose assumptions do not require block coverage.  This adaptive restriction
 is a deliberate safeguard against overstating precision at long scales.
+The intervals are stable in the block length: recomputing them with
+$b=256$, $512$, and $1{,}024$ days ($B=500$) moves the level-$j\le4$
+endpoints by at most $7\%$ of the point estimate for $j\le3$ and $11\%$ at
+$j=4$, the level closest to the $b=256$ validity limit, and no significance
+conclusion changes (\texttt{gap\_closing\_analysis.py}).
 All three interval methodologies use only the scale-$j$ coefficients, so
 the correlation of MODWT coefficients across levels affects no
 single-scale interval, and no joint interval spanning several scales is
@@ -366,7 +388,15 @@ of replicates (median distance of the nearest detected change point:
 $71$ days).  The calibration thus controls the family-wise size at the
 nominal level while retaining useful power for breaks of the magnitude
 present in the record; the power is limited by the deliberately
-conservative construction, not inflated by it.
+conservative construction, not inflated by it.  The computed $p$-values
+are stable in the number of replicates (the raw-scan break: $p=0.004$ at
+$B=1{,}000$, $p=0.0028$ at $B=5{,}000$, same break date), and an
+alternative null calibration that destroys any genuine break without
+retaining it---a stationary bootstrap \cite{politis1994} of the squared
+series with expected block length $512$ days, which preserves the
+seasonal variance modulation while randomizing break locations---gives
+$p=0.002$ for the same statistic, in close agreement with the
+circular-shift value.
 
 \subsection{Seasonal decomposition and long-term trends}
 \label{sec:trends}
@@ -375,7 +405,13 @@ Seasonal variability is quantified in two ways: (i) the wavelet variance
 $\hat\nu^2_{j}$ restricted to days of each meteorological season
 (DJF, MAM, JJA, SON), with year-block bootstrap intervals; and (ii) the
 monthly climatology with percentile bootstrap intervals over the $41$
-annual replicates of each calendar month.  Seasons are defined by fixed
+annual replicates of each calendar month.  Mechanically, the seasonal
+statistics use the MODWT coefficients of the full $41$-year record,
+classified by the calendar season of each coefficient's time index
+(boundary coefficients excluded); the transform is \emph{not} recomputed
+within each season, so all seasonal comparisons share the same filters
+and edge handling, and scales comparable to or longer than a season
+($j\ge7$) are interpreted with care.  Seasons are defined by fixed
 calendar dates (DJF, MAM, JJA, SON); leap days are retained and assigned
 to their calendar season, so DJF contains one or two more days per year
 than the other seasons, an effect negligible relative to the
@@ -545,15 +581,19 @@ breaks.
 
 \begin{table}[t]
 \centering\small
-\caption{Detected variance change points (ICSS with circular-shift
-bootstrap, $B=1{,}000$).  $T_1$/$T_2$ are the mean squared values before
-and after the break; ratio $=T_1/T_2$.}
+\caption{Detected change points (ICSS with circular-shift bootstrap,
+$B=1{,}000$).  $T_1$/$T_2$ are the mean squared values before and after
+the break; ratio $=T_1/T_2$.  For the raw series the tested quantity is
+the second moment $E[X_t^2]=\Var(X_t)+[E(X_t)]^2$; the anomaly row tests
+the squares after removal of the deterministic seasonal cycle and is
+therefore specific to the variance.}
 \label{tab:changes}
 \begin{tabular}{llrrrrc}
 \toprule
 Series & Date & Statistic & $p$ & $T_1$ & $T_2$ & Ratio \\
 \midrule
 Raw series ($X_t^2$) & 23 May 1997 & 6.37 & 0.004 & 28.20 & 22.44 & 1.26 \\
+Seasonally adjusted anomalies & 17 May 1997 & 5.97 & 0.010 & 3.67 & 2.96 & 1.24 \\
 Band $j=9$ ($512$--$1024$ d) & 3 Feb 2005 & 19.70 & 0.039 & 0.0328 & 0.0111 & 2.96 \\
 \bottomrule
 \end{tabular}
@@ -573,7 +613,34 @@ The raw record exhibits a single significant break on 23 May 1997
 ($p=0.004$): the mean squared daily wind speed drops from $28.20$ to
 $22.44\ \mathrm{(m\,s^{-1})^2}$, a $20\%$ reduction in mean square (a
 $12\%$ reduction in RMS wind speed).  No further breaks are detected after
-this date.
+this date.  Because ICSS applied to raw squares tests the second moment
+$E[X_t^2]=\Var(X_t)+[E(X_t)]^2$, the break is decomposed and re-tested
+below.
+
+\paragraph{Mean versus variance: decomposing the 1997 break.}
+The drop in the second moment decomposes exactly into a mean-level part
+and a variance part.  The mean wind speed falls from $4.93$ to
+$4.38\ \mathrm{m\,s^{-1}}$ across the break and the variance from $3.90$
+to $3.22\ \mathrm{m^2\,s^{-2}}$; of the total change in $E[X_t^2]$
+($-5.76\ \mathrm{(m\,s^{-1})^2}$), $88.2\%$ is contributed by the change
+in the squared mean and $11.8\%$ by the change in the variance
+(\texttt{gap\_closing\_analysis.py}).  The mean-level change is itself
+highly significant and occurs earlier: the Pettitt test
+\cite{pettitt1979} applied to the seasonally adjusted anomalies (daily
+deviations from the monthly climatology) rejects constant location at
+$p<10^{-10}$ (asymptotic $p\approx5\times10^{-48}$) and locates the
+dominant mean step on 2 December 1994---the annual mean falls from
+$4.83\ \mathrm{m\,s^{-1}}$ (1994) to $4.40$ (1996)---distinct from, and
+six months before, the variance break.  The variance change is genuine:
+ICSS applied to the squares of the seasonally adjusted anomalies, a
+quantity free of the mean level, detects a single break on 17 May 1997
+($p=0.010$; anomaly variance $3.67\to2.96\ \mathrm{m^2\,s^{-2}}$, ratio
+$1.24$), i.e.\ the same event.  We therefore report the 1997 break as a
+genuine variance change of about $19\%$ in the anomaly variance (the raw
+second-moment ratio of $1.26$ conflates it with the larger mean-level
+drop), and we treat the mid-1990s mean-level transition as a separate
+feature that coincides with the era of ASOS automation across the U.S.\
+network (see \S\ref{sec:discussion}).
 
 \paragraph{A band-localized 2005 shift.}
 Within-band ICSS finds no changes in the synoptic bands ($j=3,5,6$) or in
@@ -762,9 +829,12 @@ records from individual stations are heterogeneous products: over four
 decades, anemometer siting and exposure, automation transitions (ASOS
 deployment across the U.S.\ network in the 1990s), and observing-practice
 changes can all alter the measured distribution.  Three observations are
-relevant.  First, the shift is a $12\%$ reduction in RMS wind speed, of the
-magnitude typically associated with exposure or instrumentation changes.
-Second, the shift does not replicate at Boston ($470$\,km away), arguing
+relevant.  First, the break is a $19\%$ reduction in the anomaly variance
+(\S\ref{sec:changes}), of the magnitude typically associated with
+exposure or instrumentation changes, and it is accompanied by an
+independently detected mean-level step (December 1994) of the same
+sign---both falling squarely in the era of the ASOS automation
+transition.  Second, the shift does not replicate at Boston ($470$\,km away), arguing
 against a regional climate signal and for a local cause.  Third, no
 synoptic-band change is detected at either station: the 1997 break is
 concentrated in the overall level rather than in the storm-band structure.
@@ -779,7 +849,8 @@ follow-up.
 The $-0.0180\ \mathrm{m\,s^{-1}\,yr^{-1}}$ decline of annual mean wind
 speed is of the same sign and order as the terrestrial stilling reported
 widely for the Northern Hemisphere over recent decades, with partial
-recovery at some stations after 2000---the Buffalo series shows such a
+recovery at some stations after 2000 \cite{vautard2010,pryor2009}---the
+Buffalo series shows such a
 partial plateau after $\sim$2015 (Figure~\ref{fig:trend}).  The parallel
 decline of synoptic-band variance ($-0.0073\ \mathrm{m^2\,s^{-2}\,yr^{-1}}$)
 indicates that the stilling is not merely a shift of the mean: the
@@ -815,6 +886,10 @@ long-term trend may reflect such changes, and the discussion of
 The analysis is single-station for causal claims; the
 replication strengthens structural conclusions but not causal ones.  AWND
 measures wind at one height; extremes (gusts) may behave differently.
+Finally, the band profile, seasonal signatures, and shift dates
+documented here are specific to a Great Lakes station; extrapolation to
+other climate regimes requires station-level replication of the
+framework rather than assumption.
 
 \section{Conclusions}
 \label{sec:conclusions}
@@ -844,8 +919,11 @@ Environmental Information (GHCN-Daily, stations \texttt{USW00014733} and
 \url{https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries}).
 The complete Python implementation (MODWT, wavelet variance with the three
 interval methodologies, ICSS with circular-shift bootstrap, trend tests and
-bootstrap calibration) and all scripts reproducing every figure and table
-accompany this paper.
+bootstrap calibration), the gap-closing analyses of
+\S\ref{sec:changes} and \S\ref{sec:ci}
+(\texttt{gap\_closing\_analysis.py}, \texttt{icss\_mc\_validation.py},
+with their result files), and all scripts reproducing every figure and
+table accompany this paper.
 
 \section*{Acknowledgements}
 [Optional.]
@@ -923,6 +1001,22 @@ no.~324, 1379--1389.
 H.~Theil, A rank-invariant method of linear and polynomial regression
 analysis, \emph{Nederl. Akad. Wetensch. Proc.} \textbf{53} (1950),
 386--392.
+
+\bibitem{pettitt1979}
+A.~N. Pettitt, A non-parametric approach to the change-point problem,
+\emph{Applied Statistics} \textbf{28} (1979), no.~2, 126--135.
+
+\bibitem{vautard2010}
+R.~Vautard, J.~Cattiaux, P.~Yiou, J.-N. Th\'epaut, and P.~Ciais,
+Northern Hemisphere atmospheric stilling partly attributed to an
+increase in surface roughness, \emph{Nature Geoscience} \textbf{6}
+(2010), no.~11, 756--761.
+
+\bibitem{pryor2009}
+S.~C. Pryor, R.~J. Barthelmie, D.~T. Young, E.~S. Takle, R.~Arritt,
+D.~Flory, W.~J. Gutowski, A.~Nunes, and J.~Roads, Wind speed trends over
+the contiguous United States, \emph{Journal of Geophysical Research:
+Atmospheres} \textbf{114} (2009), D14105.
 
 \bibitem{menne2012}
 M.~J. Menne, I.~Durre, R.~S. Vose, B.~E. Gleason, and T.~G. Houston, An

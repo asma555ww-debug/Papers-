@@ -36,8 +36,8 @@ overlap discrete wavelet transform (MODWT), for the analysis of such records,
 and apply it to $41$ years ($n=14{,}976$ complete daily observations,
 1984--2024) of the mean daily wind speed (AWND) measured at Buffalo, New York
 (NOAA GHCN-Daily station \texttt{USW00014733}).  The framework decomposes the
-record into ten orthonormal scale bands with periods from $2$ to $1{,}024$
-days, estimates the wavelet variance of each band with three independent
+record into ten scale bands with periods from $2$ to $1{,}024$
+days whose wavelet variances sum to the record variance, estimates the wavelet variance of each band with three independent
 uncertainty methodologies (asymptotic normal intervals based on a long-run
 variance estimator, $\chi^2$ intervals with effective degrees of freedom, and
 a circular block bootstrap applied on scales where its block length covers the
@@ -309,6 +309,10 @@ report bootstrap intervals only for levels $j\le 6$ ($L_j\le 447 < b$),
 i.e.\ $\tau_j \le 64$ days.  At coarser scales we rely on (i) and (ii),
 whose assumptions do not require block coverage.  This adaptive restriction
 is a deliberate safeguard against overstating precision at long scales.
+All three interval methodologies use only the scale-$j$ coefficients, so
+the correlation of MODWT coefficients across levels affects no
+single-scale interval, and no joint interval spanning several scales is
+claimed anywhere in the paper.
 
 \subsection{Detection of variance change points}
 \label{sec:icss}
@@ -337,10 +341,32 @@ their own period---an adaptive safeguard against spurious breaks.  Second,
 since the asymptotic null distribution is
 unreliable for dependent, leptokurtic data, $p$-values are computed by a
 \emph{circular-shift bootstrap}: the series is shifted cyclically by a
-random offset $B=1{,}000$ times, ICSS is rerun on each shifted
-copy (which preserves all within-record dependence and destroys any genuine
-break location), and the $p$-value is the fraction of replicates whose
-statistic exceeds the observed one ($B=1{,}000$).
+random offset $B=1{,}000$ times, ICSS is rerun on each shifted copy, and
+the $p$-value is the fraction of replicates whose statistic exceeds the
+observed one.  A cyclic shift preserves the full within-record dependence
+structure exactly, and under the null hypothesis of no variance change the
+shifted copies are exchangeable with the observed series, so the
+calibration is valid up to Monte Carlo error.  Under the alternative, the
+shifted copies still contain a break of the same magnitude at a uniformly
+random location, so the procedure is conservative rather than liberal: a
+break is declared significant only if its statistic exceeds those of
+copies carrying equally strong breaks elsewhere.
+
+The calibration was validated by Monte Carlo simulation
+(\texttt{icss\_mc\_validation.py}, $n=14{,}976$ per replicate, $B=500$).
+Under two null designs of 300 replicates each---a Gaussian AR(1) process
+matched to the record's lag-$1$ autocorrelation ($\hat\phi=0.376$) and
+marginal variance, and the same with a deterministic annual variance
+modulation superimposed---the family-wise detection rate at nominal level
+$0.05$ was $6.3\%$ and $3.7\%$, respectively.  When a genuine break with
+the variance ratio measured on 23 May 1997 ($1.26$) was inserted at the
+same location, the procedure detected a change point in $77\%$ of 200
+replicates, localizing it within $100$ days of the true break in $45\%$
+of replicates (median distance of the nearest detected change point:
+$71$ days).  The calibration thus controls the family-wise size at the
+nominal level while retaining useful power for breaks of the magnitude
+present in the record; the power is limited by the deliberately
+conservative construction, not inflated by it.
 
 \subsection{Seasonal decomposition and long-term trends}
 \label{sec:trends}
@@ -349,7 +375,11 @@ Seasonal variability is quantified in two ways: (i) the wavelet variance
 $\hat\nu^2_{j}$ restricted to days of each meteorological season
 (DJF, MAM, JJA, SON), with year-block bootstrap intervals; and (ii) the
 monthly climatology with percentile bootstrap intervals over the $41$
-annual replicates of each calendar month.
+annual replicates of each calendar month.  Seasons are defined by fixed
+calendar dates (DJF, MAM, JJA, SON); leap days are retained and assigned
+to their calendar season, so DJF contains one or two more days per year
+than the other seasons, an effect negligible relative to the
+between-year bootstrap variability with $41$ replicates.
 
 Long-term trends in the annual mean and in the annual synoptic-band variance
 (sum of squared detail coefficients over $j=2,3,4$, i.e.\ periods
@@ -608,19 +638,20 @@ plots the annual series with fitted Theil--Sen lines.
 
 \begin{table}[t]
 \centering\small
-\caption{Long-term trends in annual aggregates, 1984--2024 ($m=41$ years).
+\caption{Long-term trends in annual aggregates, 1984--2024 ($m=41$ years;
+both aggregates use the same $41$ annual values, none excluded).
 Slopes are Theil--Sen; CIs are moving-block bootstrap under the null
-($b=5$ years, $B=2{,}000$); MK = Mann--Kendall (raw and Hamed--Rao
-corrected).}
+($b=5$ years, $B=2{,}000$); MK = Mann--Kendall, reported as the
+standardized statistic $Z$ with raw and Hamed--Rao corrected $p$-values.}
 \label{tab:trends}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
-Annual aggregate & TS slope & $95\%$ CI (MBB) & MK $p$ (raw) & MK $p$ (HR) \\
+Annual aggregate & TS slope & $95\%$ CI (MBB) & MK $Z$ & MK $p$ (raw) & MK $p$ (HR) \\
 \midrule
 Mean wind speed ($\mathrm{m\,s^{-1}\,yr^{-1}}$)
- & $-0.0180$ & $[-0.0263,\,-0.0101]$ & $3.9\times10^{-6}$ & $3.9\times10^{-6}$ \\
+ & $-0.0180$ & $[-0.0263,\,-0.0101]$ & $-4.62$ & $3.9\times10^{-6}$ & $3.9\times10^{-6}$ \\
 Synoptic-band variance ($\mathrm{m^2\,s^{-2}\,yr^{-1}}$)
- & $-0.0073$ & $[-0.0135,\,-0.0009]$ & $0.024$ & $0.024$ \\
+ & $-0.0073$ & $[-0.0135,\,-0.0009]$ & $-2.26$ & $0.024$ & $0.024$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -661,6 +692,13 @@ $31.2\%$ under Haar; the annual-cycle band share varies from $8.2\%$ (LA8)
 to $7.0\%$ (D4) and $5.4\%$ (Haar)---the expected mild downward bias of
 short filters with weaker frequency discrimination.  The variance capture
 (the sum of band shares) is $97.2\%$, $97.5\%$, and $97.6\%$ respectively.
+The residual $2$--$3\%$ is the share of the scaling (smooth) subband
+$V_{J}$, which absorbs fluctuations at periods beyond $1{,}024$ days.
+The band shares are computed from the boundary-corrected MODWT wavelet
+variances $\hat\nu^2_j$, whose sum together with the smooth-subband
+variance reproduces the sample variance to machine precision; they are
+not computed from the variances of the MRA reconstruction series, which
+carry small filter-induced covariances between levels.
 No qualitative conclusion depends on the filter.
 
 \begin{table}[t]
@@ -686,7 +724,12 @@ Boston.  The profiles are nearly identical---Boston's synoptic bands carry
 $28.6\%$/$26.3\%$ against Buffalo's $28.7\%$/$25.5\%$, its annual-cycle
 band $6.6\%$ against $8.2\%$---and ICSS detects \emph{no} significant
 change points in either the annual-cycle band or the interannual band of
-the Boston record.  The multiband structure is thus regional rather than
+the Boston record.  Both stations lie in the northeastern United States
+and respond to the same broad synoptic circulation, so the replication
+demonstrates structural stability of the band profile across the region
+rather than across independent climate regimes; in particular, the two
+records are not statistically independent realizations of unrelated
+climates.  The multiband structure is thus regional rather than
 station-specific, while the 1997 total-variance shift and the 2005
 interannual-band shift do not replicate, consistent with a local rather
 than regional origin (see \S\ref{sec:discussion}).
@@ -760,7 +803,16 @@ visually.
 \paragraph{Limitations.}
 The circular boundary handling introduces minor edge effects confined to
 the first $L_j-1$ days of each level, which are excluded from all
-estimates.  The analysis is single-station for causal claims; the
+estimates.  Wavelet variance estimation assumes approximate stationarity
+of each scale band over the estimation window; the detected change points
+show that this assumption holds only locally, which is precisely why the
+change-point analysis is reported alongside the variance estimates and no
+variance interval is averaged across detected regimes.  No station
+history or homogeneity metadata (siting, instrumentation, observing
+practice) was examined here; part of the detected 1997 shift and of the
+long-term trend may reflect such changes, and the discussion of
+\S\ref{sec:discussion} interprets the break with this caveat in view.
+The analysis is single-station for causal claims; the
 replication strengthens structural conclusions but not causal ones.  AWND
 measures wind at one height; extremes (gusts) may behave differently.
 

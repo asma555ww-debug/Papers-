@@ -1,0 +1,36 @@
+[
+ {
+  "design": "A",
+  "reps": 300,
+  "detect_rate": 0.06333333333333334,
+  "near_break_30d": null,
+  "near_break_100d": null,
+  "median_dist": null,
+  "median_min_p": 1.0
+ },
+ {
+  "design": "B",
+  "reps": 300,
+  "detect_rate": 0.03666666666666667,
+  "near_break_30d": null,
+  "near_break_100d": null,
+  "median_dist": null,
+  "median_min_p": 1.0
+ },
+ {
+  "design": "C",
+  "reps": 200,
+  "detect_rate": 0.77,
+  "near_break_30d": 0.21,
+  "near_break_100d": 0.45,
+  "median_dist": 71.0,
+  "median_min_p": 0.02594810379241517
+ },
+ {
+  "phi": 0.37598481070848494,
+  "sd": 1.8739405766135069,
+  "ratio": 1.2564649103245278,
+  "t_break": 4891,
+  "n": 14976
+ }
+]

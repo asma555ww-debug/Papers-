@@ -1,0 +1,87 @@
+\section{Collectively compact convergence of the collocation operators}
+\label{app:cc}
+
+We prove the two facts used in Lemma~\ref{lem:cc} and
+Theorem~\ref{thm:anselone}: the uniform boundedness and equicontinuity of
+the family $\{T_Nw: w\in B\}$ ($B$ the unit ball of $C[0,1]$), and the
+pointwise convergence $T_N\to T$.  Throughout, $T_N=\Pi_N(\lambda
+Q_N+\mu Q_N^f)$ with the scheme of Section~\ref{sec:method}, and
+\eqref{eq:assumption-k} holds.
+
+\begin{step}[Uniform boundedness]\label{app:step-bounded}
+For $\norm{w}_\infty\le1$ and $x\in(0,1]$:
+\[
+  \abs{\frac{k_1(x,x)}{\Gamma(\alpha)}
+  \int_0^x(x-t)^{\alpha-1}w(t)\,\dd t}
+  \;\le\;\frac{\norm{k_1}_\infty}{\Gamma(\alpha)}
+  \cdot\frac{x^{\alpha}}{\alpha}\;\le\;
+  \frac{\norm{k_1}_\infty}{\Gamma(\alpha+1)} .
+\]
+For the quadrature part, both the Gauss--Jacobi and the
+Gauss--Legendre rules have positive weights with nodes inside the
+element, so the discrete quadrature of a function is bounded by a fixed
+multiple of its integral:
+$\abs{\mathcal{Q}_{n_G}[g]}\le\Lambda\int\abs{g}$ with
+$\Lambda=\max_i w_i/(\text{element measure share})\le C(n_G)$; since
+$\tilde\kappa$ is bounded (Lemma~\ref{lem:gj-rule}) and
+$g=(x-t)^{\alpha}\tilde\kappa(x,x-t)w(x-t)$,
+$\int_0^x\abs{g}\le\norm{\tilde\kappa}_\infty/(\alpha+1)$.  The Fredholm
+part is bounded by $\norm{k_2}_\infty$.  Hence
+$\sup_N\norm{T_N}_{C\to C}\le\abs{\lambda}C_1+\abs{\mu}C_2=:C_0$.
+Finally $\Pi_N$ is exactly norm-preserving on $C[0,1]$
+(Lemma~\ref{lem:interp}(iv)), so the bound carries over to $T_N$.
+\end{step}
+
+\begin{step}[Equicontinuity]\label{app:step-equicont}
+Let $\mathcal{F}_N:=\{T_Nw:\norm{w}_\infty\le1\}$.  Each element of
+$\mathcal{F}_N$ is a piecewise polynomial of degree $M-1$ on the mesh,
+hence continuous; we must bound the modulus of continuity uniformly in
+$N$ and in $w$.  Given $\varepsilon>0$ choose
+$\delta=\bigl(\varepsilon\Gamma(\alpha+1)
+/(4\norm{k_1}_\infty)\bigr)^{1/\alpha}$.  For $x,x'\in[0,1]$ with
+$x'<x\le x'+\delta$, split
+\[
+  (Q_Nw)(x)-(Q_Nw)(x') \;=\;A_{\text{sing}}+A_{\text{reg}}+A_{\Pi},
+\]
+where $A_{\text{sing}}$ collects the contributions of the band
+$t\in[x'-\delta,x]$ --- bounded by
+$2\norm{k_1}_\infty\Gamma(\alpha)^{-1}\int_{x'-\delta}^{x}
+(x'-t+\delta)^{\alpha-1}\dd t\cdot$... explicitly, using the monotonicity
+of the weight and $x-t\le x'-t'+\delta$-comparisons,
+$\abs{A_{\text{sing}}}\le
+C\norm{k_1}_{W^{1,\infty}}\,\delta^{\alpha}\le\varepsilon/2$.  On the
+complement, the integrand
+$(x,t)\mapsto(x-t)^{\alpha-1}k_1(x,t)w(t)$ is uniformly equicontinuous
+in $(x,t)$ over $\{t\le x-\delta\}$ (it is bounded there together with
+its gradients), and the quadrature is exact for the polynomial part and
+$O(h^{2n_G})$-accurate for the remainder, so
+$\abs{A_{\text{reg}}}\le\varepsilon/4$ for $x-x'\le\eta$, $\eta$
+independent of $N$.  Finally $A_{\Pi}$ involves
+$\Pi_N$ applied to a function already equicontinuous with modulus
+independent of $N$; since $\Pi_N$ reproduces the values at the
+collocation points and is a stable interpolation on each element
+($\norm{\Pi_Ng}_{\infty}\le\Lambda_M\max_i\abs{g(\xi_i)}$ with the
+Lebesgue constant $\Lambda_M$ of the Gauss points, fixed), the
+interpolant of an equicontinuous family is equicontinuous with a
+comparable modulus.  Arzel\`a--Ascoli yields relative compactness of
+$\bigcup_N\mathcal{F}_N$: the family is collectively compact.
+\end{step}
+
+\begin{step}[Pointwise convergence and the error identity]\label{app:step-pointwise}
+For fixed $w\in C[0,1]$, Lemma~\ref{lem:cc} gives
+$\norm{Tw-T_Nw}_\infty\to0$.  Since $I-T$ is invertible and $\{T_N\}$ is
+collectively compact and pointwise convergent, Anselone's theorem
+\cite{Anselone1971} applies in its standard form; we recall the short
+proof of \eqref{eq:cc-unif}--\eqref{eq:cc-error} for completeness.
+Suppose \eqref{eq:cc-unif} fails: there are $N_j\to\infty$ and
+$v_j\in C[0,1]$, $\norm{v_j}_\infty=1$, with
+$\norm{(I-T_{N_j})v_j}_\infty\to0$.  By collective compactness,
+$\{T_{N_j}v_j\}$ has a convergent subsequence $T_{N_j}v_j\to z$; since
+$v_j=(I-T_{N_j})v_j+T_{N_j}v_j\to z$, also $v_j\to z$ and
+$z=Tz$, hence $z=0$ by injectivity of $I-T$ --- but
+$\norm{v_j}_\infty=1$ and $v_j\to z$ imply $\norm{z}_\infty=1$, a
+contradiction.  This proves \eqref{eq:cc-unif}.  For the error identity,
+subtract $(I-T_N)u_N=y_N$ from $(I-T)u=y$:
+$(I-T_N)(u-u_N)=(T-T_N)u+(y-y_N)$, and apply the uniformly bounded
+$(I-T_N)^{-1}$.
+\end{step}

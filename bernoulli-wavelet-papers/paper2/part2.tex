@@ -1,0 +1,566 @@
+\section{The nonlinear problem: existence, uniqueness, well-posedness}
+\label{sec:wellposed}
+
+Define, for $u\in C[0,1]$, the Volterra--Hammerstein and Fredholm parts
+\[
+  (Vu)(x):=\frac1{\Gamma(\alpha)}\int_0^x (x-t)^{\alpha-1}
+  k_1(x,t)\,g\bigl(u(t)\bigr)\,\dd t,
+  \qquad
+  (Fu)(x):=\int_0^1 k_2(x,t)\,u(t)\,\dd t,
+\]
+so that \eqref{eq:fve} reads $u=f+\lambda Vu+\mu Fu=:f+Tu$.  The
+hypotheses on $g$ are:
+\begin{enumerate}
+  \item[(G1)] $g\in C^1(\R)$ (for the Newton theory of
+  Section~\ref{sec:newton} we assume $g\in C^2(\R)$ locally);
+  \item[(G2)] $g$ is \emph{locally Lipschitz}: for every $R>0$,
+  $L_R:=\sup_{\abs{s}\le R}\abs{g'(s)}<\infty$.
+\end{enumerate}
+No global Lipschitz condition and no sign condition are imposed; the
+model case $g(u)=u+\beta u^3$ satisfies (G1)--(G2) with
+$L_R=1+3\beta R^2$.
+
+\subsection{Compactness of the fixed-point operator}
+
+\begin{lemma}[Boundedness of the Volterra--Hammerstein operator]
+\label{lem:V-bounded}
+There is $C=C(\alpha,\norm{k_1}_{\infty})$ such that for all
+$u\in C[0,1]$ and all $x\in[0,1]$,
+\[
+  \abs{(Vu)(x)}\;\le\;\frac{\norm{k_1}_{\infty}}{\Gamma(\alpha+1)}
+  \,\norm{g(u)}_{\infty}
+  \;\le\;\frac{\norm{k_1}_{\infty}}{\Gamma(\alpha+1)}
+  \,\max_{\abs{s}\le\norm{u}_{\infty}}\abs{g(s)} ,
+\]
+and likewise $\norm{Fu}_{\infty}\le\norm{k_2}_{\infty}\norm{u}_{\infty}$.
+\end{lemma}
+
+\begin{proof}
+Integrate the bound $\abs{(x-t)^{\alpha-1}k_1(x,t)g(u(t))}\le
+\norm{k_1}_{\infty}\norm{g(u)}_{\infty}(x-t)^{\alpha-1}$ over $t\in[0,x]$
+using $\int_0^x(x-t)^{\alpha-1}\dd t=x^{\alpha}/\alpha\le1/\alpha$, and
+$\alpha\,\Gamma(\alpha)=\Gamma(\alpha+1)$.
+\end{proof}
+
+\begin{lemma}[Equicontinuity]\label{lem:equi}
+Let $B>0$ and let $\mathcal{B}:=\{u\in C[0,1]:\norm{u}_{\infty}\le B\}$.
+Then $\lambda V(\mathcal{B})+\mu F(\mathcal{B})$ is bounded and
+equicontinuous in $C[0,1]$; hence $T:\mathcal{B}\to C[0,1]$ has
+relatively compact range.
+\end{lemma}
+
+\begin{proof}
+Boundedness is Lemma~\ref{lem:V-bounded}.  Equicontinuity of $F
+(\mathcal{B})$ is standard: $\abs{(Fu)(x)-(Fu)(x')} \le
+\int\abs{k_2(x,t)-k_2(x',t)}\abs{u(t)}\dd t\le B\,\omega_{k_2}(\abs{x-x'})
+$ with the modulus of continuity $\omega_{k_2}$; $k_2$ is uniformly
+continuous on $[0,1]^2$.  For the Volterra part fix $u\in\mathcal{B}$,
+$0\le x'<x\le1$ and set $\delta=x-x'$.  Split the integral over
+$t\in[0,x]$ into the near part $t\in[x',x]$ and the far part
+$t\in[0,x']$:
+\begin{align*}
+  \abs{(Vu)(x)-(Vu)(x')}
+  \;&\le\;\frac{\norm{k_1}_{\infty}\norm{g(u)}_{\infty}}{\Gamma(\alpha)}
+  \Bigl[\int_{x'}^{x}(x-t)^{\alpha-1}\dd t
+  +\int_{0}^{x'}\abs{(x-t)^{\alpha-1}-(x'-t)^{\alpha-1}}\dd t\Bigr.\\
+  &\qquad\Bigl.+\int_{0}^{x'}(x'-t)^{\alpha-1}
+  \frac{\abs{k_1(x,t)-k_1(x',t)}}{\norm{k_1}_{\infty}}\dd t\Bigr].
+\end{align*}
+The first term is $\delta^{\alpha}/\alpha$.  For the second, the
+integrand is nonnegative for $\alpha<1$ (as
+$(x-t)^{\alpha-1}\ge(x'-t)^{\alpha-1}$) and is evaluated exactly:
+\[
+  \int_{0}^{x'}\!\bigl[(x'-t)^{\alpha-1}-(x-t)^{\alpha-1}\bigr]\dd t
+  \;=\;\frac{(x')^{\alpha}}{\alpha}
+  -\frac{x^{\alpha}-(x-x')^{\alpha}}{\alpha}
+  \;\le\;\frac{\delta^{\alpha}}{\alpha} ,
+\]
+using $x^{\alpha}\ge(x')^{\alpha}$; for $\alpha=1$ the integrand
+vanishes identically.  The third term is bounded by
+$\omega_{k_1}^{(1)}(\delta)\cdot x'^{\alpha}/\alpha\le
+\omega_{k_1}^{(1)}(\delta)/\alpha$ where
+$\omega_{k_1}^{(1)}$ is the modulus of continuity of $k_1$ in the first
+variable.  Altogether
+$\abs{(Vu)(x)-(Vu)(x')}\le C\bigl[\delta^{\alpha}+
+\omega_{k_1}^{(1)}(\delta)\bigr]\max_{\abs{s}\le B}\abs{g(s)}$,
+uniformly over $\mathcal{B}$; both summands tend to $0$ as
+$\delta\downarrow0$ uniformly in $x,x'$, which is the claimed
+equicontinuity.  The Arzel\`a--Ascoli theorem concludes.
+\end{proof}
+
+\begin{lemma}[$V$ maps bounded sets into bounded sets of
+$g$-values]\label{lem:g-cont}
+If $u_n\to u$ in $C[0,1]$ then $V u_n\to Vu$ in $C[0,1]$: indeed
+\[
+  \norm{Vu_n-Vu}_{\infty}\;\le\;
+  \frac{\norm{k_1}_{\infty}}{\Gamma(\alpha+1)}
+  \,\sup_{t\in[0,1]}\abs{g(u_n(t))-g(u(t))}
+  \;\longrightarrow\;0
+\]
+by uniform convergence of $u_n$ and uniform continuity of $g$ on the
+compact set $\{\abs{s}\le\sup_n\norm{u_n}_{\infty}\}$.  Thus
+$T:C[0,1]\to C[0,1]$ is continuous, and
+Lemma~\ref{lem:equi} makes it \emph{completely continuous}.
+\end{lemma}
+
+\subsection{Existence}
+
+\begin{theorem}[Existence: Schauder]\label{thm:existence}
+Assume (G1)--(G2) and that there exists $R>0$ with
+\begin{equation}\label{eq:ball}
+  \norm{f}_{\infty}
+  +\frac{\abs{\lambda}\,\norm{k_1}_{\infty}}{\Gamma(\alpha+1)}
+  \,\max_{\abs{s}\le R}\abs{g(s)}
+  +\abs{\mu}\,\norm{k_2}_{\infty} R \;\le\; R .
+  \tag{H3}
+\end{equation}
+Then \eqref{eq:fve} has at least one solution $u^*\in C[0,1]$ with
+$\norm{u^*}_{\infty}\le R$.
+\end{theorem}
+
+\begin{proof}
+By Lemmas~\ref{lem:equi} and \ref{lem:g-cont}, $T$ is continuous and
+completely continuous on the closed ball $\overline{B}_R\subset C[0,1]$.
+Condition \eqref{eq:ball} says $T(\overline{B}_R)\subset\overline{B}_R$
+by Lemma~\ref{lem:V-bounded}.  The Schauder fixed-point theorem yields a
+fixed point $u^*=Tu^*\in\overline{B}_R$, which solves \eqref{eq:fve}.
+\end{proof}
+
+\begin{theorem}[Existence and uniqueness: globally Lipschitz $g$]
+\label{thm:lip}
+Assume (G1) with $g$ globally Lipschitz of constant $L_g$, and
+\begin{equation}\label{eq:H4}
+  \abs{\mu}\,\norm{k_2}_{\infty}\;<\;1 .
+  \tag{H4}
+\end{equation}
+Then \eqref{eq:fve} has exactly one solution $u^*\in C[0,1]$, obtained as
+the limit of the fixed-point iterates
+$u^{(k+1)}=f+\lambda Vu^{(k)}+\mu Fu^{(k)}$ from any initial guess,
+with the convergence estimate
+\[
+  \norm{u^{(k)}-u^*}_{\beta}
+  \;\le\;\frac{\rho_\beta^{k}}{1-\rho_\beta}\,
+  \norm{u^{(1)}-u^{(0)}}_{\beta},
+  \qquad
+  \rho_\beta:=\frac{\abs{\lambda}L_g\norm{k_1}_{\infty}}{\Gamma(\alpha)}
+  \,\beta^{-\alpha}+\abs{\mu}\norm{k_2}_{\infty},
+\]
+in the weighted norm $\norm{w}_{\beta}:=\sup_{x\in[0,1]}
+e^{-\beta x}\abs{w(x)}$, for every $\beta>0$ such that
+$\rho_\beta<1$; such $\beta$ exists whenever \eqref{eq:H4} holds.
+\end{theorem}
+
+\begin{proof}
+For $u,v\in C[0,1]$ and $x\in[0,1]$,
+\begin{align*}
+  e^{-\beta x}\abs{(Tu)(x)-(Tv)(x)}
+  \;&\le\;\frac{\abs{\lambda}L_g}{\Gamma(\alpha)}
+  \int_0^x e^{-\beta x}(x-t)^{\alpha-1}\abs{k_1(x,t)}
+  \abs{u(t)-v(t)}\dd t\\
+  &\qquad+\abs{\mu}\int_0^1 e^{-\beta x}\abs{k_2(x,t)}
+  \abs{u(t)-v(t)}\dd t\\
+  \;&\le\;\frac{\abs{\lambda}L_g\norm{k_1}_{\infty}}{\Gamma(\alpha)}
+  \int_0^x e^{-\beta(x-t)}(x-t)^{\alpha-1}\dd t\;\norm{u-v}_{\beta}
+  \;+\;\abs{\mu}\norm{k_2}_{\infty}\norm{u-v}_{\beta},
+\end{align*}
+using $e^{-\beta x}\abs{u(t)-v(t)}=e^{-\beta(x-t)}
+\bigl[e^{-\beta t}\abs{u(t)-v(t)}\bigr]\le
+e^{-\beta(x-t)}\norm{u-v}_{\beta}$ in the first integral and
+$e^{-\beta x}\le1$ in the second.  With the substitution
+$s=\beta(x-t)$,
+\[
+  \int_0^x e^{-\beta(x-t)}(x-t)^{\alpha-1}\dd t
+  \;=\;\beta^{-\alpha}\int_0^{\beta x}e^{-s}s^{\alpha-1}\dd s
+  \;\le\;\beta^{-\alpha}\Gamma(\alpha),
+\]
+whence $\norm{Tu-Tv}_{\beta}\le\rho_\beta\norm{u-v}_{\beta}$, and
+$\rho_\beta\to\abs{\mu}\norm{k_2}_{\infty}<1$ as $\beta\to\infty$:
+$T$ is a contraction on $(C[0,1],\norm{\cdot}_{\beta})$ for $\beta$ large.
+The Banach fixed-point theorem gives existence, uniqueness and the rate;
+the fixed point is the same for the unweighted problem, and lies in
+$C[0,1]$.
+\end{proof}
+
+\begin{remark}[Why some hypothesis is necessary: blow-up]\label{rem:blowup}
+For $\alpha=1$, $\lambda=1$, $\mu=0$, $k_1\equiv1$, $f\equiv1$ the
+equation \eqref{eq:fve} reads $u(x)=1+\int_0^xu(t)^3\dd t$, i.e.\
+$u'=u^3$, $u(0)=1$, whose maximal solution
+$u(x)=(1-2x)^{-1/2}$ blows up at $x=\tfrac12$; no solution in $C[0,1]$
+exists.  Thus for superlinear $g$ neither \eqref{eq:ball} nor an
+a~priori boundedness statement is automatic.  In the convergence
+analysis of Sections~\ref{sec:method}--\ref{sec:aposteriori} we therefore
+adopt the standing hypothesis
+\begin{quote}
+\emph{(H2):} the equation \eqref{eq:fve} possesses a solution
+$u^*\in C[0,1]$,
+\end{quote}
+which is guaranteed by Theorem~\ref{thm:existence} or
+Theorem~\ref{thm:lip} and is \emph{verifiable by construction} for the
+manufactured problems of Section~\ref{sec:numerics}: for a chosen smooth
+or singular profile $u^*$ the source $f$ is defined by
+$f:=u^*-Tu^*$, evaluated by high-order quadrature; then $u^*$ is a
+solution by construction and (H2) holds.
+\end{remark}
+
+\subsection{Uniqueness and stability}\label{sec:uniqueness}
+
+The key ingredient is the weakly singular Gronwall inequality, which we
+prove in the iterated-kernel form.
+
+\begin{lemma}[Weakly singular Gronwall]\label{lem:gronwall}
+Let $\beta\in(0,1]$, $a\ge0$, and let $w\in C[0,1]$, $w\ge0$, satisfy
+\[
+  w(x)\;\le\;a\int_0^x (x-t)^{\beta-1}\,w(t)\,\dd t ,
+  \qquad x\in[0,1].
+\]
+Then $w\equiv0$.
+\end{lemma}
+
+\begin{proof}
+Let $(J^{\beta}w)(x):=\tfrac1{\Gamma(\beta)}\int_0^x(x-t)^{\beta-1}
+w(t)\dd t$ denote the Riemann--Liouville integral, so the hypothesis
+reads $w\le a\Gamma(\beta)J^{\beta}w$.  By the semigroup property
+$(J^{\beta})^{n}=J^{n\beta}$ (Fubini:
+$(J^{\beta})^2w(x)=\tfrac1{\Gamma(\beta)^2}\int_0^x\int_0^{x_1}
+(x-x_1)^{\beta-1}(x_1-t)^{\beta-1}w(t)\dd x_1\dd t$ and the beta-integral
+identity $\int_t^{x}(x-x_1)^{\beta-1}(x_1-t)^{\beta-1}\dd x_1=
+B(\beta,\beta)(x-t)^{2\beta-1}$, iterated), iterating the inequality
+$n$ times gives
+\[
+  w(x)\;\le\;\bigl[a\Gamma(\beta)\bigr]^{n}
+  \,(J^{n\beta}w)(x)
+  \;\le\;\bigl[a\Gamma(\beta)\bigr]^{n}
+  \frac{\norm{w}_{\infty}}{\Gamma(n\beta+1)}
+  \;x^{\,n\beta}.
+\]
+For fixed $x\in[0,1]$ the right-hand side tends to $0$ as $n\to\infty$:
+indeed by Stirling's formula $\Gamma(n\beta+1)\sim
+\sqrt{2\pi}(n\beta)^{n\beta}e^{-n\beta}$ grows super-exponentially in
+$n$, while $[a\Gamma(\beta)]^{n}x^{n\beta}=
+\exp\bigl(n\log(a\Gamma(\beta)x^{\beta})\bigr)$ grows at most
+geometrically.  Hence $w(x)=0$ for every $x$.
+\end{proof}
+
+\begin{theorem}[Uniqueness]\label{thm:uniqueness}
+Assume (G1)--(G2), \eqref{eq:H4}, and that $u,v\in C[0,1]$ are two
+solutions of \eqref{eq:fve} with $\norm{u}_{\infty},\norm{v}_{\infty}\le
+R$.  Then $u=v$.  In particular, under (H2) and \eqref{eq:H4} the
+solution is unique in the ball of any a~priori bound.
+\end{theorem}
+
+\begin{proof}
+Set $w:=u-v$ and $L:=L_R$.  Subtracting the equations for $u$ and $v$
+and using $\abs{g(u(t))-g(v(t))}\le L\abs{w(t)}$:
+\begin{equation}\label{eq:w-ineq}
+  \abs{w(x)}\;\le\;\tilde a\int_0^x (x-t)^{\alpha-1}\abs{w(t)}\dd t
+  \;+\;b\,\norm{w}_{\infty},
+  \qquad
+  \tilde a:=\frac{\abs{\lambda}L\norm{k_1}_{\infty}}{\Gamma(\alpha)},
+  \quad b:=\abs{\mu}\norm{k_2}_{\infty}<1 .
+\end{equation}
+Multiply by $e^{-\beta x}$ with $\beta>0$ to be chosen and set
+$\tilde w(x):=e^{-\beta x}\abs{w(x)}$, so that
+$\norm{\tilde w}_{\infty}=\norm{w}_{\beta}$ and
+$\tilde w\le\tilde w$-weighted versions of the two terms:
+\[
+  \tilde w(x)\;\le\;\tilde a\int_0^x e^{-\beta(x-t)}(x-t)^{\alpha-1}
+  \tilde w(t)\,\dd t\;+\;b\,\norm{w}_{\beta},
+\]
+using the same monotonicity step as in the proof of
+Theorem~\ref{thm:lip} for the first term, and
+$e^{-\beta x}\norm{w}_{\infty}\le\norm{w}_{\beta}$ for the second.  Take
+the supremum over $x$ and use the beta-integral bound
+$\sup_x\int_0^xe^{-\beta(x-t)}(x-t)^{\alpha-1}\dd t\le
+\beta^{-\alpha}\Gamma(\alpha)$:
+\[
+  \norm{w}_{\beta}\;\le\;
+  \Bigl(\tilde a\,\Gamma(\alpha)\,\beta^{-\alpha}+b\Bigr)
+  \norm{w}_{\beta}
+  \;=\;\Bigl(\abs{\lambda}L\norm{k_1}_{\infty}\beta^{-\alpha}
+  +b\Bigr)\norm{w}_{\beta}.
+\]
+Choose $\beta$ so large that
+$\abs{\lambda}L\norm{k_1}_{\infty}\beta^{-\alpha}+b\le
+\tfrac12(1+b)<1$; then $\norm{w}_{\beta}=0$, i.e.\ $w\equiv0$.
+\end{proof}
+
+\begin{remark}\label{rem:no-smallness}
+The condition \eqref{eq:H4} involves \emph{only} the Fredholm coupling;
+the Volterra part enters with an arbitrarily small constant
+$\beta^{-\alpha}$, however large the product
+$\abs{\lambda}L_R\norm{k_1}_{\infty}$ is.  This is the causal structure
+of the Volterra operator made quantitative; in the unweighted
+supremum norm one would instead need the crude smallness
+$\abs{\lambda}L\norm{k_1}_{\infty}/\Gamma(\alpha+1)+b<1$.  The same
+weighted-norm device is what makes the Newton analysis of
+Section~\ref{sec:newton} uniform in the singular kernel.
+\end{remark}
+
+\begin{corollary}[Well-posedness]\label{cor:wellposed}
+Assume (G1)--(G2), \eqref{eq:H4}, (H2), and that all solutions of
+\eqref{eq:fve} are bounded by a common constant $R$ (e.g.\ under
+\eqref{eq:ball}).  Then $I-T:C[0,1]\to C[0,1]$ is a bijection and
+\begin{equation}\label{eq:cond}
+  (I-T)^{-1}\in\mathcal{L}\bigl(C[0,1]\bigr),
+  \qquad
+  \norm{u-v}_{\infty}\;\le\;\norm{(I-T)^{-1}}_{C\to C}\,
+  \norm{(f-\tilde f)}_{\infty}
+\end{equation}
+for the solutions associated with $f$ and $\tilde f$; explicitly,
+$\norm{(I-T)^{-1}}_{C\to C}\le(1-\rho)^{-1}$ with
+$\rho:=\abs{\lambda}L_R\norm{k_1}_{\infty}\beta^{-\alpha}+
+\abs{\mu}\norm{k_2}_{\infty}<1$ in the weighted norm, transferred back to
+$C[0,1]$ by $\norm{w}_{\infty}\le e^{\beta}\norm{w}_{\beta}$, i.e.\
+\begin{equation}\label{eq:cond-explicit}
+  \norm{(I-T)^{-1}}_{C\to C}
+  \;\le\;\frac{e^{\beta}}{1-\rho_\beta},
+  \qquad
+  \rho_\beta=\abs{\lambda}L_R\norm{k_1}_{\infty}\beta^{-\alpha}
+  +\abs{\mu}\norm{k_2}_{\infty}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+$T$ is completely continuous (Lemmas~\ref{lem:equi},
+\ref{lem:g-cont}); the homogeneous equation $w=Tw$ has only the trivial
+solution by Theorem~\ref{thm:uniqueness} applied with $f=0$ (any
+solution of the homogeneous equation is bounded by $R$).  By the
+Fredholm alternative for compact operators on a Banach space
+\cite{Atkinson1997}, $I-T$ is injective if and only if it is bijective
+with bounded inverse; injectivity is exactly uniqueness.  The bound
+\eqref{eq:cond-explicit} follows by repeating the contraction estimate
+of Theorem~\ref{thm:lip} with the local constant $L_R$ and transferring
+norms: $\norm{z}_{\infty}\le e^{\beta}\norm{z}_{\beta}$ for
+$x\in[0,1]$.
+\end{proof}
+
+\section{Regularity and best approximation}\label{sec:regularity}
+
+\subsection{Regularity of the solution}
+
+\begin{proposition}[Regularity decomposition]\label{prop:regularity}
+Assume (H1)--(G1), $f\in C^{1}[0,1]$, $k_1\in C^{1}$ in the second
+variable, $k_2\in C^{1}$ in the first variable, and (H2).  Then the
+solution satisfies
+\begin{equation}\label{eq:reg-decomp}
+  u^*(x)\;=\;\varphi(x)\;+\;c\,x^{\alpha},
+  \qquad
+  c\;=\;\frac{\lambda\,k_1(0,0)\,g\bigl(u^*(0)\bigr)}{\Gamma(\alpha+1)},
+\end{equation}
+with $\varphi\in C^{1}[0,1]$ and $\varphi\in H^{s}(0,1)$ for every
+$s<\alpha+\tfrac32$.  In particular, if
+$k_1(0,0)\,g(u^*(0))=0$ (the ``smooth case''), then
+$u^*\in H^{s}$ for every $s<\alpha+\tfrac32$; and if in addition the data
+are $C^{\infty}$ and $c=0$, then $u^*\in C^{\infty}$.
+\end{proposition}
+
+\begin{proof}
+Write $h(t):=k_1\bigl(x,t\bigr)g(u^*(t))$ for fixed $x$ --- more
+precisely, decompose the Volterra integral by freezing the diagonal
+value of the kernel:
+\[
+  \frac{\lambda}{\Gamma(\alpha)}\int_0^x (x-t)^{\alpha-1}k_1(x,t)
+  g(u^*(t))\,\dd t
+  \;=\;\frac{\lambda\,k_1(x,x)}{\Gamma(\alpha)}
+  \int_0^x (x-t)^{\alpha-1}g(u^*(t))\,\dd t
+  \;+\;\frac{\lambda}{\Gamma(\alpha)}\int_0^x (x-t)^{\alpha-1}
+  \kappa(x,t)g(u^*(t))\,\dd t ,
+\]
+with $\kappa(x,t):=k_1(x,t)-k_1(x,x)=(x-t)\tilde\kappa(x,t)$ and
+$\norm{\tilde\kappa}_{\infty}\le\norm{\partial_2k_1}_{\infty}$ as in the
+companion paper.  For the first (``leading'') integral, set
+$G(t):=g(u^*(t))\in C^{1}[0,1]$ (since $u^*\in C[0,1]$ is continuous and
+$g\in C^1$; indeed $u^*\in C^1$: see below).  Split
+$G(t)=G(0)+(G(t)-G(0))=G(0)+J^{1}G'(t)$ pointwise:
+\[
+  J^{\alpha}G
+  \;=\;\frac{G(0)}{\Gamma(\alpha+1)}\,x^{\alpha}
+  \;+\;J^{\alpha+1}G' ,
+\]
+using $J^{\alpha}1=x^{\alpha}/\Gamma(\alpha+1)$ and the semigroup
+property $J^{\alpha}J^{1}=J^{\alpha+1}$ from
+Lemma~\ref{lem:gronwall}'s proof.  Now
+$J^{\alpha}G'\in C[0,1]$ (indeed $J^{\alpha}:C[0,1]\to C^{0,\alpha}$
+boundedly: for $0\le x'<x$,
+$\abs{J^{\alpha}G'(x)-J^{\alpha}G'(x')}\le
+\norm{G'}_{\infty}\Gamma(\alpha)^{-1}
+\bigl[\int_{x'}^{x}(x-t)^{\alpha-1}\dd t+\int_0^{x'}\bigl[(x'-t)^{\alpha
+-1}-(x-t)^{\alpha-1}\bigr]\dd t\bigr]\le
+\norm{G'}_{\infty}\Gamma(\alpha)^{-1}x^{\alpha}\cdot[\ldots]\le
+C\norm{G'}_{\infty}\abs{x-x'}^{\alpha}$ by the computation in
+Lemma~\ref{lem:equi}), whence
+\[
+  J^{1}(J^{\alpha}G')(x)=\int_0^xJ^{\alpha}G'(s)\dd s
+\]
+is a $C^{1}$ function with Hölder-$\alpha$ derivative, i.e.\ an element
+of $C^{1,\alpha'}$ for every $\alpha'<\alpha$, and therefore of
+$H^{s}$ for every $s<1+\alpha+\tfrac12=\alpha+\tfrac32$ (the Sobolev
+embedding $C^{1,\alpha'}\hookrightarrow H^{s}$, $s<1+\alpha'$, valid on
+the interval).  The remainder integral
+$J^{\alpha}[\kappa(x,\cdot)g(u^*(\cdot))](x)$ is, as a function of $x$,
+of the form $J^{\alpha+1}$ applied to the continuous function
+$\tilde\kappa(x,x-s)g(u^*(x-s))$; the same argument (one more
+integration order) shows it is $C^{1}$ with Hölder derivative; the
+Fredholm term $\mu F(u^*)$ is $C^{1}$ in $x$ since
+$\partial_1k_2$ is continuous and $u^*$ continuous; and $f\in C^{1}$.
+Collecting, $u^*=\varphi+cx^{\alpha}$ with
+$\varphi\in C^{1}[0,1]\cap H^{\alpha+3/2-\varepsilon}$ and
+$c=\lambda k_1(0,0)G(0)/\Gamma(\alpha+1)$ as displayed, since
+$x\mapsto J^{\alpha}G(x)$ has leading term
+$G(0)x^{\alpha}/\Gamma(\alpha+1)$ and $G(0)=g(u^*(0))$, $k_1(0,0)$.
+Finally, the displayed formula shows that if $c=0$ and all data are
+$C^{\infty}$, the bootstrap $J^{\alpha}$ gains one integration order per
+application: $u^*=\varphi$ with $\varphi\in C^{\infty}$ by induction
+(assume $u^*\in C^{m}$, then $G\in C^{m}$, then
+$J^{\alpha}G\in C^{m}\cap C^{m,\alpha}$-regular after the extraction of
+the polynomial leading terms, and the Fredholm term gains one order in
+$x$).
+\end{proof}
+
+\subsection{Best approximation in $\VKM$}
+
+\begin{lemma}[Exact scaling of the singular term]\label{lem:xalpha}
+For $0<\alpha\le1$, $M\ge1$, and $h=2^{-K}$,
+\[
+  \delta_M(\alpha):=\inf_{p\in\mathbb{P}_{M-1}}
+  \norm{x^{\alpha}-p}_{L^2(0,1)}\;\in\;(0,\infty),
+\]
+and
+\[
+  \inf_{v\in\VKM}\norm{x^{\alpha}-v}_{L^2(0,1)}
+  \;\le\;\delta_M(\alpha)\;h^{\alpha+\frac12}.
+\]
+Moreover $\delta_M(\alpha)>0$: if the infimum were $0$, a subsequence of
+polynomials of degree $\le M-1$ would converge in $L^2(0,1)$ to
+$x^{\alpha}$, which is not a polynomial (its $M$-th distributional
+derivative does not vanish), a contradiction; equivalently
+$x^{\alpha}\notin\mathbb{P}_{M-1}$ and the orthogonal projection onto the
+finite-dimensional subspace $\mathbb{P}_{M-1}$ has a positive distance.
+\end{lemma}
+
+\begin{proof}
+The substitution $x=hs$, $p(hs)=:q(s)$ maps $\mathbb{P}_{M-1}(0,h)$
+bijectively onto $\mathbb{P}_{M-1}(0,1)$ and
+\[
+  \int_0^h\abs{x^{\alpha}-p(x)}^2\dd x
+  \;=\;h^{2\alpha+1}\int_0^1\abs{s^{\alpha}-q(s)}^2\dd s ,
+\]
+minimizing over $q$ gives $h^{2\alpha+1}\delta_M(\alpha)^2$ for the
+first element.  Taking $v$ equal to this scaled projection on the first
+element and to the $L^2$-projection of $x^{\alpha}$ on the others (or
+simply zero there) gives the bound with the first element alone.
+Positivity: $x^{\alpha}$ is not a polynomial for non-integer
+$\alpha\in(0,1]$, and on a finite-dimensional space the distance to an
+outside point is positive and attained.
+\end{proof}
+
+\begin{theorem}[Best-approximation rates]\label{thm:bestapprox}
+Grant (H2) and the regularity of Proposition~\ref{prop:regularity}.
+There are constants $C_1,C_2$, depending only on
+$\alpha,M,\lambda,\norm{k_1}_{C^1},\norm{f}_{C^1}$ and the data, such
+that, with $s_*$ any exponent $<\alpha+\tfrac32$:
+\begin{enumerate}
+  \item[(i)] \emph{singular case} ($c\neq0$ in
+  \eqref{eq:reg-decomp}), for $M\ge1$:
+  \[
+    E_{K,M}(u^*):=\inf_{v\in\VKM}\norm{u^*-v}_{L^2}
+    \;\le\;C_1\,2^{-K\min\{M,\;\alpha+\frac12\}} ;
+  \]
+  \item[(ii)] \emph{smooth case} ($c=0$, $u^*\in H^{M}(0,1)$):
+  \[
+    E_{K,M}(u^*)\;\le\;C_2\,2^{-KM}\abs{u^*}_{H^{M}} ;
+  \]
+  \item[(iii)] \emph{lower bound in the singular case:} there is
+  $c_M(\alpha)>0$ with
+  $E_{K,M}(u^*)\ge c_M(\alpha)\,2^{-K(\alpha+\frac12)}$ whenever
+  $M>\alpha+\tfrac12$, so the rate $\alpha+\tfrac12$ is sharp.
+\end{enumerate}
+For the mapped spaces $V^{\gamma}_{K,M}$ the corresponding statement is:
+if $u^*=w+\chi\,x^{\gamma\alpha}v(\theta_\gamma)$-type, more precisely if
+$\tilde u^*:=u^*\circ\theta_\gamma^{-1}$ belongs to the singular class
+with exponent $\gamma\alpha$, then
+\[
+  \inf_{v\in V^{\gamma}_{K,M}}\norm{u^*-v}_{L^2}
+  \;\le\;C_1\,2^{-K\min\{M,\;\gamma\alpha+\frac12\}} ,
+\]
+with the transfer argument of the companion paper
+($\theta_\gamma'\ge1/\gamma$ converts $L^2$ errors on $[0,1]$ at the cost
+of the factor $\gamma^{1/2}$).
+\end{theorem}
+
+\begin{proof}
+(i) Write $u^*=\varphi+cx^{\alpha}$.  For the smooth part,
+Lemma~\ref{lem:interp}(ii) with the regularity
+$\varphi\in H^{s_*}$ (using the standard interpolation
+between $H^{1}$ and $H^{s_*}$ when $s_*<M$) gives
+$\operatorname{dist}(\varphi,\VKM)_{L^2}\le C2^{-K\min\{M,s_*\}}\le
+C2^{-K\min\{M,\alpha+\frac12\}}$, since $s_*>\alpha+1>\alpha+\tfrac12$.
+For the singular term, on the first element use
+Lemma~\ref{lem:xalpha}: error $\le\abs{c}\delta_Mh^{\alpha+1/2}$.  On the
+elements $I_{K,j}$, $j\ge1$, $x^{\alpha}$ is smooth and the standard
+estimate for best approximation by polynomials of degree $M-1$ on an
+interval of length $h$ gives
+\[
+  \operatorname{dist}_{L^2(I_{K,j})}(x^{\alpha},\mathbb{P}_{M-1})^{2}
+  \;\le\;C\,h^{2M}\,\abs{x^{\alpha}}_{H^{M}(I_{K,j})}^{2}
+  \;=\;C\,h^{2M}\int_{I_{K,j}}\Bigl(\prod_{\nu=0}^{M-1}
+  (\alpha-\nu)\Bigr)^{2}x^{2\alpha-2M}\dd x .
+\]
+If $M\le\alpha+\tfrac12$ then
+$x^{\alpha}\in H^{M}(0,1)$ and summing over all elements gives
+$\operatorname{dist}\le Ch^{M}\abs{x^{\alpha}}_{H^{M}(0,1)}\le Ch^{M}\le
+Ch^{\min\{M,\alpha+\frac12\}}$ (since $\min\{M,\alpha+\tfrac12\}=M$).
+If $M>\alpha+\tfrac12$, the global $H^{M}$ seminorm of $x^{\alpha}$
+diverges, and we scale on each element: with $x=h(j+\sigma)$,
+\[
+  \int_{I_{K,j}}x^{2\alpha-2M}\dd x
+  \;=\;h^{2\alpha-2M+1}\int_0^1(j+\sigma)^{2\alpha-2M}\dd\sigma
+  \;\le\;h^{2\alpha-2M+1}\,j^{\,2\alpha-2M},
+\]
+so the $j$-th element contributes
+$\le C h^{2M}h^{2\alpha-2M+1}j^{2\alpha-2M}
+=C h^{2\alpha+1}j^{-(2M-2\alpha)}$, and
+\[
+  \sum_{j\ge1}h^{2\alpha+1}j^{-(2M-2\alpha)}
+  \;\le\;C\,h^{2\alpha+1}
+\]
+because $2M-2\alpha>1$.  Summing the squared errors and taking square
+roots proves (i).
+(ii) is Lemma~\ref{lem:interp}(ii).
+(iii): the restriction to the first element alone gives
+$E_{K,M}(u^*)\ge\operatorname{dist}_{L^2(0,h)}(u^*,\VKM|_{(0,h)})$; since
+$u^*=cx^{\alpha}+\varphi$ with $\varphi$ smooth and
+$c\ne0$, and the best approximation of a sum is bounded below by the
+difference of best approximations,
+$\operatorname{dist}_{L^2(0,h)}(cx^{\alpha},\mathbb{P}_{M-1}(0,h))-
+\operatorname{dist}_{L^2(0,h)}(\varphi,\mathbb{P}_{M-1})\ge
+\abs{c}\delta_Mh^{\alpha+1/2}-Ch^{M}\ge
+\tfrac12\abs{c}\delta_Mh^{\alpha+1/2}$ for $h$ small enough because
+$M>\alpha+\tfrac12$; scaling back gives the claim with
+$c_M=\tfrac12\abs{c}\delta_M$.
+The mapped statement follows by the substitution
+$t=\theta_\gamma(x)$ exactly as in the companion paper:
+for $\tilde p\in V^{\mathrm{unif}}_{K,M}$ the composition
+$\tilde p\circ\theta_\gamma$ belongs to $V^{\gamma}_{K,M}$, and
+$\theta_\gamma'(x)=\tfrac1\gamma x^{1/\gamma-1}\ge\tfrac1\gamma$
+converts $\norm{u^*-\tilde p\circ\theta_\gamma}_{L^2(0,1)}\le
+\gamma^{1/2}\norm{\tilde u^*-\tilde p}_{L^2}$, after which the
+uniform-mesh result is applied to $\tilde u^*$, whose singular exponent
+is $\gamma\alpha$ (by construction
+$\tilde u^*(\theta)=u^*(\theta^{\gamma})$ inherits the power
+$\theta^{\gamma\alpha}$ from $x^{\alpha}$).
+\end{proof}
+
+\begin{remark}[Grading condition]\label{rem:grading}
+The mapped rate $\min\{M,\gamma\alpha+\tfrac12\}$ equals the full order
+$M$ precisely when
+\begin{equation}\label{eq:gamma-cond}
+  \gamma\alpha+\tfrac12\;\ge\;M
+  \qquad\Longleftrightarrow\qquad
+  \gamma\;\ge\;\frac{M-\tfrac12}{\alpha};
+\end{equation}
+e.g.\ $\alpha=\tfrac12$, $M=4$ requires $\gamma\ge7$, and the value
+$\gamma=12$ used in the experiments satisfies it with margin.  When
+\eqref{eq:gamma-cond} fails the rate saturates at
+$\gamma\alpha+\tfrac12$, as the experiments confirm.
+\end{remark}

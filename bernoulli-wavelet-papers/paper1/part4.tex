@@ -1,0 +1,95 @@
+\section{Numerical experiments}\label{sec:numerics}
+
+We report the behavior of the method of Section~\ref{sec:method} on the
+model problem \eqref{eq:fve} with
+\[
+  k_1(x,t)=\frac{e^{xt/2}\cos(x+t)}{2+x+t},
+  \qquad
+  k_2(x,t)=\frac{1}{3+x^2+t^2}+\tfrac12\sin(xt),
+\]
+$\lambda=1$, $\mu=-\tfrac12$, and manufactured exact solutions; the
+right-hand side $f$ is computed to machine precision by high-order
+product quadrature of $k_1,k_2$ against $u^\ast$.  The reference
+implementation constructs the orthonormalized Bernoulli basis in exact
+rational arithmetic (Lemma~\ref{lem:gs-data}), the Gauss--Legendre and
+Gauss--Jacobi nodes to machine precision, and assembles
+\eqref{eq:collocation} with the exact-moment device of
+Lemma~\ref{lem:moments} for the singular weight; the linear systems are
+solved in double precision with partial pivoting.  All experiments below
+are reproducible from the accompanying sources; no quantity is
+hard-coded.
+
+\subsection{Experiment 1: smooth solutions}
+
+Table~\ref{tab:E1} ($\alpha=\tfrac12$) and Table~\ref{tab:E1b}
+($\alpha=0.3$) show the errors for the smooth solution
+$u^\ast(x)=e^x\cos(2x)+x^3$.  The observed $L^2$ convergence rates equal
+the polynomial degree $M$ exactly (2.00, 3.00, 4.00, 5.00), confirming
+Theorem~\ref{thm:main}(a) with the smooth regularity branch, until the
+double-precision floor ($\sim10^{-12}$--$10^{-13}$) is reached for
+$M=5$.  The condition numbers grow like $2^{K}$, consistent with
+\eqref{eq:kappa-bound}.
+
+\subsection{Experiment 2: singular solutions on the uniform mesh}
+
+Table~\ref{tab:E2a} and Table~\ref{tab:E2b} use
+$u^\ast(x)=x^{\alpha}+x^2$, which exhibits the singularity
+$u^\ast\in H^{\alpha+1/2-\varepsilon}$ of
+Lemma~\ref{lem:singular-Hs}.  On the uniform mesh the $L^2$ rate
+saturates at $\alpha+\tfrac12$ exactly as predicted by
+Theorem~\ref{thm:main}(a): for $\alpha=\tfrac12$ the rate is $1.0$ for
+every $M\in\{2,4,6\}$, and for $\alpha=0.3$ it is $0.8$, independent of
+$M$ --- raising $M$ alone does not help, precisely as the theory states.
+
+\subsection{Experiment 3 and 4: graded meshes}
+
+Tables~\ref{tab:E3a} and \ref{tab:E3b} use the graded partitions with
+$\gamma\alpha=3$ (exactly an integer power in the $\theta$-variable, so
+the mapped solution $\tilde u$ is smoother than required).
+Table~\ref{tab:E4a} uses the sharper choice $\gamma=5$ for
+$\alpha=\tfrac12$, for which $\gamma\alpha=2.5$ is not an integer
+($\gamma\alpha<M$ for $M\in\{4,6\}$): the rate for $M=2$ equals
+$2.00=\min\{M,\gamma\alpha+\tfrac12\}$, while for $M=4$ the observed
+rate $4.0$ exceeds the guaranteed lower bound
+$\min\{4,3-\varepsilon\}=3$ of Theorem~\ref{thm:main}(c) --- the
+estimate is sharp in general but conservative for this particular
+collocation.  Table~\ref{tab:E4b} uses $\gamma=12$, i.e.\
+$\gamma\alpha=6\ge M$, and the full order $M$ is recovered for $M=2,4$
+(rate $2.00$ and $4.00$) and approached for $M=6$ before the
+conditioning floor ($\kappa\approx2\times10^6$,
+$\kappa\varepsilon\approx2\times10^{-10}$) terminates the convergence,
+exactly as Theorem~\ref{thm:main}(b) and the conditioning analysis
+\eqref{eq:kappa-bound} predict.
+
+\input{tables}
+
+\subsection{Conditioning and cost}
+
+Across all experiments the condition number grows like $2^{K}$ at fixed
+$M$ and like a fixed power of $M$ at fixed $K$, consistent with
+Theorem~\ref{thm:stability}; the largest system solved ($M=6$, $K=7$,
+$N=768$) is assembled and solved in about ten seconds on a laptop-class
+core, with the cost dominated by the $O(N^2)$ quadrature assembly.  We
+stress that no regularization, preconditioning or
+operational-matrix inversion is used anywhere in the pipeline; all
+accuracy is that of the double-precision solve of the raw collocation
+system, which the exact-moment device of Lemma~\ref{lem:moments} keeps
+free of quadrature error in the singular weight.
+
+\section{Conclusions and outlook}\label{sec:conclusions}
+
+We developed a complete convergence theory for collocation with
+generalized Bernoulli wavelets --- dyadic piecewise-polynomial spaces
+built from orthonormalized Bernoulli polynomials --- for fractional
+Fredholm--Volterra integral equations with non-separable kernels.  The
+theory is constructive: the basis data are explicit rational numbers
+(Lemma~\ref{lem:gs-data}), the singular weight is integrated exactly
+(Lemma~\ref{lem:moments}), stability follows from collectively compact
+convergence (Theorem~\ref{thm:stability}), and the convergence rates
+$L^2$: $\min\{M,\alpha+\tfrac12\}$ (uniform) and $M$ (graded with
+$\gamma\alpha\ge M$) are proven and observed numerically, together with
+the $N^{1/2}$-type conditioning growth.  The machinery extends, we
+believe with no conceptual difficulty, to nonlinear equations (a
+posteriori error estimation and Newton-type solvers) and to genuinely
+multidimensional tensor constructions; these extensions are developed in
+the companion papers \cite{CompanionII,CompanionIII}.

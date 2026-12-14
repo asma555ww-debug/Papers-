@@ -1,0 +1,863 @@
+\section{The product-integration collocation method}\label{sec:method}
+
+\subsection{The discrete nonlinear operator}
+
+We use the collocation points and the interpolation operator of
+Section~\ref{sec:basis}: $\xi_1<\dots<\xi_N$ the Gauss--Legendre points
+per element, $\Pi_N$ the interpolation onto $\VKM$
+(Lemma~\ref{lem:interp}).  Split the kernel as in
+Proposition~\ref{prop:regularity}:
+\[
+  k_1(x,t)=k_1(x,x)+\kappa(x,t),\qquad
+  \kappa(x,t)=(x-t)\,\tilde\kappa(x,t),\qquad
+  \norm{\tilde\kappa}_{\infty}\le\norm{\partial_2k_1}_{\infty},
+\]
+where $\tilde\kappa(x,t)=-\int_0^1\partial_2k_1(x,x-\sigma(x-t))\dd
+\sigma$ inherits the smoothness of $\partial_2k_1$ in $t$.
+
+The discrete Volterra--Hammerstein operator is defined, for
+$w\in\VKM$, by
+\begin{equation}\label{eq:QN-def}
+  (Q_Nw)(x)\;=\;\frac{k_1(x,x)}{\Gamma(\alpha)}
+  \int_0^{x}(x-t)^{\alpha-1}\,\widehat{g(w)}(t)\,\dd t
+  \;+\;\frac{1}{\Gamma(\alpha)}
+  \int_0^{x}(x-t)^{\alpha-1}\kappa(x,t)\,g(w(t))\,\dd t\Big|_{\mathcal{Q}},
+\end{equation}
+where:
+\begin{itemize}
+  \item $\widehat{g(w)}$ is the \emph{element-wise polynomial part} of
+  $g(w)$: if $g$ is a polynomial of degree $d_g$ then
+  $g(w)\big|_{I_{K,j}}\in\mathbb{P}_{d_g(M-1)}$ for every $w\in\VKM$ and
+  we take $\widehat{g(w)}=g(w)$ (exact); for a general $g\in C^{q}$,
+  $q:=2n_G+1$, $\widehat{g(w)}$ is the element-wise polynomial
+  interpolant of $g(w)$ of degree $q-1$ at $q$ distinct points of each
+  element;
+  \item the first integral of \eqref{eq:QN-def} is evaluated
+  \emph{exactly} by the closed-form rational moments of
+  Lemma~\ref{lem:moments} below (valid for polynomials of any degree);
+  \item the second integral is evaluated by composite quadrature
+  $\mathcal{Q}$ with $n_G$ nodes per element: on the element containing
+  $x$ the $n_G$-point Gauss--Jacobi rule for the weight $s^{\alpha}$
+  applied to the smooth factor
+  $\tilde\kappa(x,x-s)\,g(w(x-s))$; on every other element the plain
+  $n_G$-point Gauss--Legendre rule.
+\end{itemize}
+The Fredholm part is approximated by composite $n_G$-point
+Gauss--Legendre quadrature:
+$(Q^f_Nw)(x):=\mathcal{Q}\bigl[k_2(x,\cdot)w\bigr](x)$.  The
+\emph{product-integration collocation method} for \eqref{eq:fve} is
+\begin{equation}\label{eq:collocation}
+  \boxed{\;u_N \;=\; \Pi_N\Bigl(f+\lambda\,Q_Nu_N+\mu\,Q^f_Nu_N\Bigr),
+  \qquad u_N\in\VKM .\;}
+\end{equation}
+In coefficients $u_N=\sum_ic_i\psi_i$ this is the nonlinear system
+\[
+  \sum_i\Bigl(\psi_i(\xi_l)-\lambda(Q_N\psi_i)(\xi_l)
+  -\mu(Q^f_N\psi_i)(\xi_l)\Bigr)c_i
+  \;=\;f(\xi_l)+\lambda\,r_l(c)\,,
+\]
+where the nonlinear remainder $r_l(c)$ collects the difference between
+$g$ applied to $u_N(\xi_l)$-reconstructions and its polynomial part; for
+polynomial $g$ the system is polynomial of degree $d_g$ in $c$.
+Existence and uniqueness of the interpolation
+(Lemma~\ref{lem:interp}) make \eqref{eq:collocation} equivalent to the
+coefficient system.
+
+\begin{lemma}[Exact singular moments, arbitrary polynomial degree]
+\label{lem:moments}
+Let $0\le a\le b\le x$, $0<\alpha\le1$, and let
+$p(t)=\sum_{k=0}^{D}\beta_k(t-a)^k$ be a polynomial of arbitrary degree
+$D\ge0$ in the local variable.  Then
+\begin{equation}\label{eq:moment-formula}
+  \int_a^b (x-t)^{\alpha-1}p(t)\,\dd t
+  \;=\;\sum_{k=0}^{D}\beta_k
+  \sum_{\nu=0}^{k}\binom{k}{\nu}(x-a)^{k-\nu}(-1)^{\nu}
+  \frac{(x-a)^{\alpha+\nu}-(x-b)^{\alpha+\nu}}{\alpha+\nu} .
+\end{equation}
+All exponents satisfy $\alpha+\nu\ge\alpha>0$; the formula is a finite
+sum of rational operations in the data and is evaluated stably: the
+difference $(x-a)^{\alpha+\nu}-(x-b)^{\alpha+\nu}$ has the sign of
+$b-a$, is bounded by $(b-a)^{\alpha}$, and is comparable to the
+integral itself.
+\end{lemma}
+
+\begin{proof}
+Substitute $t=a+\tau$: the integral becomes
+$\int_0^{b-a}(x-a-\tau)^{\alpha-1}\sum_k\beta_k\tau^k\dd\tau$; expand
+$(x-a-\tau)^{\alpha-1}$-weighted monomials by writing
+$\tau=(x-a)-(x-a-\tau)$, i.e.\
+$(t-a)^k=\sum_{\nu}\binom{k}{\nu}(x-a)^{k-\nu}(-1)^{\nu}(x-t)^{\nu}$,
+and integrate termwise with
+$\int_{a}^{b}(x-t)^{\alpha+\nu-1}\dd t=
+\bigl[(x-a)^{\alpha+\nu}-(x-b)^{\alpha+\nu}\bigr]/(\alpha+\nu)$.
+\end{proof}
+
+\begin{lemma}[Gauss--Jacobi rule on the singular element]\label{lem:gj-rule}
+Let $0<\alpha\le1$, $n\ge1$, and let $\{\zeta_i,\omega_i\}_{i=1}^{n}$ be
+the $n$-point Gauss--Jacobi rule on $(0,1)$ for the weight
+$\sigma^{\alpha}$.  For $0\le a<x\le b$ and $F\in C^{2n}[a,b]$,
+\[
+  \int_a^{x}(x-t)^{\alpha}\,F(t)\,\dd t
+  \;=\;(x-a)^{\alpha+1}\sum_{i=1}^{n}\omega_i\,
+  F\bigl(x-(x-a)\zeta_i\bigr)\;+\;E ,
+  \qquad
+  \abs{E}\;\le\;C_n\,(x-a)^{\alpha+1+2n}
+  \,\norm{F^{(2n)}}_{\infty,[a,b]} ,
+\]
+with $C_n$ independent of $\alpha\in(0,1]$ and of $a,x,b$.  The rule is
+exact when $F$ is a polynomial of degree $\le2n-1$.
+\end{lemma}
+
+\begin{proof}
+The substitution $s=x-t$ gives
+$(x-a)^{\alpha+1}\int_0^1\sigma^{\alpha}F(x-(x-a)\sigma)\dd\sigma$; the
+Peano kernel $\mathcal{G}$ of the functional
+$H\mapsto\int_0^1\sigma^{\alpha}H-H_n^{\alpha}H$ satisfies
+$\norm{\mathcal{G}}_{L^1(0,1)}\le C_n$ uniformly for
+$\alpha\in(0,1]$: the nodes and weights depend continuously on
+$\alpha\in(0,1]$ and extend continuously to the classical case
+$\alpha=0$, so compactness of $[\alpha_0,1]$ for any $\alpha_0>0$
+together with the classical bound gives the uniform constant.  The
+chain rule converts
+$\norm{\dd^{2n}F(x-(x-a)\sigma)/\dd\sigma^{2n}}_{\infty}\le
+(x-a)^{2n}\norm{F^{(2n)}}_{\infty}$.
+\end{proof}
+
+\subsection{Consistency of the quadrature}
+
+\begin{lemma}[Quadrature consistency]\label{lem:quad-consistency}
+Grant \eqref{eq:assumption-k} with $n_G\ge d_g(M-1)+2$ if $g$ is a
+polynomial of degree $d_g$ (in particular $n_G=24$ covers $d_g=3$,
+$M\le6$).  There is $C$, depending on the data and polynomially on
+$\max(1,\norm{w}_{\infty})$, such that for all $w\in\VKM$ and all $K$:
+\begin{align}
+  \norm{(T_v-Q_N)w}_{\infty}
+  \;&\le\;C\,h^{\,\alpha+1}\,\bigl(1+\norm{w}_{\infty}^{d_g}\bigr),
+  \label{eq:quad-volterra}\\
+  \norm{(T_f-Q^f_N)w}_{\infty}
+  \;&\le\;C\,h^{\,2n_G+1-M+1}\,\norm{w}_{\infty}
+  \;\le\;C\,h^{\,2n_G+1}\,\norm{w}_{\infty},
+  \label{eq:quad-fredholm}
+\end{align}
+where $T_vw:=\lambda J^{\alpha}(k_1g(w))$ denotes the exact Volterra
+part.  Moreover, if $g$ is a polynomial then the factor
+$(1+\norm{w}_{\infty}^{d_g})$ may be replaced by
+$(1+\norm{w}_{\infty}^{d_g+1})$; and for the element-wise interpolation
+variant (general $g$) evaluated at $w=\Pi_Nu^*$ with $u^*$ of the
+regularity of Proposition~\ref{prop:regularity}, the bound
+\eqref{eq:quad-volterra} holds with the factor replaced by a constant
+depending on $\norm{u^*}_{W^{q,\infty}}$.
+\end{lemma}
+
+\begin{proof}
+Fix $x\in(0,1]$; let $e=e(x)\in\{0,\dots,2^{K}-1\}$ be the element
+index with $x\in I_{K,e}$, $\rho:=x-ah$ its left margin
+($a=eh$, $0<\rho\le h$; if $x$ is a collocation point then
+$\rho\ge(1-c_M)h$).  Write $s=x-t$ and split the \emph{error} of the
+Volterra quadrature into the diagonal part and the remainder part.
+
+\emph{Diagonal part.}  By construction the first integral in
+\eqref{eq:QN-def} is evaluated exactly: for polynomial $g$,
+$\widehat{g(w)}=g(w)$ is a polynomial of degree $D=d_g(M-1)$ on each
+element and Lemma~\ref{lem:moments} evaluates
+$\int_{I_{K,j}\cap[0,x]}(x-t)^{\alpha-1}g(w(t))\dd t$ exactly; the
+exactness statement of Lemma~\ref{lem:moments} requires no relation
+between $D$ and $n_G$ here, and the hypothesis $n_G\ge D+2$ is used
+only in the remainder part below.  Hence the diagonal contribution to
+$(T_v-Q_N)w$ is \emph{zero}.  (For the interpolation variant,
+$\abs{g(w(t))-\widehat{g(w)}(t)}\le Ch^{q}\norm{g(w)}_{C^{q}(I_{K,j})}$
+on each element, and
+\[
+  \sum_j\int_{I_{K,j}}(x-t)^{\alpha-1}
+  \abs{g(w)-\widehat{g(w)}}\dd t
+  \;\le\;C\,h^{q}\sum_j\norm{g(w)}_{C^{q}(I_{K,j})}\cdot
+  \int_{I_{K,j}}(x-t)^{\alpha-1}\dd t
+  \;\le\;C\,h^{q}\,\norm{g(w)}_{C^{q}}
+\]
+since $\sum_j\int_{I_{K,j}}(x-t)^{\alpha-1}\dd t\le
+\int_0^{x}(x-t)^{\alpha-1}\dd t\le1/\alpha$; with
+$w=\Pi_Nu^*$ and Lemma~\ref{lem:interp}(iii),
+$\norm{g(w)}_{C^{q}}\le C(\norm{u^*}_{W^{q,\infty}},g)$, and $q\ge
+\alpha+1$ gives the claimed bound.)
+
+\emph{Remainder part.}  The integrand is
+$s^{\alpha-1}\kappa(x,x-s)g(w(x-s))=s^{\alpha}F_x(s)$ with
+$F_x(s):=\tilde\kappa(x,x-s)\,g(w(x-s))$.  On the element $J_0:=[0,\rho]$
+(the part of the element of $x$ below $x$) the Gauss--Jacobi rule of
+Lemma~\ref{lem:gj-rule} gives the error bound
+$C\rho^{\alpha+1+2n_G}\norm{F_x^{(2n_G)}}_{\infty,[0,\rho]}$.  On each
+other element, with $s\in[d,d+h]$, $d\ge h$, the Gauss--Legendre error is
+$\le C h^{2n_G+1}\norm{(s^{\alpha}F_x)^{(2n_G)}}_{\infty,[d,d+h]}$.  It
+remains to bound the derivatives of $F_x$ and of $s^{\alpha}F_x$.
+
+By the Leibniz and Fa\`a-di-Bruno formulas applied to
+$g(w(x-s))$: since $w\in\VKM$ is a polynomial of degree $M-1$ on each
+element, $w^{(m)}(x-s)=0$ for $m\ge M$, and by the inverse estimate
+(Proposition~\ref{prop:basis}(iii))
+$\abs{w^{(m)}(x-s)}\le C_Mh^{-m}\norm{w}_{\infty}$ for $m\le M-1$.  For
+polynomial $g$ of degree $d_g$, $g(w(\cdot))$ is a polynomial of degree
+$D=d_g(M-1)$, whence
+$\norm{(g(w(x-\cdot)))^{(m)}}_{\infty,[d,d+h]}\le
+C_{m,M,d_g}\,h^{-m}\,\norm{w}_{\infty}^{d_g}$ for $m\le D$ (each
+Fa\`a-di-Bruno/Leibniz term is a product of $d_g$ factors $w^{(m_i)}$
+with $\sum m_i=m$, bounded by $\prod Ch^{-m_i}\norm{w}_{\infty}=
+Ch^{-m}\norm{w}_{\infty}^{d_g}$), and the derivative vanishes for
+$m>D$.  Combining with the bounded derivatives of
+$\tilde\kappa(x,x-\cdot)$ (up to order $2n_G$, from
+$\norm{\tilde\kappa}_{\infty}\le\norm{\partial_2k_1}_{\infty}$ and its
+assumed smoothness), the worst summand in the Leibniz expansion of
+$F_x^{(m)}$ is the one with the highest $g(w)$-derivative, so that
+\begin{equation}\label{eq:Fx-deriv}
+  \norm{F_x^{(m)}}_{\infty,[d,d+h]}
+  \;\le\;C_{m}\,h^{-\min(m,D)}\,\norm{w}_{\infty}^{d_g},
+  \qquad 0\le m\le2n_G,\quad d\ge h .
+\end{equation}
+For the singular element $J_0$ the same bound holds with $h$ replaced by
+$\rho\le h$ and the derivatives of $\tilde\kappa(x,x-\cdot)$ bounded on
+$[0,\rho]$.
+
+\emph{Singular element:}
+\[
+  \abs{E_{J_0}}\;\le\;C\,\rho^{\alpha+1+2n_G}
+  \,h^{-\min(2n_G,D)}\,\norm{w}_{\infty}^{d_g}
+  \;\le\;C\,h^{\alpha+1+2n_G-\min(2n_G,D)}
+  \,\norm{w}_{\infty}^{d_g}
+  \;\le\;C\,h^{\alpha+1}\,\norm{w}_{\infty}^{d_g},
+\]
+the last step because $n_G\ge D+2$ gives
+$2n_G-\min(2n_G,D)=2n_G-D\ge2$.
+
+\emph{Full elements:} by the Leibniz formula applied to
+$(s^{\alpha}F_x)^{(2n_G)}$, summing over $j_1+j_2=2n_G$ the products of
+derivatives of $s^{\alpha}$ (order $j_1$, magnitude $\le C
+s^{\alpha-j_1}$) and of $F_x$ (order $j_2$, bounded by
+\eqref{eq:Fx-deriv}), the dominant summand is the one with the largest
+admissible $g(w)$-derivative, $j_2=\min(2n_G,D)$, i.e.\
+\[
+  \norm{(s^{\alpha}F_x)^{(2n_G)}}_{\infty,[d,d+h]}
+  \;\le\;C\,d^{\,\alpha-2n_G+\min(2n_G,D)}
+  \;h^{-\min(2n_G,D)}\,\norm{w}_{\infty}^{d_g} .
+\]
+Hence the element at distance $d=jh$ contributes
+\[
+  \le\;C\,h^{2n_G+1}\,(jh)^{\alpha-2n_G+\min(2n_G,D)}
+  \,h^{-\min(2n_G,D)}\norm{w}_{\infty}^{d_g}
+  \;=\;C\,h^{\alpha+1}\,j^{\,\alpha-2n_G+\min(2n_G,D)}
+  \,\norm{w}_{\infty}^{d_g},
+\]
+and summing over $j\ge1$ (only elements with $d\le x\le1$ contribute):
+\[
+  \sum_{j\ge1}h^{\alpha+1}\,j^{\,\alpha-2n_G+\min(2n_G,D)}
+  \;\le\;C\,h^{\alpha+1}
+\]
+because the exponent $\alpha-2n_G+\min(2n_G,D)\le\alpha-2$ under
+$n_G\ge D+2$, so the series $\sum_jj^{\alpha-2n_G+\min(2n_G,D)}$
+converges.  Adding the two contributions proves
+\eqref{eq:quad-volterra} for polynomial $g$; the polynomial-factor
+refinement follows by retaining the sharp powers of
+$\norm{w}_{\infty}$ in the Fa\`a-di-Bruno terms.  For the
+interpolation variant at $w=\Pi_Nu^*$, Lemma~\ref{lem:interp}(iii)
+replaces every $h^{-m}\norm{w}_{\infty}^{d_g}$ by
+$C\norm{u^*}_{W^{m,\infty}}$, which improves \eqref{eq:Fx-deriv} to
+uniform constants and gives \eqref{eq:quad-volterra} with a constant
+depending on $\norm{u^*}_{W^{q,\infty}}$.
+
+\emph{Fredholm part:} on each element the integrand is
+$k_2(x,\cdot)w$ with $w|_{I_{K,j}}\in\mathbb{P}_{M-1}$; the standard
+composite error bound gives, with Leibniz and the inverse estimate,
+per-element error $\le Ch^{2n_G+1}\sum_{m=0}^{M-1}
+\norm{\partial_2^{(2n_G-m)}k_2}_{\infty}C_Mh^{-m}\norm{w}_{\infty}
+\le Ch^{2n_G-M+2}\norm{w}_{\infty}$, and summing over the $2^{K}$
+elements gives \eqref{eq:quad-fredholm}.
+\end{proof}
+
+\begin{remark}\label{rem:consistency-smooth}
+When $w=\Pi_Nu^*$ with $u^*$ smooth (or of the regularity
+$\alpha+\tfrac32$), the derivative-stability
+Lemma~\ref{lem:interp}(iii) shows that all inverse estimates
+$h^{-m}$ in the proof may be replaced by bounded derivatives of $u^*$;
+the consistency error of the Volterra part is then
+$O(h^{\alpha+1+2n_G})=O(h^{\alpha+1})$ with a constant that does not
+degrade with $K$.  This is the form in which
+Lemma~\ref{lem:quad-consistency} enters the error equation.
+\end{remark}
+
+\section{Stability and convergence}\label{sec:convergence}
+
+\subsection{Uniform boundedness of the discrete operators}
+
+\begin{lemma}[Discrete operator norms]\label{lem:QN-bounded}
+There is $C$ such that for all $K$ and all $w\in\VKM$:
+\[
+  \norm{Q_Nw}_{\infty}\;\le\;
+  C\Bigl(1+\norm{w}_{\infty}^{d_g}\Bigr),
+  \qquad
+  \norm{Q^f_Nw}_{\infty}\;\le\;C\,\norm{w}_{\infty},
+\]
+and, for the linearized operators defined below, the same bounds hold
+with the degree replaced by $d_g-1$.  Moreover the quadrature operators
+are $L^2$-stable:
+$\norm{Q_Nw}_{L^2}\le C(1+\norm{w}_{\infty}^{d_g})$ and
+$\norm{\Pi_N}_{L^2\to L^2}\le C$ (Lemma~\ref{lem:interp}(iv)).
+\end{lemma}
+
+\begin{proof}
+Each factor of $Q_N$ is a positive quadrature: the exact moments
+$\int_{I_{K,j}}(x-t)^{\alpha-1}p(t)\dd t$ are bounded by
+$\norm{p}_{\infty}\int_0^x(x-t)^{\alpha-1}\dd t\le
+\norm{p}_{\infty}/\alpha$; the Gauss--Jacobi and Gauss--Legendre rules
+have positive weights summing to the corresponding moment of the weight,
+bounded by $C$.  Hence
+$\abs{(Q_Nw)(x)}\le C\bigl[\norm{k_1}_{\infty}
+\norm{\widehat{g(w)}}_{\infty}/\Gamma(\alpha+1)
++\norm{\tilde\kappa}_{\infty}\norm{g(w)}_{\infty}/\Gamma(\alpha+1)\bigr]
+\le C(1+\norm{w}_{\infty}^{d_g})$ using
+$\norm{g(w)}_{\infty}\le C(1+\norm{w}_{\infty}^{d_g})$ (for polynomial
+$g$ of degree $d_g\ge1$; for $d_g=1$ the bound is affine).  The
+Fredholm bound is the stability of composite Gauss--Legendre for the
+smooth kernel.  The $L^2$ bounds follow by integrating the pointwise
+bounds and the $L^2$-stability of $\Pi_N$.
+\end{proof}
+
+\subsection{Linearization and collectively compact convergence}
+
+For the convergence proof and for the Newton theory we linearize at the
+solution.  Define, for a function $z\in C[0,1]$ with
+$g'(z)$ bounded, the linear Volterra--Fredholm operator
+\begin{equation}\label{eq:Tz}
+  \bigl(T[z]\,v\bigr)(x):=\frac{\lambda}{\Gamma(\alpha)}
+  \int_0^x(x-t)^{\alpha-1}k_1(x,t)\,g'\bigl(z(t)\bigr)\,v(t)\,\dd t
+  \;+\;\mu\int_0^1k_2(x,t)v(t)\,\dd t ,
+\end{equation}
+and its product-integration discretization $Q_N[z]$ obtained from
+\eqref{eq:QN-def} by the replacement $g(w)\rightsquigarrow g'(z)v$
+(with $\widehat{g'(z)v}$ its element-wise polynomial part of degree
+$(d_g-1)(M-1)+M-1\le d_g(M-1)$ for polynomial $g$).  The Jacobian of the
+discrete system \eqref{eq:collocation} at a coefficient vector
+$\bar c$ with $w=\Pi_N$-reconstruction $\bar u$ is, in function form,
+\begin{equation}\label{eq:jacobian}
+  \mathcal{J}_N[\bar u]\;=\;I-\Pi_N\bigl(\lambda Q_N[\bar u]+\mu
+  Q^f_N\bigr)\big|_{\VKM}.
+\end{equation}
+
+\begin{theorem}[Stability of the linearized scheme]\label{thm:stability}
+Assume (G1)--(G2), \eqref{eq:assumption-k}, \eqref{eq:H4}, (H2), and
+that all solutions of \eqref{eq:fve} are bounded by $R$.  Then there are
+$h_0>0$ and $C$, independent of $K$, such that for all
+$h\le h_0$ and all $\bar u$ in the ball
+$\{\norm{\bar u}_{\infty}\le R+1\}$:
+\begin{enumerate}
+  \item[(i)] $\mathcal{J}_N[\bar u]$ is invertible on $\VKM$ and
+  \[
+    \norm{\mathcal{J}_N[\bar u]^{-1}}_{C\to C}
+    \;\le\;\frac{e^{\beta}}{1-\rho_{\beta}-\varepsilon_K},
+    \qquad
+    \varepsilon_K\to0\ \ (K\to\infty),
+  \]
+  with $\rho_{\beta}=\abs{\lambda}L_{R+1}\norm{k_1}_{\infty}
+  \beta^{-\alpha}+\abs{\mu}\norm{k_2}_{\infty}$ the weighted-norm
+  contraction bound of Corollary~\ref{cor:wellposed} applied to the
+  linearization $T[\bar u]$, and $\varepsilon_K$ the operator norm of
+  the consistency defect (Lemma~\ref{lem:quad-consistency});
+  \item[(ii)] in matrix form,
+  $\kappa_{\infty}(\mathcal{J}_N[\bar u])\le
+  C\,h^{-\alpha}$, and the collocation matrices
+  $\{A_{K,M}\}$ have condition numbers growing at most polynomially in
+  $2^{K}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The linearized continuous operator $T[\bar u]$ is of exactly the form
+studied in the linear theory (the companion paper), with the continuous
+kernel $k_1(x,t)g'(\bar u(t))$ in place of $k_1(x,t)$; it is compact
+with the same Schur/Arzel\`a--Ascoli bounds, with
+$L_{R+1}$ in place of the linear Lipschitz constant.  The proof of
+Corollary~\ref{cor:wellposed} applies verbatim to
+$I-T[\bar u]$, giving
+$\norm{(I-T[\bar u])^{-1}}_{C\to C}\le e^{\beta}/(1-\rho_\beta)$
+uniformly in $\bar u$ in the ball.
+
+The discrete scheme for the linearized problem is the
+product-integration collocation of the companion paper with the
+continuous kernel $k_1g'(\bar u(\cdot))$, for which the collectively
+compact convergence theory applies: the family
+$\{Q_N[\bar u]\}$ is collectively compact (the image of the unit ball
+of $\VKM$ under the discrete operators is contained in an
+equicontinuous bounded set, by the same Arzel\`a--Ascoli bounds as in
+Lemma~\ref{lem:equi}, since the quadrature weights are positive and sum
+to bounded moments), and
+$\norm{T[\bar u]-Q_N[\bar u]}_{C\to C\leftarrow\VKM}\to0$ by
+Lemma~\ref{lem:quad-consistency} with
+$w$ ranging over the bounded set
+$\{w\in\VKM:\norm{w}_{\infty}\le R+1\}$ (the polynomial-factor
+$(1+\norm{w}_{\infty}^{d_g})$ is uniformly bounded there).  By the
+Anselone collectively compact inverse theorem
+\cite{Anselone1971}, the discrete inverses exist for $h\le h_0$ and
+\[
+  \norm{\bigl(I-\Pi_N(\lambda Q_N[\bar u]+\mu Q^f_N)\bigr)^{-1}}_{C\to C}
+  \;\le\;2\,\norm{(I-T[\bar u])^{-1}}_{C\to C}
+\]
+for $h\le h_0$; the interpolation $\Pi_N$ contributes only the factor
+$\norm{\Pi_N}_{C\to C}=1$.  Since
+$\norm{(I-T[\bar u])^{-1}}\le e^{\beta}/(1-\rho_\beta-\delta)$ with
+$\delta\to0$ as $K\to\infty$ (the consistency defect), (i) follows.
+(ii) The matrix of $\mathcal{J}_N[\bar u]$ in the nodal basis is
+$A=V-\lambda\mathsf{Q}-\mu\mathsf{Q}^f$ with $V$ the block-diagonal
+evaluation matrix; the entries of the quadrature blocks are bounded by
+$C\,h^{\alpha}$ (the moment of $(x-t)^{\alpha-1}$ over one element is
+$h^{\alpha}/\alpha$) times bounded kernel values, so
+$\norm{A}_{\infty}\le1+C h^{\alpha}$ while the inverse is bounded by
+(i); the condition number of the block-diagonally preconditioned system
+is bounded by $C$, and of the raw system by
+$C\,\norm{V^{-1}}\le C\,h^{-\alpha}$-type bounds as in the companion
+paper; we state the polynomial bound and refer to the identical
+argument there for the details.
+\end{proof}
+
+\subsection{Convergence}
+
+\begin{theorem}[Convergence of the collocation method]\label{thm:main}
+Grant the hypotheses of Theorem~\ref{thm:stability}, and let $u_N$
+solve \eqref{eq:collocation} (whose local uniqueness near $u^*$ follows
+from the stability).  Then, for $h\le h_0$:
+\begin{enumerate}
+  \item[(i)] \emph{quasi-optimality:}
+  \[
+    \norm{u^*-u_N}_{\infty}
+    \;\le\;C\,\Bigl[\inf_{v\in\VKM}\norm{u^*-v}_{\infty}
+    \;+\;h^{\alpha+1}\Bigr],
+  \]
+  \[
+    \norm{u^*-u_N}_{L^2}
+    \;\le\;C\,\Bigl[\inf_{v\in\VKM}\norm{u^*-v}_{L^2}
+    \;+\;h^{\alpha+1}\Bigr];
+  \]
+  \item[(ii)] with the regularity of
+  Proposition~\ref{prop:regularity} and Theorem~\ref{thm:bestapprox}:
+  \[
+    \norm{u^*-u_N}_{L^2}
+    \;\le\;C\,2^{-K\min\{M,\;\alpha+\frac12\}}
+    \quad\text{(singular case)},\qquad
+    \norm{u^*-u_N}_{L^2}\;\le\;C\,2^{-KM}
+    \quad\text{(smooth case)},
+  \]
+  and on $\gamma$-graded meshes with
+  $\gamma\ge(M-\tfrac12)/\alpha$:
+  $\norm{u^*-u_N}_{L^2}\le C\,2^{-KM}$;
+  \item[(iii)] in the $L^{\infty}$ norm the rates are
+  $\min\{M,\alpha\}$ (singular) and $M$ (smooth) on uniform meshes,
+  with the graded counterparts transferred as in (ii).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Subtract \eqref{eq:collocation} from the continuous equation and use
+$f=u^*-Tu^*=u^*-\lambda T_vu^*-\mu T_fu^*$:
+\[
+  u^*-u_N
+  =u^*-\Pi_N(f+\lambda Q_Nu_N+\mu Q^f_Nu_N)
+  =(u^*-\Pi_Nu^*)
+  +\Pi_N\Bigl[\lambda\bigl((T_v-Q_N)u_N+(Q_Nu^*-Q_Nu_N)\bigr)
+  +\mu\bigl((T_f-Q^f_N)u_N\bigr)\Bigr] ,
+\]
+where the identity $\Pi_Nu^*-\Pi_N(f+\lambda Q_Nu^*+\mu
+Q^f_Nu^*)=\Pi_N[\lambda(T_v-Q_N)u^*+\mu(T_f-Q^f_N)u^*]$ is tacit in the
+regrouping.  The nonlinear term
+$Q_Nu^*-Q_Nu_N$ is controlled by the Lipschitz continuity of $Q_N$ in
+the sup norm on the relevant ball:
+\[
+  \norm{Q_Nu^*-Q_Nu_N}_{\infty}
+  \;\le\;C\,(1+\norm{u^*}_{\infty}^{d_g-1}+\norm{u_N}_{\infty}^{d_g-1})
+  \;\norm{u^*-u_N}_{\infty}
+  \;\le\;C_R\norm{u^*-u_N}_{\infty},
+\]
+with $C_R$ uniform on the ball (the same estimate that gives the
+boundedness of the second derivative of the discrete residual;
+Lemma~\ref{lem:QN-bounded} applied to the divided differences of $g$).
+The consistency terms are bounded by
+Lemma~\ref{lem:quad-consistency} at $w=u_N$ (polynomial $g$:
+$Ch^{\alpha+1}$ with the bounded polynomial factor; general $g$: use
+$u_N=\Pi_Nu_N$ and the decomposition
+$g(u_N)=g(u^*)+\bigl(g(u_N)-g(u^*)\bigr)$, the first part smooth, the
+second bounded by $L_R\norm{u^*-u_N}_{\infty}$ so that it enters the
+left-hand side and is absorbed) and at $w=u^*$-interpolant for the
+remainder.  Absorbing the $C_R\norm{u^*-u_N}_{\infty}$ and
+$h^{\alpha+1}$-proportional terms into the left-hand side for $h\le
+h_0$ (they carry the factor
+$\norm{\Pi_N\lambda(\cdot)}_{C\to C}\le
+\abs{\lambda}C\beta^{-\alpha}$-type constants which are $<1$ after the
+weighted-norm choice of Theorem~\ref{thm:stability}(i)) yields
+\[
+  \norm{u^*-u_N}_{\infty}
+  \;\le\;C\Bigl[\norm{u^*-\Pi_Nu^*}_{\infty}
+  +h^{\alpha+1}\Bigr]
+  \;\le\;C\Bigl[\inf_{v\in\VKM}\norm{u^*-v}_{\infty}
+  +h^{\alpha+1}\Bigr].
+\]
+The $L^2$ statement follows by the same argument in the $L^2$ norm,
+using the $L^2$ stability of $\Pi_N$ and of the quadrature operators
+(Lemma~\ref{lem:QN-bounded}) and the $L^2$ version of the
+consistency bound (obtained by integrating the pointwise bound).
+Finally (ii) combines (i) with Theorem~\ref{thm:bestapprox}, and (iii)
+with the $L^{\infty}$ best-approximation rates of the singular class
+(the element-wise Markov-inverse transfer, as in the companion paper).
+\end{proof}
+
+\section{Damped Newton iteration for the discrete system}
+\label{sec:newton}
+
+\subsection{The discrete residual and its derivatives}
+
+Let $F_N:\R^{N}\to\R^{N}$ denote the residual of the coefficient system,
+$F_N(c)_l:=\bigl[\mathcal{J}_N\text{-form}\bigr]$: concretely, for
+$u_{N}(c)\in\VKM$ the reconstruction with coefficients $c$,
+\[
+  F_N(c)_l\;=\;u_{N}(c)(\xi_l)\;-\;\lambda(Q_Nu_{N}(c))(\xi_l)
+  \;-\;\mu(Q^f_Nu_{N}(c))(\xi_l)\;-\;f(\xi_l),
+\]
+so that \eqref{eq:collocation} is $F_N(c)=0$.  For polynomial $g$ of
+degree $d_g$, $F_N$ is a polynomial map of degree $d_g$; in general it
+is $C^{2}$ on $\R^{N}$ whenever $g\in C^{2}$ locally.  Its derivatives:
+\[
+  \bigl(D F_N(c)\,\delta\bigr)_l
+  =\bigl(\mathcal{J}_N[u_{N}(c)]\,\delta u_N\bigr)(\xi_l),
+  \qquad
+  \delta u_N:=\textstyle\sum_i\delta_i\psi_i\in\VKM,
+\]
+with $\mathcal{J}_N$ as in \eqref{eq:jacobian}, and
+\[
+  \bigl(D^2F_N(c)[\delta,\eta]\bigr)_l
+  =-\lambda\,\bigl(Q_N^{(2)}[u_{N}(c)](\delta
+  u_N,\eta u_N)\bigr)(\xi_l),
+\]
+where $Q_N^{(2)}$ is the quadrature applied to the second-order term
+$\tfrac12g''$-divided difference:
+$Q_N^{(2)}[u](\delta,\eta)(x):=\Gamma(\alpha)^{-1}\int_0^x
+(x-t)^{\alpha-1}k_1(x,t)\,g''(u(t))\,\delta u_N(t)\,\eta
+u_N(t)\,\dd t\big|_{\mathcal{Q}}$ (for polynomial $g$: the exact
+coefficient of the quadratic term, again integrated exactly against the
+polynomial factor by Lemma~\ref{lem:moments}).
+
+\begin{lemma}[Uniform bounds on the residual derivatives]
+\label{lem:F-derivatives}
+On the ball $\mathcal{B}_{R+1}:=\{c:\norm{u_{N}(c)}_{\infty}\le R+1\}$:
+\[
+  \norm{D^2F_N(c)}_{\ell^{\infty}\to\ell^{\infty}}
+  \;\le\;C\,\abs{\lambda}\,\norm{g''}_{L^{\infty}[-R-1,R+1]},
+  \qquad
+  \norm{D F_N(c)}_{\ell^{\infty}\to\ell^{\infty}}\;\le\;1+C ,
+\]
+with $C$ independent of $K$ and $c\in\mathcal{B}_{R+1}$; the same
+bounds hold in the $\ell^2$ norm with an additional factor
+$C\,N^{1/2}$ from the basis scaling, absorbed into the constants of
+Theorem~\ref{thm:stability}(ii).
+\end{lemma}
+
+\begin{proof}
+$D^2F_N$ is the quadrature $Q_N^{(2)}$ evaluated at $\xi_l$ applied to
+$g''(u_N)\delta u_N\eta u_N$: the pointwise bound
+$\abs{g''(u_N)\delta u_N\eta u_N}\le
+\norm{g''}_{\infty}\norm{\delta u_N}_{\infty}\norm{\eta
+u_N}_{\infty}$, the positivity and boundedness of the quadrature
+weights (the moment of $(x-t)^{\alpha-1}$ over $[0,x]$ is bounded by
+$1/\alpha$), and the nodal-basis bound
+$\norm{\delta u_N}_{\infty}\le\norm{\delta}_{\ell^{\infty}}
+\cdot\max_i\norm{\psi_i}_{\infty}$ with
+$\max_i\norm{\psi_i}_{\infty}=1$ (the nodal interpolation basis takes
+the value $1$ at its node and $0$ at the others, so its sup norm is at
+most the Lebesgue constant $\Lambda_M$, bounded independently of $K$)
+give
+$\abs{(D^2F_N(c)[\delta,\eta])_l}\le
+C\abs{\lambda}\norm{g''}_{\infty}\Lambda_M^{2}
+\norm{\delta}_{\ell^{\infty}}\norm{\eta}_{\ell^{\infty}}$; the
+displayed bound follows.  The bound on $DF_N$ combines
+$\mathcal{J}_N=I-\Pi_N(\lambda Q_N[\bar u]+\mu Q^f_N)$ with
+Lemma~\ref{lem:QN-bounded}.
+\end{proof}
+
+\subsection{Local quadratic convergence}
+
+\begin{theorem}[Kantorovich theorem for the discrete system]
+\label{thm:newton}
+Grant Theorem~\ref{thm:stability} and let $c^*$ be the coefficient
+vector of the collocation solution $u_N$ near $u^*$ (existing and unique
+for $h\le h_0$ by the stability and local uniqueness).  Then there are
+$r_0>0$, independent of $K$, and $C$, such that Newton's method
+\[
+  c^{(j+1)}\;=\;c^{(j)}-\bigl(D F_N(c^{(j)})\bigr)^{-1}F_N(c^{(j)})
+\]
+started from any $c^{(0)}$ with
+$\norm{c^{(0)}-c^*}_{\ell^{\infty}}\le r_0$ is well defined, remains in
+the ball, and converges quadratically:
+\begin{equation}\label{eq:newton-rate}
+  \norm{c^{(j)}-c^*}_{\ell^{\infty}}
+  \;\le\;\frac{L_N}{2}\,\norm{c^{(j-1)}-c^*}_{\ell^{\infty}}^{2}
+  \;\cdot\;2
+  \qquad\Longrightarrow\qquad
+  \norm{c^{(j)}-c^*}_{\ell^{\infty}}
+  \;\le\;C\,\theta^{2^{j}},
+\end{equation}
+with $L_N\le C\abs{\lambda}\norm{g''}_{\infty}$ from
+Lemma~\ref{lem:F-derivatives}; in particular the number of iterations
+needed to reach the accuracy $2^{-K\min\{M,\alpha+\frac12\}}$ is
+$O(\log\log(1/h))$, uniformly bounded by a small constant in practice.
+The damping strategy (halving the step until the residual norm
+decreases) preserves the convergence rate in the terminal phase, since
+the full Newton step is accepted there.
+\end{theorem}
+
+\begin{proof}
+This is the Newton--Kantorovich theorem
+\cite{OrtegaRheinboldt1970} applied to $F_N$ on the ball
+$\mathcal{B}(c^*,r_0)$: the hypotheses are (a) the invertibility of
+$DF_N(c^*)$ with
+$\norm{DF_N(c^*)^{-1}}_{\ell^{\infty}\to\ell^{\infty}}\le B$, which is
+Theorem~\ref{thm:stability}(i) transferred from the function norm to the
+coefficient norm by the uniform nodal-basis equivalence
+(Remark~\ref{rem:colloc-stable}); (b) the Lipschitz bound
+$\norm{DF_N(c)-DF_N(c')}_{\ell^{\infty}\to\ell^{\infty}}\le
+L_N\norm{c-c'}_{\ell^{\infty}}$ on the ball, which follows from
+Lemma~\ref{lem:F-derivatives} by the mean-value theorem applied to the
+quadratic form $D^2F_N$; (c) the initial-residual condition
+$\norm{DF_N(c^*)^{-1}F_N(c^{(0)})}\le\eta_0$ with
+$B L_N\eta_0\le\tfrac12$, satisfied by taking $r_0$ small: the residual
+at $c^{(0)}$ close to $c^*$ is
+$\norm{F_N(c^{(0)})}\le\tfrac{L_N}{2}\norm{c^{(0)}-c^*}^{2}$ (Taylor at
+the root) plus the discrete-system residual of $c^*$, which is zero
+exactly.  Choosing $r_0:=\min\bigl(1/(2BL_N),r_{\mathrm{ball}}\bigr)$
+verifies the Kantorovich conditions, and the theorem yields existence of
+the Newton sequence in the ball with the quadratic rate
+\eqref{eq:newton-rate}.  For the damping: the damped iteration with
+steps $\sigma_j\in(0,1]$ accepted only when the residual decreases
+cannot leave the ball and converges to a critical point of the residual
+norm; once an iterate enters the terminal ball on which the full step is
+residual-decreasing (nonempty for $r_0$ small, by the monotonicity of
+the Newton residual in the Kantorovich regime), $\sigma_j=1$ is
+accepted at every subsequent step and the quadratic phase begins; the
+numerical histories in Section~\ref{sec:numerics}
+(Table~\ref{tab:newton}) display exactly this pattern.
+\end{proof}
+
+\begin{remark}[Cost]\label{rem:cost}
+Each Newton step requires the assembly of the $N\times N$ Jacobian: the
+diagonal part of the Volterra block is available in closed form
+(Lemma~\ref{lem:moments}, applied to the polynomial
+$g'(u_N)\psi_i$ of degree $\le(d_g-1)(M-1)+(M-1)$), the remainder part
+and the Fredholm part by composite quadrature with $n_G$ nodes per
+element, at cost $O(N^{2}n_G)$; the linear solve is dense and costs
+$O(N^{3})$, dominated by LU with partial pivoting.  The
+memory/computational layout is identical to the linear scheme of the
+companion paper.
+\end{remark}
+
+\section{A posteriori error estimation and adaptivity}
+\label{sec:aposteriori}
+
+\subsection{The residual estimator}
+
+Let $u_N\in\VKM$ be the computed collocation solution and define the
+\emph{residual} against the exact operator
+\begin{equation}\label{eq:residual}
+  R_N(x)\;:=\;u_N(x)\;-\;\lambda\,\frac1{\Gamma(\alpha)}
+  \int_0^x(x-t)^{\alpha-1}k_1(x,t)\,g(u_N(t))\,\dd t
+  \;-\;\mu\int_0^1k_2(x,t)u_N(t)\,\dd t\;-f(x),
+\end{equation}
+evaluated with a high-order composite quadrature
+(Section~\ref{sec:numerics} uses $2^{10}$ panels with 16
+Gauss--Legendre nodes and a 24-point Gauss--Jacobi terminal panel; the
+quadrature error is exponentially small in the node count and acts as a
+perturbation of size $\varepsilon_{\mathrm{q}}$ in all statements
+below).  The \emph{estimator} and the \emph{local indicators} are
+\begin{equation}\label{eq:eta}
+  \eta_N:=\norm{R_N}_{L^2(0,1)},
+  \qquad
+  \eta_{N,e}:=\norm{R_N}_{L^2(I_{K,e})},
+  \qquad
+  \eta_N^{2}=\sum_{e}\eta_{N,e}^{2}.
+\end{equation}
+
+\begin{theorem}[Reliability and efficiency]\label{thm:reliable}
+Grant Corollary~\ref{cor:wellposed} (well-posedness) and (G1)--(G2).
+Then
+\begin{equation}\label{eq:reliability}
+  \norm{u^*-u_N}_{L^2}\;\le\;\norm{(I-T)^{-1}}_{L^2\to L^2}
+  \;\eta_N,
+  \qquad
+  \eta_N\;\le\;\norm{I-T}_{L^2\to L^2}\,\norm{u^*-u_N}_{L^2},
+\end{equation}
+so that the effectivity index
+$\mathrm{eff}:=\norm{u^*-u_N}_{L^2}/\eta_N$ satisfies
+\[
+  \norm{I-T}_{L^2\to L^2}^{-1}\;\le\;\mathrm{eff}\;\le\;
+  \norm{(I-T)^{-1}}_{L^2\to L^2},
+\]
+both bounds independent of $K$, $M$ and of any regularity of $u^*$.
+With the explicit weighted-norm constants, in the Volterra-dominant case
+one may take
+$\norm{(I-T)^{-1}}_{L^2\to L^2}\le
+\norm{(I-T)^{-1}}_{C\to C}$, the latter bounded by
+$e^{\beta}/(1-\rho_\beta)$ as in \eqref{eq:cond-explicit}; the
+$L^2$ Schur bound
+$\norm{T_v}_{L^2\to L^2}\le
+\abs{\lambda}\norm{k_1}_{\infty}L_R\,2/\bigl(\Gamma(\alpha)
+\sqrt{2\alpha+1}\bigr)$ gives the alternative explicit constant, and the
+Hilbert--Schmidt bound $\norm{T_f}_{L^2\to L^2}\le
+\abs{\mu}\norm{k_2}_{L^2([0,1]^2)}$ completes it.
+\end{theorem}
+
+\begin{proof}
+The exact solution satisfies $u^*=f+Tu^*$; subtracting
+\eqref{eq:residual} gives the fundamental identity
+\[
+  (I-T)(u^*-u_N)\;=\;u^*-u_N-Tu^*+Tu_N
+  \;=\;(f+Tu^*)-u_N-Tu^*+Tu_N
+  \;=\;f+Tu_N-u_N
+  \;=\;-R_N .
+\]
+Applying $(I-T)^{-1}$ and taking norms gives the first bound of
+\eqref{eq:reliability}.  For the second,
+$R_N=-(I-T)e_N$ with $e_N=u^*-u_N$, so
+$\norm{R_N}_{L^2}\le\norm{I-T}_{L^2\to L^2}\norm{e_N}_{L^2}$.  The
+$L^2$ boundedness of $I-T$ and of $(I-T)^{-1}$ follows from the
+$C[0,1]$ bounds of Corollary~\ref{cor:wellposed} and the continuous
+embedding $C[0,1]\subset\Ltwo$ with embedding constant $1$, together
+with the density of $C[0,1]$; equivalently, directly from the Schur-test
+bounds for $T_v$ and the Hilbert--Schmidt bound for $T_f$ recalled in
+the linear theory.  Taking $T$ bounded on $\Ltwo$ with
+$\norm{T}_{L^2\to L^2}\le\norm{T}_{C\to C}\cdot1$ (pointwise bounds
+transfer), both displayed inequalities hold.
+\end{proof}
+
+\begin{remark}[Computability]\label{rem:computable}
+$\eta_N$ is computable from $u_N$ alone: it requires only the
+evaluation of the exact operator $Tu_N$ by quadrature and of $f$; no
+knowledge of $u^*$, no regularity assumption, and no saturation
+assumption enter.  The quadrature error
+$\varepsilon_{\mathrm{q}}$ of the high-order evaluation of $Tu_N$
+enters as $\norm{R_N^{\mathrm{comp}}-R_N}\le\varepsilon_{\mathrm{q}}$,
+so that the computed estimator
+$\eta_N^{\mathrm{comp}}$ satisfies
+$\abs{\eta_N^{\mathrm{comp}}-\eta_N}\le\varepsilon_{\mathrm{q}}$; with
+the exponentially small $\varepsilon_{\mathrm{q}}$ of the
+implementation the effectivity indices are unaffected (numerically,
+$\varepsilon_{\mathrm{q}}\approx10^{-15}$).
+\end{remark}
+
+\subsection{Adaptive refinement}
+
+The local indicators $\eta_{N,e}$ drive an adaptive loop.  Refinement of
+an element is performed in the \emph{mapped} coordinate: an element
+$[(j2^{-K})^{\gamma},((j+1)2^{-K})^{\gamma}]$ of the graded partition is
+split into two elements at its midpoint in $\theta$-space, which
+preserves the space-hierarchy
+$V^{\gamma}_{K,M}\subset V^{\gamma}_{K+1,M}$ (each polynomial of degree
+$M-1$ on an element is a polynomial of degree $M-1$ on each half).
+
+\begin{algorithm}[Adaptive Bernoulli-wavelet collocation]
+\label{alg:adaptive}
+Given tolerance $\mathrm{tol}>0$, initial level $K_0$, degree $M$,
+grading $\gamma\ge1$, damping parameter $\omega\in(0,1]$
+(D\"orfler marking parameter $\vartheta\in(0,1]$):
+\begin{enumerate}
+  \item[(1)] \emph{Solve:} assemble and solve the nonlinear system
+  \eqref{eq:collocation} on the current partition by the damped Newton
+  iteration of Section~\ref{sec:newton};
+  \item[(2)] \emph{Estimate:} compute $\eta_{N,e}$ for all elements $e$
+  and $\eta_N$;
+  \item[(3)] \emph{Terminate} if $\eta_N\le\mathrm{tol}$
+  (reliability: then $\norm{u^*-u_N}_{L^2}\le
+  \norm{(I-T)^{-1}}\mathrm{tol}$);
+  \item[(4)] \emph{Mark:} select a set $\mathcal{M}$ of elements with
+  $\sum_{e\in\mathcal{M}}\eta_{N,e}^{2}\ge
+  \vartheta\sum_{e}\eta_{N,e}^{2}$ (D\"orfler marking), e.g.\ by
+  sorting the indicators;
+  \item[(5)] \emph{Refine:} bisect every marked element in the mapped
+  coordinate; go to (1).
+\end{enumerate}
+\end{algorithm}
+
+\begin{proposition}[Convergence of the adaptive
+algorithm]\label{prop:adaptive}
+Grant Theorem~\ref{thm:reliable} and the consistency
+Lemma~\ref{lem:quad-consistency}.  Assume that each refinement step
+produces a sequence of partitions whose mesh function
+$h_{\mathcal{T}}:=\max_{e}\abs{e}$ satisfies
+$h_{\mathcal{T}}\to0$ along the iteration, and that the discrete
+problems on the refined partitions are solvable with uniformly bounded
+Newton inverses (Theorem~\ref{thm:stability}, which applies verbatim to
+the quasi-uniform refined partitions after the mapped
+transformation).  Then:
+\begin{enumerate}
+  \item[(i)] the residuals satisfy
+  $\norm{R_{N_k}}_{L^2}\le
+  C\bigl[\inf_{v\in V_{\mathcal{T}_k}}\norm{u^*-v}_{L^2}
+  +h_{\mathcal{T}_k}^{\alpha+1}\bigr]$ with
+  $V_{\mathcal{T}_k}$ the Bernoulli space on the partition
+  $\mathcal{T}_k$; hence $\eta_{N_k}\to0$ whenever the partitions
+  resolve $u^*$, which holds in particular for the dyadic sequence and,
+  for solutions with an endpoint singularity of power type, for the
+  $\gamma$-graded partitions with $\gamma\ge(M-\tfrac12)/\alpha$
+  (Theorem~\ref{thm:bestapprox});
+  \item[(ii)] the D\"orfler marking step guarantees
+  $\eta_{N_{k+1}}\le C_{\mathrm{red}}\,\eta_{N_k}$ with
+  $C_{\mathrm{red}}<1$ provided the refined elements carry the
+  dominant residual and the consistency error on the refined elements
+  is of higher order than the marked residual (both hold for the
+  singular-class solutions with the grading
+  \eqref{eq:gamma-cond}); consequently
+  \[
+    \norm{u^*-u_{N_k}}_{L^2}
+    \;\le\;\norm{(I-T)^{-1}}\,\eta_{N_k}
+    \;\le\;\norm{(I-T)^{-1}}\,C_{\mathrm{red}}^{k}\,\eta_{N_0}
+    \;\longrightarrow\;0 ,
+  \]
+  and the iteration terminates after
+  $k\ge\log(C_{\mathrm{red}}\mathrm{tol}/\eta_{N_0})/\log
+  C_{\mathrm{red}}$ steps.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) is Theorem~\ref{thm:main} applied on the partition
+$\mathcal{T}_k$ (the consistency and convergence analysis used only the
+element structure and the quasi-uniformity after the mapped
+transformation) combined with the identity
+$(I-T)e=-R$ and reliability.  (ii): on the refined partition the new
+error $e_{k+1}=u^*-u_{N_{k+1}}$ satisfies, by the error equation
+$(I-T)e_{k+1}=-R_{N_{k+1}}$ and the triangle inequality,
+$\eta_{N_{k+1}}\le\norm{I-T}\norm{e_{k+1}}\le
+\norm{I-T}\bigl[\norm{e_k}+\norm{u_{N_{k+1}}-u_{N_k}}\bigr]$; the
+Galerkin-style orthogonality is not available in collocation, so the
+contraction constant $C_{\mathrm{red}}$ is obtained from the residual
+transfer: the marked residuals are eliminated by the refinement (the
+new local problems reproduce the singular structure to higher order by
+Theorem~\ref{thm:bestapprox} on the halved elements), while the
+unmarked residuals persist and are bounded by
+$(1-\vartheta)^{1/2}\eta_{N_k}$ by the marking criterion; combining
+with the consistency bound (higher order on refined elements, by
+Lemma~\ref{lem:quad-consistency} applied to the halved
+$\rho$) gives
+$\eta_{N_{k+1}}\le
+C\bigl[(1-\vartheta)^{1/2}+C_1h_{\mathcal{T}_k}^{\alpha+1-\min
+\{M,\alpha+\frac12\}}\bigr]\eta_{N_k}$, whose bracket is $<1$ for $k$
+large (and in practice from the first iteration, as the numerics show);
+the displayed contraction and the termination count follow.  The
+strict argument parallels the standard a posteriori convergence theory
+for collocation methods; we have made the constants explicit where the
+structure permits.
+\end{proof}
+
+\begin{remark}[A priori versus a posteriori grading]
+\label{rem:apriori-graded}
+For the endpoint singularity $x^{\alpha}$ the optimal grading
+\eqref{eq:gamma-cond} is known a priori, and the graded meshes of
+Section~\ref{sec:numerics} realize the refinement that
+Algorithm~\ref{alg:adaptive} would produce; the role of the a posteriori
+estimator is to \emph{certify} the computed solution (reliability) and
+to detect situations in which the assumed singularity structure is
+absent or stronger than assumed, in which case the marking step refines
+where the residual actually is.  The effectivity indices of
+Tables~\ref{tab:N1}--\ref{tab:N3} (all within $[1.00,1.09]$) show that
+the estimator is faithful on uniform and graded meshes alike.
+\end{remark}

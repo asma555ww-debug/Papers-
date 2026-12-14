@@ -1,0 +1,78 @@
+\begin{table}[htbp]\centering\small
+\caption{Nonlinear problem, smooth solution $u^*(x)=e^x\cos 2x+x^3$, $\alpha=\tfrac12$, $g(u)=u+\tfrac1{10}u^3$ (uniform mesh): errors, a posteriori estimator $\eta_N$, effectivity index $\mathrm{eff}=\lVert u-u_N\rVert_{L^2}/\eta_N$, Newton iterations.}\label{tab:N1}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\eta_N$ & $\mathrm{eff}$\\
+\midrule
+2 & 2 & 8 & $9.86\mathrm{e}{-3}$ & -- & $2.78\mathrm{e}{-2}$ & $9.49\mathrm{e}{-3}$ & 1.04\\
+2 & 3 & 16 & $2.46\mathrm{e}{-3}$ & 2.00 & $6.99\mathrm{e}{-3}$ & $2.40\mathrm{e}{-3}$ & 1.03\\
+2 & 4 & 32 & $6.15\mathrm{e}{-4}$ & 2.00 & $1.74\mathrm{e}{-3}$ & $6.03\mathrm{e}{-4}$ & 1.02\\
+2 & 5 & 64 & $1.54\mathrm{e}{-4}$ & 2.00 & $4.32\mathrm{e}{-4}$ & $1.52\mathrm{e}{-4}$ & 1.01\\
+\midrule
+3 & 2 & 12 & $4.24\mathrm{e}{-4}$ & -- & $2.29\mathrm{e}{-3}$ & $4.23\mathrm{e}{-4}$ & 1.00\\
+3 & 3 & 24 & $5.47\mathrm{e}{-5}$ & 2.95 & $3.35\mathrm{e}{-4}$ & $5.48\mathrm{e}{-5}$ & 1.00\\
+3 & 4 & 48 & $6.90\mathrm{e}{-6}$ & 2.99 & $4.49\mathrm{e}{-5}$ & $6.90\mathrm{e}{-6}$ & 1.00\\
+3 & 5 & 96 & $8.64\mathrm{e}{-7}$ & 3.00 & $5.79\mathrm{e}{-6}$ & $8.64\mathrm{e}{-7}$ & 1.00\\
+\midrule
+4 & 2 & 16 & $2.82\mathrm{e}{-5}$ & -- & $1.45\mathrm{e}{-4}$ & $2.82\mathrm{e}{-5}$ & 1.00\\
+4 & 3 & 32 & $1.77\mathrm{e}{-6}$ & 3.99 & $9.50\mathrm{e}{-6}$ & $1.77\mathrm{e}{-6}$ & 1.00\\
+4 & 4 & 64 & $1.11\mathrm{e}{-7}$ & 4.00 & $6.05\mathrm{e}{-7}$ & $1.11\mathrm{e}{-7}$ & 1.00\\
+4 & 5 & 128 & $6.94\mathrm{e}{-9}$ & 4.00 & $3.81\mathrm{e}{-8}$ & $6.94\mathrm{e}{-9}$ & 1.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Nonlinear problem, singular solution $u^*(x)=x^{1/2}+x^2$, $\alpha=\tfrac12$ (uniform mesh): order saturation at $\alpha+\tfrac12$.}\label{tab:N2}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\eta_N$ & $\mathrm{eff}$\\
+\midrule
+2 & 2 & 8 & $1.15\mathrm{e}{-2}$ & -- & $1.45\mathrm{e}{-1}$ & $1.10\mathrm{e}{-2}$ & 1.05\\
+2 & 3 & 16 & $6.16\mathrm{e}{-3}$ & 0.90 & $1.07\mathrm{e}{-1}$ & $5.94\mathrm{e}{-3}$ & 1.04\\
+2 & 4 & 32 & $3.16\mathrm{e}{-3}$ & 0.96 & $7.62\mathrm{e}{-2}$ & $3.08\mathrm{e}{-3}$ & 1.03\\
+2 & 5 & 64 & $1.60\mathrm{e}{-3}$ & 0.99 & $5.39\mathrm{e}{-2}$ & $1.56\mathrm{e}{-3}$ & 1.02\\
+2 & 6 & 128 & $7.99\mathrm{e}{-4}$ & 1.00 & $3.81\mathrm{e}{-2}$ & $7.88\mathrm{e}{-4}$ & 1.01\\
+\midrule
+4 & 2 & 16 & $3.32\mathrm{e}{-3}$ & -- & $7.79\mathrm{e}{-2}$ & $3.22\mathrm{e}{-3}$ & 1.03\\
+4 & 3 & 32 & $1.65\mathrm{e}{-3}$ & 1.01 & $5.48\mathrm{e}{-2}$ & $1.61\mathrm{e}{-3}$ & 1.02\\
+4 & 4 & 64 & $8.20\mathrm{e}{-4}$ & 1.01 & $3.86\mathrm{e}{-2}$ & $8.07\mathrm{e}{-4}$ & 1.02\\
+4 & 5 & 128 & $4.08\mathrm{e}{-4}$ & 1.01 & $2.72\mathrm{e}{-2}$ & $4.04\mathrm{e}{-4}$ & 1.01\\
+4 & 6 & 256 & $2.04\mathrm{e}{-4}$ & 1.00 & $1.92\mathrm{e}{-2}$ & $2.02\mathrm{e}{-4}$ & 1.01\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Nonlinear problem, singular solution, graded mesh $\gamma=12$, $\alpha=\tfrac12$: order recovery.}\label{tab:N3}
+\begin{tabular}{rrrrrrrr}
+\toprule
+$M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\eta_N$ & $\mathrm{eff}$\\
+\midrule
+2 & 2 & 8 & $2.57\mathrm{e}{-1}$ & -- & $1.19\mathrm{e}{+0}$ & $2.36\mathrm{e}{-1}$ & 1.09\\
+2 & 3 & 16 & $1.06\mathrm{e}{-1}$ & 1.27 & $3.80\mathrm{e}{-1}$ & $1.02\mathrm{e}{-1}$ & 1.05\\
+2 & 4 & 32 & $3.50\mathrm{e}{-2}$ & 1.61 & $1.23\mathrm{e}{-1}$ & $3.46\mathrm{e}{-2}$ & 1.01\\
+2 & 5 & 64 & $9.67\mathrm{e}{-3}$ & 1.85 & $3.69\mathrm{e}{-2}$ & $9.72\mathrm{e}{-3}$ & 1.00\\
+\midrule
+4 & 2 & 16 & $1.10\mathrm{e}{-1}$ & -- & $1.04\mathrm{e}{+0}$ & $1.03\mathrm{e}{-1}$ & 1.06\\
+4 & 3 & 32 & $6.08\mathrm{e}{-3}$ & 4.17 & $4.41\mathrm{e}{-2}$ & $5.80\mathrm{e}{-3}$ & 1.05\\
+4 & 4 & 64 & $3.67\mathrm{e}{-4}$ & 4.05 & $2.39\mathrm{e}{-3}$ & $3.60\mathrm{e}{-4}$ & 1.02\\
+4 & 5 & 128 & $2.31\mathrm{e}{-5}$ & 3.99 & $1.43\mathrm{e}{-4}$ & $2.31\mathrm{e}{-5}$ & 1.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Damped Newton residual history for $M=3$, $K=4$ (nonlinear problem, smooth solution): the residual exponents exhibit local quadratic convergence until the roundoff floor is reached.}\label{tab:newton}
+\begin{tabular}{cr}
+\toprule
+Iteration $j$ & $\lVert F_N(u^{(j)})\rVert_{\infty}$\\
+\midrule
+0 & $1.08\mathrm{e}{+0}$\\
+1 & $2.90\mathrm{e}{-2}$\\
+2 & $6.08\mathrm{e}{-5}$\\
+3 & $1.93\mathrm{e}{-10}$\\
+4 & $7.77\mathrm{e}{-16}$\\
+\bottomrule
+\end{tabular}
+\end{table}

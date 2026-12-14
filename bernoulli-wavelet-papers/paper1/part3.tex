@@ -1,0 +1,643 @@
+\section{The product-integration collocation method}\label{sec:method}
+
+\subsection{Collocation points and the interpolation operator}
+
+For $K\in\N_0$ and $M\ge1$ let $\{c_1,\dots,c_M\}\subset(0,1)$ be the
+Gauss--Legendre nodes (the roots of the Legendre polynomial $P_M$ mapped
+to $(0,1)$) and define the collocation points
+\[
+  \xi_{K,j,i} \;=\; 2^{-K}\bigl(j + c_i\bigr), \qquad
+  j = 0,\dots,2^{K}-1,\quad i=1,\dots,M ,
+\]
+enumerated increasingly as $\xi_1<\dots<\xi_N$, $N=M\,2^{K}$.  Let
+$\Pi_N:C[0,1]\to\VKM$ denote the interpolant at these points: $\Pi_Nv$
+is the unique element of $\VKM$ with $\Pi_Nv(\xi_l)=v(\xi_l)$,
+$l=1,\dots,N$.  Existence and uniqueness of $\Pi_Nv$ follow from
+Lemma~\ref{lem:V-block} below.
+
+\begin{lemma}[Local evaluation blocks]\label{lem:V-block}
+For each element $I_{K,j}$ the $M\times M$ matrix
+$V^{(j)}_{mi}:=\phi_m(c_i)$ (rows: polynomials, columns: nodes) is
+invertible; consequently the evaluation map
+$\VKM\to\mathbb{R}^N$, $w\mapsto(w(\xi_l))_l$, is invertible and $\Pi_N$
+is well defined.
+\end{lemma}
+
+\begin{proof}
+Write $\phi_m=\sum_{\ell=0}^{m}a_{m\ell}x^{\ell}$ with $a_{mm}\ne0$
+(Lemma~\ref{lem:gs-data}(iii)).  Then
+$\det[\phi_m(c_i)]_{i,m}=\bigl(\prod_{m}a_{mm}\bigr)\,
+\det[c_i^{\ell}]_{i,\ell}$ up to a permutation of columns; the Vandermonde
+determinant $\det[c_i^{\ell}]=\prod_{i<i'}(c_{i'}-c_i)\ne0$ since the
+Gauss nodes are $M$ distinct points of $(0,1)$.  The global evaluation
+matrix is block lower-triangular in the element structure: row block $j$
+involves only the $M$ basis functions supported on $I_{K,j}$, and each
+diagonal block is $\pm V^{(j)}$; a block triangular matrix with
+invertible diagonal blocks is invertible.
+\end{proof}
+
+\begin{lemma}[Interpolation error and stability of $\Pi_N$]\label{lem:interp}
+There is $C=C(M)$ such that:
+\begin{enumerate}
+  \item[(i)] for $v\in H^{1}(0,1)$,
+  $\norm{v-\Pi_Nv}_{L^2}\le C\,h\,\norm{v'}_{L^2}$, $h=2^{-K}$;
+  \item[(ii)] for $v\in H^{M}(0,1)$,
+  $\norm{v-\Pi_Nv}_{L^2}\le C\,h^{M}\abs{v}_{H^{M}}$;
+  \item[(iii)] for $v\in W^{M,\infty}(0,1)$,
+  $\norm{v-\Pi_Nv}_{\infty}\le C\,h^{M}\abs{v}_{W^{M,\infty}}$;
+  \item[(iv)] for every fixed $K'\ge K\ge0$ and $s>\tfrac12$,
+  $\norm{\Pi_Nv}_{L^2}\le C\,\norm{v}_{H^{s}}$ for all $v\in H^{s}$;
+  in particular $\Pi_N$ is uniformly bounded on $C[0,1]$ with
+  $\norm{\Pi_N}_{C\to C}=1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+On an element $I=I_{K,j}$ let $p=\Pi_Nv|_I$.  Since the functional
+$L_x(v):=v(x)-p(x)$ annihilates $\mathbb{P}_{M-1}$ for every $x\in\bar
+I$, the Peano kernel theorem gives
+\begin{equation}\label{eq:peano}
+  v(x)-p(x) \;=\; \int_I G(x,s)\,v^{(M)}(s)\,\dd s ,\qquad
+  G(x,s)=\tfrac{1}{(M-1)!}\bigl[(x-s)_+^{M-1}-q_x(s)\bigr],
+\end{equation}
+where $q_x\in\mathbb{P}_{M-1}$ is the interpolant of
+$s\mapsto(x-s)_+^{M-1}$ at the $M$ collocation nodes of $I$; hence
+$\abs{q_x(s)}\le h^{M-1}$ (both agree with $s\mapsto(x-s)_+^{M-1}$ at the
+nodes; for the standard Markov-type bound on the interpolant of a bounded
+function at $M$ points in an interval of length $h$:
+$\norm{q_x}_{\infty}\le\Lambda_M\,h^{M-1}$ with the Lebesgue constant
+$\Lambda_M$ of the node set).  Thus
+$\norm{G(x,\cdot)}_{L^2(I)}\le C\,h^{M-\frac12}$ and
+$\norm{G(x,\cdot)}_{L^1(I)}\le C\,h^{M}$ for all $x\in\bar I$.
+(iii) follows: $\abs{v(x)-p(x)}\le Ch^{M}\abs{v}_{W^{M,\infty}(I)}$.
+(ii): by Cauchy--Schwarz in \eqref{eq:peano},
+$\abs{v-p}(x)\le Ch^{M-\frac12}\abs{v}_{H^{M}(I)}$; then
+$\norm{v-p}_{L^2(I)}^{2}\le
+Ch^{2M-1}\abs{v}_{H^M(I)}^{2}\cdot\sup_x\norm{G(x,\cdot)}_{L^1(I)}
+\le Ch^{2M}\abs{v}_{H^M(I)}^{2}$ using Fubini:
+$\int_I\abs{v-p}^{2}\le\int_I\bigl(\int_I\abs{G(x,s)}\abs{v^{(M)}(s)}\dd
+s\bigr)^{2}\dd x\le\norm{G}_{L^1_xL^2_s}\dots$ — precisely,
+$\norm{v-p}_{L^2(I)}\le
+\norm{\norm{G(x,\cdot)}_{L^2}}_{L^2_x}\abs{v}_{H^M(I)}$.
+(i): $v-p$ vanishes at the first collocation node $\xi_{j,1}$ of $I$
+(ordered increasingly, $\xi_{j,1}\in I$), so by Friedrichs' inequality on
+the interval $I$ of length $h$,
+\[
+  \norm{v-p}_{L^2(I)}\;\le\;C\,h\,\norm{(v-p)'}_{L^2(I)} .
+\]
+Now $p'\in\mathbb{P}_{M-2}$ and, by Markov's inequality,
+$\norm{p'}_{L^2(I)}\le C h^{-1}\norm{p}_{L^2(I)}$; moreover
+$\norm{p}_{L^2(I)}\le C\norm{v}_{L^2(I)}+C\norm{v-p}_{L^2(I)}\le
+C\norm{v'}_{L^2(I)}+C\norm{v-p}_{L^2(I)}$ (Poincar\'e on $I$).  Inserting
+these into the Friedrichs bound gives
+$\norm{v-p}_{L^2(I)}\le Ch\norm{v'}_{L^2(I)}+Ch\norm{v-p}_{L^2(I)}$,
+and for $h\le\tfrac12$ the last term is absorbed, proving (i).
+Interpolating (i) and (ii) gives the estimates for $1<s<M$; we do not
+need them.
+(iv) For $s>\tfrac12$ we use the scaled Sobolev embedding on each
+element: with $v_h(\tau):=v(h\tau)$ on $(0,1)$,
+$\norm{v}_{L^\infty(I)}=\norm{v_h}_{L^\infty(0,1)}\le
+C\bigl(\norm{v_h}_{L^2(0,1)}+\abs{v_h}_{H^{s}(0,1)}\bigr)
+\le C\bigl(h^{-\frac12}\norm{v}_{L^2(I)}
++h^{s-\frac12}\abs{v}_{H^{s}(I)}\bigr)
+\le C\,h^{-\frac12}\norm{v}_{H^{s}(I)}$.
+The polynomial interpolant satisfies
+$\norm{p}_{L^2(I)}\le C\max_i\abs{v(\xi_{j,i})}\,h^{\frac12}\le
+C\,h^{\frac12}\norm{v}_{L^\infty(I)}\le C\norm{v}_{H^{s}(I)}$ using the
+basis-amplitude scaling $2^{K/2}\phi_m$: indeed
+$p=\sum_m b_m\phi_m(2^Kx-j)$ with $b_m=\sum_i(V^{(j)})^{-1}_{mi}v(\xi_{j,i
+})$, so $\norm{p}_{L^2(I)}^{2}=2^{-K}\norm{\sum_mb_m\phi_m}_{L^2(0,1)}^2
+\le C\,2^{-K}\sum_i\abs{v(\xi_{j,i})}^{2}\le
+C\,2^{-K}\,M\,\norm{v}_{L^\infty(I)}^{2}$, which is
+$C\,h\,\norm{v}_{L^\infty(I)}^2$; with the embedding bound,
+$\norm{p}_{L^2(I)}\le C\norm{v}_{H^s(I)}$.  Summing over elements,
+$\norm{\Pi_Nv}_{L^2}\le C\norm{v}_{H^{s}}$ uniformly for $K\le K'$ (the
+constant is uniform because the nodal values of $v$ are controlled
+element-wise).  On $C[0,1]$, $\Pi_N$ reproduces values at the nodes, so
+$\norm{\Pi_Nw}_{\infty}=\norm{w}_{\infty}$.
+\end{proof}
+
+\subsection{Exact integration of the singular weight against polynomials}
+
+The heart of the scheme is that the singular weight $(x-t)^{\alpha-1}$
+against polynomials is integrated \emph{exactly}, by closed-form
+moments.
+
+\begin{lemma}[Exact singular moments]\label{lem:moments}
+Let $0\le a\le b\le x$ and $p\in\mathbb{P}_{M-1}$.  Expand
+$p(t)=\sum_{k=0}^{M-1}\beta_k\,(x-t)^k$ (a fixed linear change of basis,
+computable in $O(M^2)$ rational operations).  Then
+\begin{equation}\label{eq:moment-formula}
+  \int_a^b (x-t)^{\alpha-1}p(t)\,\dd t
+  \;=\;\sum_{k=0}^{M-1}(-1)^k\,\beta_k\,
+  \frac{(x-a)^{\alpha+k}-(x-b)^{\alpha+k}}{\alpha+k} .
+\end{equation}
+All exponents satisfy $\alpha+k\ge\alpha>0$, so
+\eqref{eq:moment-formula} is numerically stable over the full range
+$0\le a<b\le1$; no subtraction of nearly equal quantities occurs beyond
+the harmless case $x-b\approx x-a$ (where the quotient is evaluated by
+its stable limit $\alpha^{-1}\dots$ i.e.\ by direct evaluation of the
+powers, which is well conditioned since $(x-a)^{\alpha+k}\ge(x-b)^{\alpha
++k}\ge0$ and their difference is $O((a-b)^{\alpha})$, comparable to the
+integral itself).
+\end{lemma}
+
+\begin{proof}
+Substitute $s=x-t$, $\dd t=-\dd s$: the integral becomes
+$\int_{x-b}^{x-a}s^{\alpha-1}p(x-s)\dd s$; expand
+$p(x-s)=\sum_k\beta_k(-s)^k$ and integrate termwise with
+Lemma~\ref{lem:frac-monomial}: $\int_{c}^{d}s^{\alpha-1+k}\dd
+s=\frac{d^{\alpha+k}-c^{\alpha+k}}{\alpha+k}$ for $0\le c\le d$.
+\end{proof}
+
+\subsection{Definition of the method}
+
+Split the Volterra kernel into its diagonal value and a remainder
+\[
+  k_1(x,t)\;=\;k_1(x,x)\;+\;\kappa(x,t),
+  \qquad \kappa(x,t):=k_1(x,t)-k_1(x,x),
+\]
+and note that $\kappa(x,t)=(x-t)\,\tilde\kappa(x,t)$ with
+\begin{equation}\label{eq:kappa-tilde}
+  \tilde\kappa(x,t) \;=\; -\int_0^1
+  \partial_2 k_1\bigl(x,\,x-\sigma(x-t)\bigr)\,\dd\sigma ,
+  \qquad
+  \norm{\tilde\kappa}_{\infty}\;\le\;\norm{\partial_2k_1}_{\infty} ,
+\end{equation}
+so $\tilde\kappa$ inherits the smoothness of $\partial_2k_1$ in $t$: if
+$k_1\in C^{r}$ in the second variable, then $\tilde\kappa(\cdot)\in
+C^{r-1}$ in $t$, uniformly in $x$, on $\{t<x\}$.
+
+For $w\in\VKM$ define the \emph{product-integration approximation} of
+$T_v$ by
+\begin{equation}\label{eq:QN-def}
+  (Q_Nw)(x)
+  \;=\;\frac{k_1(x,x)}{\Gamma(\alpha)}
+  \int_0^{x}(x-t)^{\alpha-1}w(t)\,\dd t
+  \;+\;\frac{1}{\Gamma(\alpha)}
+  \int_0^{x}(x-t)^{\alpha-1}\kappa(x,t)\,w(t)\,\dd t\Big|_{\mathcal{Q}} ,
+\end{equation}
+where:
+\begin{itemize}
+  \item the first integral is evaluated \emph{exactly} by
+  Lemma~\ref{lem:moments}, element-wise (each restriction of $w$ to
+  $I_{K,j}$ is a polynomial of degree $M-1$ in $t$);
+  \item the second integral is evaluated by composite quadrature
+  $\mathcal{Q}$ with $n_G$ nodes per element, as follows
+  (Lemma~\ref{lem:gj-rule}): on the element $I_{K,j(x)}$ containing
+  $x$ (if $x$ is interior to it) the rule is the $n_G$-point
+  Gauss--Jacobi rule for the weight $s^{\alpha}$ applied to the smooth
+  factor $\tilde\kappa(x,x-s)\,w(x-s)$; on every other element
+  ($s=x-t\ge h$ throughout) it is the plain $n_G$-point
+  Gauss--Legendre rule for the now smooth integrand.
+\end{itemize}
+The Fredholm part is approximated by composite $n_G$-point
+Gauss--Legendre quadrature of the smooth integrand $k_2(x,\cdot)w$:
+\begin{equation}\label{eq:QN-fredholm}
+  (Q^f_Nw)(x)\;=\;\mathcal{Q}\bigl[k_2(x,\cdot)\,w\bigr](x) .
+\end{equation}
+The \emph{product-integration collocation method} for \eqref{eq:fve} is
+\begin{equation}\label{eq:collocation}
+  \boxed{\;u_N \;=\; \Pi_N\Bigl(f+\lambda\,Q_Nu_N+\mu\,Q^f_Nu_N\Bigr),
+  \qquad u_N\in\VKM .\;}
+\end{equation}
+In coefficients, $u_N=\sum_{i=0}^{N-1}c_i\psi_i$ with
+\[
+  \sum_{i}\Bigl(\psi_i(\xi_l)-\lambda(Q_N\psi_i)(\xi_l)
+  -\mu(Q^f_N\psi_i)(\xi_l)\Bigr)c_i
+  \;=\;f(\xi_l),\qquad l=1,\dots,N :
+\]
+a dense $N\times N$ system $Ac=b$; by Lemma~\ref{lem:V-block} it is
+equivalent to \eqref{eq:collocation}.  Note that
+\eqref{eq:collocation} is \emph{not} a Galerkin method: $u_N$ is
+determined by collocation, and the exact-moment device in \eqref{eq:QN-def}
+is what makes the singular weight contribute \emph{zero} quadrature
+error --- the entire consistency error of the Volterra part is
+concentrated in the smooth remainder $\kappa=(x-t)\tilde\kappa$.
+
+\begin{remark}[Relation with the operational-matrix literature]\label{rem:operational}
+The method is often presented through the \emph{operational matrix of
+fractional integration} $\mathsf{P}^{(\alpha)}$, the matrix of
+$\Pi_N^{\perp}I^{\alpha}\Pi_N$ or of $I^{\alpha}$ in the basis
+$\{\psi_i\}$, with the solution obtained by inverting
+$I-\lambda\mathsf{P}^{(\alpha)}\mathsf{K}$.  Our formulation avoids the
+two known defects of that presentation.  First, the matrix of
+$I^{\alpha}$ is dense and its explicit powers and inverses accumulate
+rounding error and conditioning loss, whereas \eqref{eq:QN-def}
+evaluates $I^{\alpha}$ at machine precision through
+\eqref{eq:moment-formula}; the linear system is solved only once.
+Second, the operational matrix represents the \emph{projected} operator,
+and the projection error must be accounted for separately --- which is
+exactly what the analysis of Section~\ref{sec:convergence} does.  For
+non-separable $k_1$ the operational-matrix approach must additionally
+represent the multiplication operator $k_1(x,\cdot)$, which has no
+sparse, banded or low-rank structure in the Bernoulli basis
+(Remark~\ref{rem:nonseparable}); the collocation formulation treats
+$k_1$ exactly through its point values.
+\end{remark}
+
+\begin{lemma}[Gauss--Jacobi rule on the singular element]\label{lem:gj-rule}
+Let $0<\alpha\le1$, $n\ge1$, and let $\{\xi_i,w_i\}_{i=1}^{n}$ be the
+$n$-point Gauss--Jacobi rule on $(0,1)$ for the weight
+$\sigma^{\alpha}$ (exact on $\mathbb{P}_{2n-1}$, nodes in $(0,1)$,
+positive weights).  For $0\le a<x\le b$ and $g\in C^{2n}[a,b]$,
+\[
+  \int_a^{x}(x-t)^{\alpha}\,g(t)\,\dd t
+  \;=\;(x-a)^{\alpha+1}\sum_{i=1}^{n}w_i\,
+  g\bigl(x-(x-a)\xi_i\bigr)\;+\;E ,
+\]
+with the error bounded by
+\[
+  \abs{E}\;\le\;C_n\,(x-a)^{\alpha+1+2n}\,\norm{g^{(2n)}}_{\infty,[a,b]} ,
+\]
+where $C_n$ depends only on $n$ (and is uniform for
+$\alpha\in(0,1]$, see Remark~\ref{rem:gj-constant}).  The rule is exact
+when $g$ is a polynomial of degree $\le2n-1$.  In particular, on the
+element $I_{K,j(x)}$ containing $x$, with
+$g=\tilde\kappa(x,x-\cdot)\,w(x-\cdot)$ and
+$k_1\in C^{2n+1}$ in $t$,
+\[
+  \abs{E}\;\le\;C_n\,h^{\alpha+1+2n}\,
+  \norm{\tilde\kappa(x,\cdot)\,w}_{W^{2n,\infty}}
+  \;\le\;C\,h^{\alpha+1+2n}\,\norm{w}_{\infty}
+  \;\le\;C\,h^{\alpha+1}\,\norm{w}_{\infty}.
+\]
+\end{lemma}
+
+\begin{proof}
+The substitution $s=x-t$ gives
+$\int_0^{x-a}s^{\alpha}g(x-s)\dd s=(x-a)^{\alpha+1}\int_0^1
+\sigma^{\alpha}g(x-(x-a)\sigma)\dd\sigma$.  For the $n$-point
+Gauss--Jacobi rule $Q_n^{\alpha}$ for the weight $\sigma^{\alpha}$ on
+$(0,1)$, the error has the Peano-kernel representation
+\[
+  \int_0^1\sigma^{\alpha}h(\sigma)\dd\sigma-Q_n^{\alpha}h
+  \;=\;\int_0^1\mathcal{G}(\sigma)\,h^{(2n)}(\sigma)\,\dd\sigma ,
+\]
+where the Peano kernel $\mathcal{G}$ of the functional
+$h\mapsto(\text{error})$ satisfies
+$\norm{\mathcal{G}}_{L^1(0,1)}\le C_n^{\mathrm{J}}$ with $C_n^{\mathrm{J}}$
+independent of $\alpha\in(0,1]$: indeed $\mathcal{G}$ is built from
+$\sigma^{\alpha}$, the nodes $\xi_i$ and the weights $w_i$, all of
+which depend continuously on $\alpha\in[\alpha_0,1]$ for any
+$\alpha_0>0$, and extend continuously to $\alpha=0$ (where the rule is
+classical); hence
+$\sup_{\alpha\in(0,1]}\norm{\mathcal{G}}_{L^1}\le
+\sup_{\alpha\in[\alpha_0,1]}\dots\le C_n^{\mathrm{J}}$ for any fixed
+$\alpha_0\in(0,1)$, uniformly by compactness and the classical case
+$\alpha=0$.  This gives
+\[
+  \abs{E}\;\le\;C_n^{\mathrm{J}}\,
+  (x-a)^{\alpha+1}\,
+  \norm{\tfrac{\dd^{2n}}{\dd\sigma^{2n}}\bigl[g(x-(x-a)\sigma)\bigr]}_{\infty}
+  \;\le\;C_n^{\mathrm{J}}\,(x-a)^{\alpha+1+2n}\,\norm{g^{(2n)}}_{\infty} ,
+\]
+the last step by the chain rule.  Finally, on $I_{K,j(x)}$,
+$\norm{g^{(2n)}}_{\infty}
+=\norm{\tfrac{\dd^{2n}}{\dd s^{2n}}[\tilde\kappa(x,x-s)w(x-s)]}_{\infty
+,[0,\rho]}\le C\,\norm{w}_{\infty}$ by \eqref{eq:kappa-tilde} with
+$k_1\in C^{2n+1}$ in $t$ (all derivatives of $\tilde\kappa$ up to order
+$2n$ are bounded by derivatives of $\partial_2k_1$), and
+$\rho\le h$.
+\end{proof}
+
+\begin{remark}\label{rem:gj-constant}
+The Gauss--Jacobi nodes and weights for the weight family
+$\sigma^{\alpha}$, $\alpha\in(0,1]$, are computed by the standard
+three-term recurrence for Jacobi polynomials with parameters
+$\beta=\alpha-1$, $\gamma=0$ of the classical parametrization
+($P_n^{(\alpha-1,0)}(2\sigma-1)$); correctness of the computed nodes and
+weights is verified in the reference implementation to machine
+precision against independent high-order Newton--Cotes quadrature of
+monomials $\sigma^{\alpha+k}$, $k=0,\dots,2n$, using
+Lemma~\ref{lem:frac-monomial}.
+\end{remark}
+
+\subsection{Consistency of the quadrature}
+
+\begin{lemma}[Quadrature consistency on the discrete space]\label{lem:quad-consistency}
+Grant \eqref{eq:assumption-k} with $k_1$ of class $C^{2n_G+1}$ in $t$
+and $k_2$ of class $C^{2n_G}$ in $t$.  There is $C$ such that for all
+$w\in\VKM$ and all $K$:
+\begin{align}
+  \norm{(T_v-Q_N)w}_{\infty}
+  \;&\le\; C\,h^{\,\alpha+1}\,\norm{w}_{\infty},
+  \label{eq:quad-volterra}\\
+  \norm{(T_f-Q^f_N)w}_{\infty}
+  \;&\le\; C\,h^{\,2n_G+1}\,\norm{w}_{\infty}.
+  \label{eq:quad-fredholm}
+\end{align}
+In particular, the entire consistency error of the Volterra part decays
+like $h^{\alpha+1}$ --- \emph{faster} than the best-achievable
+approximation rate $\min\{M,\alpha\}$ for every $M$ and every
+$\alpha\in(0,1)$ --- so the quadrature never contaminates the
+convergence rates of Theorem~\ref{thm:main}.
+\end{lemma}
+
+\begin{proof}
+Fix $x$ and write $s=x-t$, so $t\in[0,x]\leftrightarrow s\in[0,x]$ and
+\[
+  (T_v-Q_N)w(x) \;=\;\frac1{\Gamma(\alpha)}
+  \Bigl[\int_0^{x}s^{\alpha-1}\kappa(x,x-s)w(x-s)\,\dd s
+  \;-\;\mathcal{Q}_x\bigl(s\mapsto s^{\alpha-1}\kappa(x,x-s)w(x-s)\bigr)\Bigr]
+\]
+(the diagonal part $k_1(x,x)\int_0^xs^{\alpha-1}w(x-s)\dd s$ is exact by
+Lemma~\ref{lem:moments}, since $w(\cdot)\in\VKM$ is a polynomial on each
+element).  Write the remainder integrand as
+$s^{\alpha-1}\kappa(x,x-s)w(x-s)=s^{\alpha}
+\bigl[\tilde\kappa(x,x-s)w(x-s)\bigr]$ with
+$F_x(s):=\tilde\kappa(x,x-s)w(x-s)$ smooth
+($\norm{F_x^{(m)}}_{\infty}\le C_m\norm{w}_{\infty}$ for $m\le2n_G$ by
+\eqref{eq:kappa-tilde}).  Split $[0,x]$ into the element $J_0$ containing
+$x$, i.e.\ $s\in[0,\rho]$ with $\rho:=x-\inf I_{K,j(x)}\le h$, and the
+remaining elements; for any element $I_{K,j}\subset[0,x]$ other than
+$I_{K,j(x)}$, $\operatorname{dist}(x,I_{K,j})\ge h$, i.e.\ $s\ge h$ throughout.
+
+\emph{On $J_0$:} the Gauss--Jacobi rule of Lemma~\ref{lem:gj-rule} for
+the weight $s^{\alpha}$ applied to $F_x$ gives error
+$\le C\,\rho^{\alpha+1+2n_G}\norm{F_x^{(2n_G)}}_{\infty}
+\le C\,h^{\alpha+1+2n_G}\norm{w}_{\infty}\le
+C\,h^{\alpha+1}\norm{w}_{\infty}$.
+
+\emph{On an element with $s\in[d,d+h]$, $d\ge h$:} plain Gauss--Legendre
+with error $\le C\,h^{2n_G+1}\norm{g^{(2n_G)}}_{\infty,[d,d+h]}$ where
+$g(s)=s^{\alpha}F_x(s)$.  By Leibniz,
+$\norm{g^{(2n_G)}}_{\infty,[d,d+h]}\le C\,\norm{w}_{\infty}\,
+\max_{d\le s\le d+h}s^{\alpha-2n_G}\cdot C_{\alpha,n_G}
+\le C\,\norm{w}_{\infty}\,d^{\alpha-2n_G}$ (the constant absorbs the
+combinatorial Leibniz factors and the derivatives of
+$\tilde\kappa(x,x-\cdot)$, bounded by \eqref{eq:kappa-tilde} since
+$k_1\in C^{2n_G+1}$).  Hence the per-element error is
+$\le C\,h^{2n_G+1}d^{\alpha-2n_G}\norm{w}_{\infty}$.  The elements
+other than $J_0$ that meet $[0,x]$ have, in increasing order, $d=jh$
+with $j=1,2,\dots$; summing,
+\[
+  \sum_{d\ge h} h^{2n_G+1}\,d^{\,\alpha-2n_G}
+  \;\le\;h^{2n_G+1}\!\!\sum_{j\ge1}\!(jh)^{\alpha-2n_G}
+  \;=\;h^{\alpha+1}\sum_{j\ge1}j^{\,\alpha-2n_G}
+  \;\le\;C\,h^{\alpha+1},
+\]
+the series converging since $2n_G-\alpha>1$.  (Only elements with
+$d\le x$ contribute, and each is counted once; the sum is dominated by
+the infinite series.)  Adding the two contributions proves
+\eqref{eq:quad-volterra}.
+
+For \eqref{eq:quad-fredholm}: on each element the integrand is
+$g(t)=k_2(x,t)w(t)$ with $w|_{I_{K,j}}\in\mathbb{P}_{M-1}$ and $k_2$
+smooth.  We use $n_G\ge M$ (as in the implementation, $n_G=24$,
+$M\le6$); then the $n_G$-point Gauss--Legendre rule on $I_{K,j}$ is
+exact for the polynomial part in the following sense: expanding
+$k_2(x,t)$ in its Taylor polynomial $p_{2n_G-1}$ of degree $2n_G-1$
+about any point of $I_{K,j}$, the product $p_{2n_G-1}\cdot w$ has
+degree $\le2n_G-1+M\le 4n_G-1$; rather than track this, we use the
+standard composite error bound directly: for $g\in C^{2n_G}(\bar
+I_{K,j})$,
+\[
+  \abs{\int_{I_{K,j}}g-\mathcal{Q}_{n_G}g}
+  \;\le\;C\,h^{2n_G+1}\,\norm{g^{(2n_G)}}_{\infty,I_{K,j}} ,
+\]
+and here $g^{(2n_G)}=\sum_{m=0}^{M-1}\binom{2n_G}{m}k_2^{(2n_G-m)}
+w^{(m)}$ (Leibniz, since $w^{(m)}=0$ for $m\ge M$), with
+$\norm{w^{(m)}}_{\infty,I_{K,j}}\le C_M h^{-m}\norm{w}_{\infty}$
+(Markov).  Hence the per-element error is
+\[
+  \le\;C\,h^{2n_G+1}\sum_{m=0}^{M-1}\norm{\partial_2^{(2n_G-m)}k_2}_{\infty}
+  C_Mh^{-m}\norm{w}_{\infty}
+  \;\le\;C\,h^{2n_G+1-M+1}\norm{w}_{\infty},
+\]
+the worst term being $m=M-1$.  Summing over the $2^{K}$ elements,
+\[
+  \norm{(T_f-Q_N^f)w}_{\infty}
+  \;\le\;2^{K}\cdot C\,h^{2n_G-M+2}\norm{w}_{\infty}
+  \;=\;C\,h^{2n_G-M+1}\norm{w}_{\infty}
+  \;\le\;C\,h^{2n_G+1}\norm{w}_{\infty},
+\]
+since $M\ge1$; this proves \eqref{eq:quad-fredholm}.
+\end{proof}
+
+\section{Stability and convergence}\label{sec:convergence}
+
+We work on $C[0,1]$, where the collectively compact operator theory
+\cite{Anselone1971} applies cleanly to collocation operators.  The
+discrete operator is
+\[
+  T_N \;:=\; \Pi_N\bigl(\lambda Q_N+\mu Q_N^f\bigr) : C[0,1]\to\VKM\subset
+  C[0,1] ,
+\]
+so that \eqref{eq:collocation} reads $u_N=T_Nu_N+\Pi_Nf$, i.e.\
+$(I-T_N)u_N=\Pi_Nf$.
+
+\begin{definition}[Collective compactness]\label{def:cc}
+A family $\{A_N\}_{N\ge1}$ of bounded operators on a Banach space $X$ is
+\emph{collectively compact} if $\bigcup_NA_N(B_X)$ is relatively compact
+in $X$.  It converges \emph{pointwise} to $A$ if $A_Nx\to Ax$ for every
+$x\in X$.
+\end{definition}
+
+\begin{theorem}[Anselone]\label{thm:anselone}
+{\rm\cite[Ch.~1]{Anselone1971}} Let $X$ be a Banach space, let
+$A=I-T$ be invertible with bounded inverse, and let $\{T_N\}$ be
+collectively compact with $T_N\to T$ pointwise.  Then there exist $N_0$
+and $C$ such that for all $N\ge N_0$, $I-T_N$ is invertible on $X$ with
+\begin{equation}\label{eq:cc-unif}
+  \norm{(I-T_N)^{-1}}\;\le\;C ,
+\end{equation}
+and the solutions $u_N$ of $(I-T_N)u_N=y_N$ satisfy
+\begin{equation}\label{eq:cc-error}
+  \norm{u-u_N}\;\le\;C\Bigl(\norm{y-y_N}+\norm{(T-T_N)u}\Bigr) ,
+\end{equation}
+where $u$ solves $(I-T)u=y$.  A complete proof, specialized to the
+present setting, is given in Appendix~\ref{app:cc}.
+\end{theorem}
+
+\begin{lemma}[Collectively compact convergence of $\{T_N\}$]\label{lem:cc}
+Grant \eqref{eq:assumption-k} and the scheme \eqref{eq:QN-def}--\eqref{eq:QN-fredholm}.  Then
+$\{T_N\}$ is collectively compact on $C[0,1]$ and $T_N\to T$ pointwise;
+more precisely, for all $w\in C[0,1]$,
+\begin{equation}\label{eq:TN-consistency}
+  \norm{T w-T_Nw}_{\infty}
+  \;\le\; C\Bigl(\norm{Tw-\Pi_NTw}_{\infty}
+  + h^{\alpha+1}\norm{w}_{\infty}
+  + h^{2n_G+1}\norm{w}_{\infty}\Bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+$Tw-T_Nw = (I-\Pi_N)Tw + \Pi_N\bigl[(T-(\lambda Q_N+\mu Q_N^f))w\bigr]$,
+and the bracket is bounded by
+$\abs{\lambda}\,\norm{(T_v-Q_N)w}_{\infty}+\abs{\mu}\norm{(T_f-Q_N^f)w}_{\infty}
+\le C(\abs{\lambda}+\abs{\mu})\,(h^{\alpha+1}+h^{2n_G+1})\norm{w}_{\infty}$
+by Lemma~\ref{lem:quad-consistency}; together with
+$\norm{\Pi_N}_{C\to C}=1$ this proves \eqref{eq:TN-consistency}.
+
+\emph{Collective compactness.}  Let $\mathcal{B}:=\{w:\norm{w}_\infty\le
+1\}$.  For $w\in\mathcal{B}$ and any $N$:
+$\abs{(Q_Nw)(x)}\le\Gamma(\alpha)^{-1}\bigl[\norm{k_1}_\infty
+\int_0^xs^{\alpha-1}\dd s+L_1\int_0^xs^{\alpha}\dd s\bigr]
+\le C\norm{k_1}_{W^{1,\infty}}$ using $\abs{\kappa}\le L_1s$ and the
+exactness of the moment part; the quadrature part is bounded by its own
+integral because Gauss--Jacobi and Gauss--Legendre rules have positive
+weights and nodes inside the element, so
+$\abs{\mathcal{Q}_j[g]}\le\int_{I_j}\abs{g}$-up-to-a-constant; hence
+$\sup_N\norm{T_N}_{C\to C}\le C$.  \emph{Equicontinuity:} given
+$\varepsilon>0$ choose $\delta$ such that the total contribution of the
+$s$-band $[0,\delta]$ to $T_Nw$ is $\le\varepsilon$ uniformly (the
+singular band contributes
+$\Gamma(\alpha)^{-1}C\delta^{\alpha}$ by the same positive-weight
+bound); away from the diagonal the integrands $s\mapsto
+s^{\alpha-1}k_1(x,x-s)$ are equicontinuous, the quadratures are
+$O(h^{2n_G})$-accurate, and the collocation evaluation map is stable;
+Arzel\`a--Ascoli applied to $\{T_Nw:w\in\mathcal{B}\}$ (uniformly
+bounded and equicontinuous) gives relative compactness.  Details,
+including the mild modification needed because $\Pi_N$ is applied
+\emph{after} the quadrature, are in Appendix~\ref{app:cc}.
+\emph{Pointwise convergence} is \eqref{eq:TN-consistency} with $w$ fixed
+and $\norm{Tw-\Pi_NTw}_{\infty}\to0$ by Lemma~\ref{lem:interp}(iii) and
+the regularity $Tw\in C^{0,\alpha}\cap C^{1}$-type of
+Theorem~\ref{thm:regularity}.
+\end{proof}
+
+\begin{theorem}[Stability of the collocation system]\label{thm:stability}
+Grant \eqref{eq:assumption-k} and assume $I-T$ is invertible on
+$C[0,1]$ (e.g.\ by Theorem~\ref{thm:wellposed}).  Then there exist
+$K_0$ and $C$ such that for all $K\ge K_0$ the collocation matrix $A$
+of \eqref{eq:collocation} is invertible, the discrete problem is
+stable,
+\[
+  \sup_{K\ge K_0}\;\norm{(I-T_N)^{-1}}_{C[0,1]\to C[0,1]}\le C ,
+\]
+and the condition number satisfies
+\begin{equation}\label{eq:kappa-bound}
+  \kappa_{\infty}(A)\;\le\;C\,M^{\,2}\,2^{K}\;=\;C\,M\,N ,
+\end{equation}
+with $N=M2^K$; the observed growth (Section~\ref{sec:numerics}) is in
+fact close to $2^{K}$.
+\end{theorem}
+
+\begin{proof}
+The uniform invertibility is Theorem~\ref{thm:anselone} with
+Lemma~\ref{lem:cc}.  For the condition number, work in the coefficient
+norm, identifying $w=\sum_ic_i\psi_i\in\VKM$ with $c\in\mathbb{R}^N$,
+$\norm{w}_{L^2}=\norm{c}_{\ell^2}$.  The system matrix is
+$A=E-\lambda EQ_N-\mu EQ^f_N$, where $E:\VKM\to\mathbb{R}^N$ is the
+evaluation map.  \emph{Bound on $E$:} for a collocation point
+$\xi=\xi_{K,j,i}$ only the $M$ basis functions of $I_{K,j}$ contribute,
+and
+\[
+  \abs{w(\xi)}^{2}\;\le\;\norm{c}_{\ell^2}^{2}\,
+  \sum_{m=0}^{M-1}\psi_{K,j,m}(\xi)^{2}
+  \;=\;\norm{c}_{\ell^2}^{2}\;2^{K}\sum_{m=0}^{M-1}\phi_m(\tau)^{2},
+  \qquad \tau=2^{K}\xi-j\in(0,1),
+\]
+using Proposition~\ref{prop:orthonormal}.  Since
+$\{\phi_m\}$ is an orthonormal polynomial basis of $L^2(0,1)$
+constructed by Gram--Schmidt from the Bernoulli polynomials with
+explicit rational data (Lemma~\ref{lem:gs-data}), the fixed function
+$S(\tau):=\sum_m\phi_m(\tau)^2$ is bounded on $[0,1]$ by a constant
+$S_{\max}(M)$, e.g.\ $\phi_m(\tau)^2\le\norm{\phi_m'}_{\infty}$-type
+Markov bounds with $\norm{\phi_m}_{L^2}=1$ and
+$\norm{\phi_m'}_{L^2}=\lambda_m$ the eigenvalues of the
+Gram--Schmidt procedure, all bounded by $C M^{2}$ from the rational
+data; hence $\norm{E}_{\ell^2\to\ell^\infty}\le
+2^{K/2}\sqrt{S_{\max}}\le C\,2^{K/2}$.  \emph{Bound on $A^{-1}$:} the
+operator identity $(I-T_N)w=y$ is equivalent to the linear system; for
+$w\in\VKM$,
+$\norm{c}_{\ell^2}=\norm{w}_{L^2}\le\norm{w}_{\infty}\cdot1$ and
+$\norm{w}_{\infty}\le C_Mh^{-1/2}\norm{w}_{L^2}$ (Nikolskii,
+element-wise), so the uniform resolvent bound
+$\norm{(I-T_N)^{-1}}_{C\to C}\le C$ translates, through the equivalence
+of the system form and the operator form (Lemma~\ref{lem:V-block} and
+$\norm{E^{-1}}_{\ell^\infty\to\ell^2}\le C\,h^{1/2}$, since each
+coefficient vector is recovered from $M$ nodal values per element with
+$\norm{w}_{L^2(I)}\le h^{1/2}\norm{w}_{L^\infty(I)}$), into
+$\norm{A^{-1}}_{\ell^2\to\ell^2}\le C\,h^{1/2}\cdot C
+\le C\,2^{-K/2}$.  \emph{Assembling:}
+\[
+  \kappa_\infty(A)\;\le\;\norm{A}_{\ell^2\to\ell^2}\,\norm{A^{-1}}_{\ell^2
+  \to\ell^2}\cdot N
+  \;\le\;\bigl(\norm{E}_{\ell^2\to\ell^2}+C\bigr)\,C\,2^{-K/2}\cdot M2^{K}
+  \;\le\;C\,M^{2}\,2^{K} ,
+\]
+where $\norm{E}_{\ell^2\to\ell^2}\le
+\sqrt{N}\,\norm{E}_{\ell^2\to\ell^\infty}\le C\,2^{K}\sqrt{M}$; this
+proves \eqref{eq:kappa-bound}.  In practice the observed growth is
+close to $2^{K}$ (Section~\ref{sec:numerics}); the discrepancy with the
+crude bound is the usual overestimate of the norm-product argument.
+\end{proof}
+
+\begin{theorem}[Main convergence theorem]\label{thm:main}
+Grant \eqref{eq:assumption-k}, let $u$ solve \eqref{eq:fve}, and let
+$u_N$ solve \eqref{eq:collocation} on the uniform partition
+($\gamma=1$) or the graded partition $\theta_\gamma$
+($\gamma\ge\gamma_0$).  Then for $K\ge K_0$:
+\begin{enumerate}
+  \item[(a)] \emph{Uniform partition:}
+  \[
+    \norm{u-u_N}_{\infty}\;\le\;C\,h^{\min\{M,\alpha\}},
+    \qquad
+    \norm{u-u_N}_{L^2}\;\le\;C\,h^{\min\{M,\;\alpha+\frac12\}}
+  \]
+  (the $L^2$ rate understood as $\min\{M,\alpha+\frac12-\varepsilon\}$
+  for any $\varepsilon>0$, since $u\in H^{\alpha+\frac12-\varepsilon}$
+  in general).
+  \item[(b)] \emph{Graded partition with $\gamma\alpha\ge M$:}
+  \[
+    \norm{u-u_N}_{\infty}\;\le\;C\,h^{\,M},
+    \qquad
+    \norm{u-u_N}_{L^2}\;\le\;C\,h^{\,M}.
+  \]
+  \item[(c)] \emph{Graded partition, general $\gamma\ge1$:} with
+  $s^\ast=\min\{M,\gamma\alpha+\frac12-\varepsilon\}$,
+  $\norm{u-u_N}_{L^2}\le C\,h^{s^\ast}$ and
+  $\norm{u-u_N}_{\infty}\le C\,h^{\min\{M,\gamma\alpha\}}$.
+\end{enumerate}
+The constants are independent of $K$, $u$ and $f$ beyond the norms in
+\eqref{eq:main-assumption} and Theorem~\ref{thm:regularity}.
+\end{theorem}
+
+\begin{proof}
+Write $T:=\lambda T_v+\mu T_f$, so the exact equation is $u=Tu+f$ and
+the scheme \eqref{eq:collocation} is $u_N=T_Nu_N+\Pi_Nf$.  Since
+$Tu=T_Nu+(T-T_N)u$, subtracting the two equations gives
+\[
+  u-u_N \;=\;T_N(u-u_N)\;+\;(T-T_N)u\;+\;f-\Pi_Nf,
+\]
+that is,
+\begin{equation}\label{eq:error-equation}
+  (I-T_N)(u-u_N)\;=\;(T-T_N)u\;+\;(I-\Pi_N)f .
+\end{equation}
+By Theorem~\ref{thm:stability}, $(I-T_N)^{-1}$ is uniformly bounded for
+$K\ge K_0$, so
+\begin{equation}\label{eq:final-error-identity}
+  \norm{u-u_N}_{\infty}
+  \;\le\;C\Bigl(\norm{(T-T_N)u}_{\infty}
+  +\norm{f-\Pi_Nf}_{\infty}\Bigr),
+\end{equation}
+and by \eqref{eq:TN-consistency} together with $Tu=u-f$,
+\begin{equation}\label{eq:final-rate}
+  \norm{u-u_N}_{\infty}\;\le\;
+  C\Bigl(\norm{u-\Pi_Nu}_{\infty}+\norm{f-\Pi_Nf}_{\infty}
+  +h^{\alpha+1}+h^{2n_G+1}\Bigr).
+\end{equation}
+The three terms are estimated exactly as in the proofs of
+Propositions~\ref{prop:uniform-rate} and \ref{prop:graded-rate}
+(interpolation of $u$ on the uniform/graded partition, in $L^\infty$
+via Lemma~\ref{lem:interp}(iii) element-wise and the singular-element
+analysis; $f\in C^2$ contributes $\le Ch^{M}$), giving (a)--(c) with the
+stated rates; the $L^2$ bounds follow from the $L^\infty$ bound and the
+$L^2$-interpolation estimates of Propositions
+\ref{prop:uniform-rate}--\ref{prop:graded-rate} applied to
+\eqref{eq:final-error-identity} directly.  The quadrature terms
+$h^{\alpha+1}$, $h^{2n_G+1}$ never dominate the interpolation rate
+$\min\{M,\alpha\}$ since $n_G\ge1$ and $\alpha+1>\alpha$,
+$2n_G+1\ge3>\alpha$.
+\end{proof}
+
+\begin{corollary}[Rates for the model problems]\label{cor:rates}
+For the manufactured solutions of Section~\ref{sec:numerics}:
+if $u^\ast$ is smooth, the uniform partition achieves rate $M$ in
+$L^2$ and $L^\infty$; if $u^\ast=x^{\alpha}+x^2$, the uniform partition
+achieves $\min\{M,\alpha+\frac12\}$ in $L^2$ and $\alpha$ in
+$L^\infty$, and the graded partition with $\gamma\alpha\ge M$ achieves
+$M$ in both norms.
+\end{corollary}

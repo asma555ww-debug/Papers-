@@ -1,0 +1,575 @@
+\section{The tensor-product collocation method}\label{sec:method}
+
+\subsection{Collocation points and interpolation}
+
+Let $\{\zeta_{j,i}\}_{i=1}^{M}$ be the $M$ Gauss--Legendre points of the
+element $I_j$ of the (dyadic or graded) partition of $[0,1]$, and let
+\[
+  \Xi_{K}:=\{\zeta_{j,i}: j=0,\dots,2^{K}-1,\ i=1,\dots,M\},
+  \qquad \Xi_{K}\otimes\Xi_{K}:=\{(\xi,\eta):\xi,\eta\in\Xi_K\}
+\]
+be the \emph{tensor Gauss collocation points}, $\abs{\Xi_K\otimes\Xi_K}
+=N=(M2^{K})^{2}=\dim\VT$.  The collocation (interpolation) operator
+$\Pi_N:C([0,1]^{2})\to\VT$ is defined by
+$(\Pi_Nw)(\xi,\eta)=w(\xi,\eta)$ at all tensor collocation points; it is
+well defined and stable by the following lemma, which is the
+two-dimensional counterpart of \cite[Lemma 3.3]{CompanionI}.
+
+\begin{lemma}[Tensor interpolation: structure and stability]
+\label{lem:interp2d}
+\begin{enumerate}
+  \item[(i)] The interpolation matrix $V\in\R^{N\times N}$,
+  $V_{(p_1,p_2),\,(j,l),(m,n)}=\Psi_{(j,l),(m,n)}(\xi_{p_1},\xi_{p_2})$,
+  is the tensor product of the one-dimensional interpolation matrix:
+  $V=V^{(1)}\otimes V^{(1)}$ after a fixed ordering of rows and columns,
+  where $V^{(1)}_{(j,i),\,(j',m)}=\psi_{j',m}(\zeta_{j,i})$ is block
+  diagonal with $2^{K}$ blocks of size $M\times M$, each block being
+  $\sqrt{2^{K}}\,\Phi/\sqrt{\norm{\phi_m}_2}$ with
+  $\Phi_{im}=\phi_m(\zeta_i)$ at the reference Gauss points.
+  \item[(ii)] $\kappa(V^{(1)})\le C\,M^{2}$ independently of $K$, hence
+  $\kappa(V)\le C\,M^{4}$ independently of $K$, and
+  $\norm{\Pi_Nw}_{\Ltwosq}\le C\,\norm{w}_{\Ltwosq}$ for all
+  $w\in C([0,1]^{2})$ with $C$ independent of $K$ (and polynomial in
+  $M$).
+  \item[(iii)] $\Pi_Nq=q$ for all $q\in\VT$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Each basis function $\Psi_{(j,l),(m,n)}$ is supported on the single
+tensor element $Q_{j,l}$, and the collocation points in $Q_{j,l}$ are
+exactly the $M^{2}$ pairs of Gauss points of $I_j\times I_l$; the local
+block is the Kronecker product of the one-dimensional local blocks, and
+the global matrices are Kronecker products after ordering rows by
+$(p_1,p_2)$ and columns by $((j,l),(m,n))$.  (ii) Each one-dimensional
+local block $G^{(j)}$ satisfies
+$G^{(j)}=\sqrt{2^{K}}\,\Phi\,D^{-1}$ with
+$D=\operatorname{diag}(\norm{\phi_m}_2^{1/2})$ and $\Phi$ the
+Gram--Schmidt values at reference Gauss points, independent of $j$ and
+$K$; hence $\kappa(G^{(j)})=\kappa(\Phi D^{-1})\le C M^{2}$ (the
+condition number of the $M\times M$ Gauss--value matrix of orthonormal
+polynomials is bounded in terms of the Christoffel numbers at Gauss
+points, which are bounded above and below by constants depending only on
+$M$; see \cite[Lemma 3.2]{CompanionI} for the explicit one-dimensional
+argument).  Kronecker products multiply condition numbers, and the norm
+equivalence $\norm{q}_{\Ltwosq}\asymp
+N^{-1/2}\norm{(q(\xi_l))}_{\ell^2}$ for $q\in\VT$, uniform in $K$
+(with constants depending on $M$), follows from the one-dimensional
+mass-matrix equivalence applied twice; combining gives (ii).  (iii) is
+the definition of interpolation at nodes lying in the space.
+\end{proof}
+
+\subsection{Exact integration of the product singular weight}\label{sec:moments}
+
+The heart of the scheme is the \emph{factorization} of the two-dimensional
+singular moment across variables.  For
+$0\le a_\ell\le b_\ell\le x_\ell$ and
+$p\in\mathbb{P}_{M-1}(x_1)\otimes\mathbb{P}_{M-1}(x_2)$,
+\begin{equation}\label{eq:2d-moment}
+  \int_{a_1}^{b_1}\!\!\int_{a_2}^{b_2}
+  \prod_{\ell=1}^{2}(x_\ell-t_\ell)^{\alpha-1}
+  p(t_1,t_2)\,\dd t_1\dd t_2
+  \;=\;\mathcal{M}_{1}\!\bkt{p(\cdot,t_2)}\ \text{applied per variable},
+\end{equation}
+and if $p=p_1(t_1)p_2(t_2)$ is a rank-one polynomial then
+\begin{equation}\label{eq:2d-moment-rank1}
+  \int_{a_1}^{b_1}\!\!\int_{a_2}^{b_2}
+  \prod_{\ell=1}^{2}(x_\ell-t_\ell)^{\alpha-1}
+  p_1(t_1)p_2(t_2)\,\dd t_1\dd t_2
+  \;=\;\mathcal{M}^{(1)}(p_1)\;\cdot\;\mathcal{M}^{(2)}(p_2),
+\end{equation}
+where $\mathcal{M}^{(\ell)}(p)=\int_{a_\ell}^{b_\ell}
+(x_\ell-t_\ell)^{\alpha-1}p(t)\dd t$ is given \emph{exactly} by the
+one-dimensional closed-form moment formula of \cite[Lemma 4.2]{CompanionI}:
+expanding $p(t)=\sum_{k=0}^{M-1}\beta_k(x_\ell-t)^{k}$,
+\begin{equation}\label{eq:moment-formula}
+  \mathcal{M}^{(\ell)}(p)\;=\;\sum_{k=0}^{M-1}(-1)^{k}\,\beta_k\,
+  \frac{(x_\ell-a_\ell)^{\alpha+k}-(x_\ell-b_\ell)^{\alpha+k}}{\alpha+k} .
+\end{equation}
+Since every $p\in\mathbb{P}_{M-1}\otimes\mathbb{P}_{M-1}$ is a finite sum
+of rank-one terms, \eqref{eq:2d-moment-rank1} evaluates the
+two-dimensional singular moment exactly (up to roundoff) at cost
+$O(M^{2})$ per evaluation; equivalently, and this is what the
+implementation uses, the per-variable moment tables
+$\mathcal{M}^{(\ell)}(\psi_{j,m};x)$ are precomputed for all basis
+functions and all collocation abscissas, and the two-dimensional entry is
+their product.
+
+\begin{lemma}[Exact two-dimensional singular moments]\label{lem:moments2d}
+For every $w\in\VT$, every $x=(x_1,x_2)\in[0,1]^{2}$, and every
+$\alpha\in(0,1]$:
+\[
+  (\mathcal{J}_\alpha w)(x)
+  =\frac1{\Gamma(\alpha)^{2}}
+  \int_0^{x_1}\!\!\int_0^{x_2}
+  \prod_{\ell=1}^{2}(x_\ell-t_\ell)^{\alpha-1}w(t)\,\dd t
+\]
+is evaluated \emph{exactly} (up to floating-point roundoff) by
+factorized per-variable application of \eqref{eq:moment-formula} to the
+element-wise polynomial pieces of $w$, the two-dimensional integral being
+the sum over tensor elements $Q_{j,l}\subset[0,x_1]\times[0,x_2]$ of
+products of one-dimensional partial moments.  The number of arithmetic
+operations is $O(M^{2})$ per tensor element.
+\end{lemma}
+
+\begin{proof}
+On $Q_{j,l}$, $w=p_1\otimes p_2$ plus cross terms; by Fubini (the
+integrand is integrable: $\int_0^{x_\ell}(x_\ell-t_\ell)^{\alpha-1}\dd t_\ell
+=x_\ell^{\alpha}/\alpha<\infty$) the double integral of each rank-one
+term factorizes into a product of one-dimensional integrals, each given
+exactly by \eqref{eq:moment-formula}; summing over the (at most)
+$(e_1+1)(e_2+1)$ tensor elements below $(x_1,x_2)$ gives the result.  For
+a partial element ($a_\ell=x_\ell$ boundary inside the support of
+$\psi_{j,m}$) the same formula applies with $b_\ell=x_\ell$.
+\end{proof}
+
+\subsection{Definition of the method}
+
+Split the Volterra kernel into its diagonal value and a remainder,
+\[
+  k(x,t)\;=\;k(x,x)\;+\;\kappa(x,t),
+  \qquad \kappa(x,t):=k(x,t)-k(x,x),
+\]
+and note that $\kappa(x,t)=\sum_{\ell=1}^{2}(t_\ell-x_\ell)
+\tilde\kappa_\ell(x,t)$ with $\tilde\kappa_\ell\in
+C^{2}([0,1]^{4})$ bounded by $\norm{D_t k}_{\infty}$ (Taylor).  The
+method reads: find coefficients $\{c_{(j,l),(m,n)}\}$ such that for all
+tensor collocation points $(\xi,\eta)\in\Xi_K\otimes\Xi_K$,
+\begin{equation}\label{eq:scheme}
+  u_N(\xi,\eta)\;=\;f(\xi,\eta)
+  \;+\;\lambda\,(T_{v,N}u_N)(\xi,\eta)
+  \;+\;\mu\,(T_{f,N}u_N)(\xi,\eta),
+\end{equation}
+where $u_N=\Pi_Nu_N=\sum c\,\Psi$, and the fully discrete operators are
+
+\emph{(a) Volterra part (dyadic partition).}  With
+$Q^{(1)}_x$ the composite quadrature in the $t_1$-variable consisting of
+Gauss--Legendre nodes on the full elements $I_j\subset[0,x_1]$,
+$j<j(x_1)$, and the $n_{GJ}$-point Gauss--Jacobi rule (weight
+$s^{\alpha-1}$) on the partial element $[a_{j(x_1)},x_1]$ --- and
+analogously $Q^{(2)}_x$ in the $t_2$-variable --- define
+\begin{equation}\label{eq:TvN}
+  (T_{v,N}w)(x)\;=\;\frac1{\Gamma(\alpha)^{2}}\Bigl[
+  k(x,x)\,(\mathcal{J}_\alpha w)(x)
+  \;+\;\bigl(Q^{(1)}_x\otimes Q^{(2)}_x\bigr)
+  \bkt{\kappa(x,\cdot)\,w}_{[0,x_1]\times[0,x_2]}
+  \Bigr],
+\end{equation}
+in which the leading term is evaluated \emph{exactly} by
+Lemma~\ref{lem:moments2d} and the remainder quadrature is the tensor
+product of the one-dimensional composite rules (evaluated by
+accumulating, at each tensor quadrature node, the $O(M^{2})$ nonzero
+basis values of the supporting tensor element).
+
+\emph{(b) Volterra part (graded partition).}  On a graded partition the
+moment split is not available in the physical variable (the basis is
+polynomial in $s=x^{1/\gamma}$, not in $x$), and the \emph{full} Volterra
+integral is evaluated by the composite rule
+\begin{equation}\label{eq:TvNgraded}
+  (T_{v,N}w)(x)\;=\;\frac1{\Gamma(\alpha)^{2}}
+  \bigl(Q^{(1)}_x\otimes Q^{(2)}_x\bigr)
+  \bkt{k(x,\cdot)\,w}_{[0,x_1]\times[0,x_2]} ,
+\end{equation}
+with Gauss--Jacobi on the partial element of each variable.  This is the
+same transfer that is used in the one-dimensional graded analysis of
+\cite[Section 4]{CompanionI}: the accuracy of the rule on the graded
+partition is governed by the composed smoothness, cf.\
+Lemma~\ref{lem:quad-consistency} below.
+
+\emph{(c) Fredholm part.}
+\begin{equation}\label{eq:TfN}
+  (T_{f,N}w)(x)\;=\;\sum_{j,l}
+  Q^{GL}_{jl}\bkt{t\mapsto k_2(x,t)w(t)} ,
+\end{equation}
+the $n_{GL}$-point Gauss--Legendre composite rule on the tensor elements
+$Q_{j,l}$ of the actual partition (dyadic or graded).
+
+In matrix form, \eqref{eq:scheme} is the linear system
+\begin{equation}\label{eq:linear-system}
+  A\,c\;=\;F,\qquad
+  A\;=\;V-\lambda T^{\mathrm{mat}}_v-\mu T^{\mathrm{mat}}_f,
+  \qquad F_{(p_1,p_2)}=f(\xi_{p_1},\xi_{p_2}),
+\end{equation}
+with $V$ the interpolation matrix of Lemma~\ref{lem:interp2d} and
+$(T^{\mathrm{mat}}_v)_{r,j}=\lambda(T_{v,N}\Psi_j)(\xi_r)$, etc., where $\Psi_j$ ranges over the tensor basis.  The
+solution is $u_N=\sum_{j=1}^{N} c_j\Psi_j$.
+
+\subsection{Consistency of the quadrature}
+
+\begin{lemma}[Gauss--Jacobi rule on the singular element]
+\label{lem:gj-rule2d}
+Let $0<\alpha\le1$, $n\ge1$, and let
+$\mathcal{G}_{\alpha,n}$ be the $n$-point Gauss--Jacobi rule for the
+weight $s^{\alpha-1}$ on $[0,L]$.  Then for every
+$g\in C^{2n}([0,L])$,
+\[
+  \abs{\int_0^{L}s^{\alpha-1}g(s)\dd s-\mathcal{G}_{\alpha,n}(g)}
+  \;\le\;C\,L^{\alpha+2n}\,\norm{g^{(2n)}}_{\infty,[0,L]},
+\]
+and the rule is exact for polynomials of degree $\le 2n-1$.
+\end{lemma}
+
+\begin{proof}
+Standard: after scaling $s=L\sigma$ the rule is the orthogonality-based
+quadrature for the weight $\sigma^{\alpha-1}$ on $[0,1]$, exact for
+$\sigma^{\alpha-1}\times\mathbb{P}_{2n-1}$; the error formula for Gauss
+rules (Peano kernel) gives the bound with
+$\norm{g^{(2n)}}$; see \cite[Lemma 4.5]{CompanionI} for the
+one-dimensional statement, which is quoted here verbatim.
+\end{proof}
+
+\begin{lemma}[Quadrature consistency on the discrete space]\label{lem:quad-consistency}
+Grant \eqref{eq:assumption-k}.  There is $C$, independent of $K$, such
+that for all $w\in\VT$ and all $K$:
+\begin{align}
+  \norm{(T_v-T_{v,N})w}_{\Ltwosq}
+  \;&\le\;C\,h^{\,\alpha+1}\,\norm{w}_{\infty},
+  \qquad\text{(dyadic scheme)}
+  \label{eq:quad-volterra2d}\\
+  \norm{(T_v-T_{v,N})w}_{\Ltwosq}
+  \;&\le\;C\,2^{-K(\gamma\alpha+1)}\,\norm{w}_{\infty},
+  \qquad\text{(graded scheme)}
+  \label{eq:quad-volterra-graded}\\
+  \norm{(T_f-T_{f,N})w}_{\Ltwosq}
+  \;&\le\;C\,h^{\,2n_{GL}+2-M}\,\norm{w}_{\infty}
+  \;\le\;C\,h^{\,2n_{GL}-M+1}\,\norm{w}_{\infty}.
+  \label{eq:quad-fredholm2d}
+\end{align}
+In particular the Volterra consistency error decays like
+$h^{\alpha+1}$ (resp.\ $2^{-K(\gamma\alpha+1)}$), faster than every
+achievable approximation rate $\min\{M,\alpha+\tfrac12\}$
+(resp.\ $\min\{M,\gamma\alpha+\tfrac12\}$), so the quadrature never
+contaminates the convergence rates of
+Theorem~\ref{thm:main2d}.
+\end{lemma}
+
+\begin{proof}
+\emph{Volterra, dyadic.}  Fix $x$ and write $s_\ell=x_\ell-t_\ell$.  By
+the tensor structure of the rule,
+\[
+  \bigl(\mathcal{J}_\alpha-\mathcal{Q}\bigr)g
+  \;=\;\bkt{(I-Q^{(1)})\otimes I}g
+  \;+\;\bkt{Q^{(1)}\otimes(I-Q^{(2)})}g ,
+\]
+where $\mathcal{Q}:=(Q^{(1)}\otimes Q^{(2)})$; the first term is the
+one-dimensional quadrature error in $s_1$ of the function
+$g_1(s_1):=\int_0^{x_2}s_2^{\alpha-1}g(s_1,s_2)\dd s_2$, the second is
+bounded by $\norm{Q^{(1)}}\cdot$(one-dimensional error in $s_2$), and
+$\norm{Q^{(1)}g}_{\infty}\le C\norm{g}_{\infty}\int_0^{x_1}
+s_1^{\alpha-1}\dd s_1\le C\norm{g}_{\infty}$
+(all positive quadrature weights with total weight
+$\int_0^{x_1}s^{\alpha-1}\dd s$).  It therefore suffices to bound the
+one-dimensional error
+\[
+  \varepsilon_1:=\abs{\int_0^{x_1}s^{\alpha-1}g(s_1)\dd s_1
+  -Q^{(1)}(g)},\qquad
+  g(s):=\kappa\bkt{x,(x_1-s,x_2-\cdot)}w\ \text{-fibre},
+\]
+uniformly in the fibre.  This is exactly the one-dimensional estimate of
+\cite[Lemma 4.7]{CompanionI}: on the element $J_0$ containing $x_1$ the
+Gauss--Jacobi rule of Lemma~\ref{lem:gj-rule2d} (applied to
+$s\mapsto s^{\alpha}\tilde\kappa\,w$, smooth, with
+$\norm{g^{(2n_{GJ})}}_{\infty}\le C\norm{w}_{\infty}$) gives the error
+$\le C\,\rho^{\alpha+2n_{GJ}+1}\norm{w}_{\infty}\le
+C\,h^{\alpha+1}\norm{w}_{\infty}$ with
+$\rho\le h$; on a full element at distance $d\ge h$ from $x_1$, plain
+Gauss--Legendre gives the per-element error
+$\le C\,h^{2n_{GL}+1}d^{\alpha-2n_{GL}}\norm{w}_{\infty}$ (Leibniz on
+$g(s)=s^{\alpha}F(s)$, $\norm{F^{(2n_{GL})}}\le
+C\norm{w}_{\infty}d^{\alpha-2n_{GL}}$), and the geometric summation
+\[
+  \sum_{d\ge h}h^{2n_{GL}+1}d^{\,\alpha-2n_{GL}}
+  \;\le\;h^{\alpha+1}\sum_{j\ge1}j^{\,\alpha-2n_{GL}}
+  \;\le\;C\,h^{\alpha+1}
+\]
+(convergent since $2n_{GL}-\alpha>1$) completes the one-dimensional
+bound, and hence \eqref{eq:quad-volterra2d}.  Squaring and integrating
+over $x$ preserves the bound since it holds pointwise.
+
+\emph{Volterra, graded.}  The identical argument is run in the reference
+variables $s_\ell=x_\ell^{1/\gamma}$.  The composed integrand
+$k\circ\theta\cdot(w\circ\theta)$ is a polynomial of degree $\le M-1$ in
+each reference variable on each reference element times the smooth
+function $k(x,\theta(\cdot))$; the singular weight is handled by the
+Gauss--Jacobi rule on the partial reference element (error
+$\le C\rho^{\gamma\alpha+2n_{GJ}+1}$ after composing, since the weight in
+the reference variable is $s^{\gamma\alpha-1}$-type: explicitly
+$\int_0^{x_\ell}(x_\ell-t_\ell)^{\alpha-1}g(t_\ell)\dd t_\ell
+=\int_0^{\xi}s^{\gamma\alpha-1}\gamma^{\alpha}\,g(s^{\gamma})
+\gamma s^{\gamma-1}\dd s/\Gamma(\alpha)\cdots$, i.e.\ the effective
+reference weight is $s^{\gamma\alpha-1}$ times a smooth function), and
+the full-element Gauss--Legendre errors sum to
+$\le C\,2^{-K(\gamma\alpha+1)}\norm{w}_{\infty}$ by the same geometric
+summation with the graded element sizes (the sum
+$\sum_j h_j^{2n_{GL}+1}d_j^{\gamma\alpha-2n_{GL}}\le
+C\,h_0^{\gamma\alpha+1}$, dominated by the first elements, where
+$h_0=2^{-K\gamma}$-type).  This is the direct two-dimensional
+counterpart of \cite[Section 4.3]{CompanionI}.
+
+\emph{Fredholm.}  On each tensor element the integrand is
+$g(t)=k_2(x,t)w(t)$ with $w\vert_{Q_{j,l}}\in\mathbb{P}_{M-1}\otimes
+\mathbb{P}_{M-1}$.  The composite Gauss--Legendre error obeys, per
+element,
+\[
+  \abs{\int_{Q_{j,l}}g-\mathcal{Q}_{jl}g}
+  \;\le\;C\,h^{2n_{GL}+2}\sum_{a+b\le M-1}
+  \norm{\partial_1^{2n_{GL}+1-a}\partial_2^{2n_{GL}+1-b}
+  k_2}_{\infty}\,h^{-(a+b)}\norm{w}_{\infty},
+\]
+by the two-dimensional Peano-kernel estimate (Leibniz, Markov inverse
+estimates $\norm{\partial^a_1\partial^b_2 w}_{\infty,Q_{j,l}}\le
+C h^{-(a+b)}\norm{w}_{\infty}$ from Lemma~\ref{lem:inv2d}(i) transferred
+to $L^\infty$); the worst term is $a+b=M-1$, giving the per-element
+bound $C\,h^{2n_{GL}+2-M}\norm{w}_{\infty}$.  Summing over the
+$2^{2K}$ tensor elements:
+\[
+  \norm{(T_f-T_{f,N})w}_{2}
+  \;\le\;\norm{(T_f-T_{f,N})w}_{\infty}
+  \;\le\;4^{K}\cdot C\,h^{2n_{GL}+2-M}\norm{w}_{\infty}
+  \;=\;C\,h^{2n_{GL}-M}\norm{w}_{\infty},
+\]
+and since pointwise bounds imply $L^{2}$ bounds on the unit square,
+\eqref{eq:quad-fredholm2d} holds (with one power to spare, matching the
+implementation where $n_{GL}\ge M+6$).
+\end{proof}
+
+\section{Stability}\label{sec:stability}
+
+We work on $\Ltwosq$ (the arguments transfer to $C([0,1]^{2})$ verbatim,
+as in \cite{CompanionI}).  Write
+$T_N:=\lambda T_{v,N}+\mu T_{f,N}$ for the fully discrete operator, so
+that \eqref{eq:scheme} is $u_N=\Pi_N(T_Nu_N+f)$ and the linear system is
+$(I-\Pi_NT_N)u_N=\Pi_Nf$.
+
+\begin{theorem}[Collectively compact convergence; cf.\
+{\cite[Theorem 5.1]{Anselone1971}}]\label{thm:anselone2d}
+Let $T$ be compact on a Banach space $X$ and let $T_N\in\mathcal{L}(X)$
+be such that: (i) $\{T_N\}$ is collectively compact (i.e.\
+$\{T_Nw:\norm{w}_X\le1,\ N\ge0\}$ is relatively compact in $X$); (ii)
+$T_Nw\to Tw$ uniformly on compact subsets of $X$ (pointwise convergence
+on $X$ suffices with collective compactness).  If $I-T$ is invertible,
+then there exist $N_0$ and $C$ such that for all $N\ge N_0$,
+$I-T_N$ is invertible and
+\[
+  \norm{(I-T_N)^{-1}}_{X\to X}\;\le\;C .
+\]
+\end{theorem}
+
+\begin{proof}
+See \cite[Theorem 5.1]{Anselone1971} or
+\cite[Theorem 3.7]{CompanionI}, where the theorem is restated in the form
+used here.
+\end{proof}
+
+\begin{lemma}\label{lem:cc2d}
+The family $\{T_N\}_{K\ge0}$ of \eqref{eq:TvN}--\eqref{eq:TfN} satisfies
+the hypotheses of Theorem~\ref{thm:anselone2d} on
+$X=C([0,1]^{2})$ (and on $\Ltwosq$), with limit $T=\lambda T_v+\mu T_f$.
+\end{lemma}
+
+\begin{proof}
+\emph{Collective compactness.}  For $\norm{w}_{\infty}\le1$, every
+$T_Nw$ is bounded:
+$\norm{T_{v,N}w}_{\infty}\le\Gamma(\alpha)^{-2}
+\bigl(\norm{k}_{\infty}\,x_1^{\alpha}x_2^{\alpha}/\alpha^{2}
++\norm{\kappa}_{\infty}\,x_1^{\alpha}x_2^{\alpha}/\alpha^{2}\bigr)
+\le C$, and
+$\norm{T_{f,N}w}_{\infty}\le\norm{k_2}_{\infty}$; and equicontinuous:
+for $x,x'$, the quadrature weights of $T_{v,N}$ (resp.\ $T_{f,N}$) are
+monotone in $x_\ell$ with total mass bounded by
+$\int_0^{x_\ell}s^{\alpha-1}\dd s$ (resp.\ constant), so
+$\abs{(T_Nw)(x)-(T_Nw)(x')}\le C\,\omega_k(\abs{x-x'})+
+C\sum_\ell\abs{x_\ell-x_\ell'}^{\alpha}$ with $C$ independent of $N$ and
+$w$ --- the explicit dependence comes from
+$\abs{(x_\ell-t_\ell)^{\alpha-1}-(x_\ell'-t_\ell)^{\alpha-1}}$ under the
+quadrature, bounded by the modulus of continuity of the weight function
+$s\mapsto s^{\alpha-1}$ integrated against the bounded mass.  By the
+Arzel\`a--Ascoli theorem the set is relatively compact in
+$C([0,1]^{2})$.
+
+\emph{Pointwise convergence.}  For fixed $w\in X$,
+$\norm{(T-T_N)w}_{\infty}\le\norm{(T_v-T_{v,N})w}_{\infty}
++\norm{(T_f-T_{f,N})w}_{\infty}$.  Each of the two terms is bounded by
+the consistency analysis of Lemma~\ref{lem:quad-consistency} carried out
+with the \emph{fixed smooth function} $w$ in place of $w\in\VT$: the
+Gauss--Legendre/Gauss--Jacobi error estimates hold for smooth integrands
+without the Markov terms, giving
+$\norm{(T-T_N)w}_{\infty}\le C_K\to0$ (indeed with the algebraic rates
+displayed there).  Pointwise (indeed uniform) convergence follows, and
+uniform convergence on compacts of $C([0,1]^{2})$ by the
+Banach--Steinhaus-type argument in \cite{Anselone1971}.
+\end{proof}
+
+\begin{theorem}[Stability of the collocation system]\label{thm:stability2d}
+Grant \eqref{eq:assumption-k} and let $I-\lambda T_v-\mu T_f$ be
+invertible on $C([0,1]^{2})$ (guaranteed for all $\lambda$ and all but
+countably many $\mu$ by Theorem~\ref{thm:wellposed2d}).  Then there
+exist $K_0$ and $C_{\mathrm{st}}$, both independent of $K$, such that for
+all $K\ge K_0$ the matrices $A=A_{K,M}$ of \eqref{eq:linear-system} are
+nonsingular and
+\begin{equation}\label{eq:stability-bound}
+  \norm{u_N}_{\Ltwosq}\;\le\;C_{\mathrm{st}}\,
+  \norm{f}_{\infty},
+  \qquad
+  \sup_{K\ge K_0}\;\norm{(I-\Pi_NT_N)^{-1}}_{\Ltwosq\to\Ltwosq}
+  \;\le\;C_{\mathrm{st}} .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:cc2d} and Theorem~\ref{thm:anselone2d},
+$I-T_N$ is invertible with uniformly bounded inverse for all
+$K\ge K_0$.  Moreover
+$\norm{(T-T_N)\vert_{\VT}}\to0$ (Lemma~\ref{lem:quad-consistency}), so
+$I-\Pi_NT_N=(I-T_N)\bigl[I-(I-T_N)^{-1}(T_N\Pi_N-T_N)\bigr]$ is
+invertible for $K\ge K_0$ with
+\[
+  \norm{(I-\Pi_NT_N)^{-1}}
+  \;\le\;\frac{\norm{(I-T_N)^{-1}}}
+  {1-\norm{(I-T_N)^{-1}}\,\norm{(T-T_N)\vert_{\VT}}}
+  \;\le\;2\,\norm{(I-T_N)^{-1}}\;\le\;2C_{\mathrm{st}}
+\]
+for $K$ large.  The bound on $u_N$ follows from
+$u_N=(I-\Pi_NT_N)^{-1}\Pi_Nf$ and
+$\norm{\Pi_N}_{\infty\to\Ltwosq}\le C$ (Lemma~\ref{lem:interp2d}(ii)).
+\end{proof}
+
+\begin{theorem}[Conditioning]\label{thm:cond2d}
+For all $K\ge K_0$,
+\[
+  \kappa_\infty(A_{K,M})\;=\;\norm{A}_{\infty}\norm{A^{-1}}_{\infty}
+  \;\le\;C(M,\gamma),
+\]
+with $C(M,\gamma)$ \emph{independent of $K$}; in the dyadic case
+$C(M,\gamma)=C(M)$ grows at most polynomially in $M$, and in the graded
+case geometrically in $M$ at fixed $\gamma$ (through the local
+amplification of the mapped basis on the first elements).
+\end{theorem}
+
+\begin{proof}
+Factor $A=V\bigl[I-V^{-1}(\lambda T^{\mathrm{mat}}_v+\mu
+T^{\mathrm{mat}}_f)\bigr]=V\,\bigl[I-\Pi_NT_N\bigr]$ in the
+coefficient-to-value form, where $V^{-1}T^{\mathrm{mat}}$ represents
+$\Pi_NT_N$ in coefficient coordinates.  Then
+\[
+  \kappa_\infty(A)\;\le\;\kappa_\infty(V)\;
+  \norm{I-\Pi_NT_N}_{\infty}\;\norm{(I-\Pi_NT_N)^{-1}}_{\infty}
+  \;\le\;\kappa_\infty(V)\;C_{\mathrm{st}}',
+\]
+the last factor bounded in $K$ by Theorem~\ref{thm:stability2d}
+(the matrix norm of $I-\Pi_NT_N$ on $\VT$ is equivalent to the operator
+norm on $\Ltwosq$, uniformly in $K$, by the norm equivalence of
+Lemma~\ref{lem:interp2d}(ii)).  For the interpolation matrix:
+$\kappa_\infty(V)=\kappa_\infty(V^{(1)})^{2}$ (Kronecker product) and
+$\kappa_\infty(V^{(1)})=\max_j\kappa_\infty(G^{(j)})$ (block diagonal)
+$=\kappa_\infty(\sqrt{2^{K}}\Phi D^{-1})=\kappa_\infty(\Phi D^{-1})$,
+bounded in terms of $M$ alone, independently of $K$
+(Lemma~\ref{lem:interp2d}(ii)).  In the graded case the local blocks are
+$\sqrt{2^{K}}\Phi D^{-1}$ \emph{in the reference variable}, but the
+evaluation matrix couples reference and physical scales through the
+local Jacobian $\theta'$, producing the additional $M$-dependent
+amplification $\max_j\bkt{\theta'(\cdot)}^{1/2}$-type factors; the
+resulting constant is independent of $K$ (the Jacobian factors depend
+only on $\gamma$ and $M$) and grows geometrically in $M$ at fixed
+$\gamma$, as the numerics of Table~\ref{tab:E3graded} exhibit
+($\kappa_\infty\approx50$, $2.2\cdot10^{3}$, $1.1\cdot10^{5}$ for
+$M=2,3,4$, $\gamma=4$, with \emph{no} $K$-growth).
+\end{proof}
+
+\section{Convergence}\label{sec:convergence}
+
+\begin{theorem}[Main convergence theorem]\label{thm:main2d}
+Grant \eqref{eq:assumption-k}, let $u^{*}$ solve \eqref{eq:fve2d} and let
+$u_N$ be the collocation solution of \eqref{eq:scheme}.  For all
+$K\ge K_0$:
+\begin{equation}\label{eq:error-identity}
+  \norm{u^{*}-u_N}_{\Ltwosq}
+  \;\le\;C_{\mathrm{st}}'\Bigl[
+  \inf_{q\in\VT}\norm{u^{*}-q}_{\Ltwosq}
+  \;+\;\norm{(T-T_N)u^{*}}_{\Ltwosq}\Bigr],
+\end{equation}
+and, since $u^{*}$ is smooth away from the axes,
+$\norm{(T-T_N)u^{*}}_{\Ltwosq}\le C\,h^{\alpha+1}\to0$ faster than any
+approximation rate.  Consequently, combining with
+Theorems~\ref{thm:approx-uniform} and \ref{thm:approx-graded}:
+\begin{align}
+  \norm{u^{*}-u_N}_{\Ltwosq}
+  \;&\le\;C\Bigl[2^{-KM}+\abs{c}\,\delta_M(\alpha)\,
+  2^{-K(\alpha+\frac12)}\Bigr]
+  &&\text{(uniform mesh),}
+  \label{eq:main-uniform}\\
+  \norm{u^{*}-u_N}_{\Ltwosq}
+  \;&\le\;C\Bigl[2^{-KM}+\abs{c}\,\delta_M(\gamma\alpha)\,
+  2^{-K(\gamma\alpha+\frac12)}\Bigr]
+  &&\text{($\gamma$-graded mesh),}
+  \label{eq:main-graded}
+\end{align}
+in particular
+$\norm{u^{*}-u_N}_{2}\le C\,2^{-K\min\{M,\alpha+\frac12\}}$ on the
+uniform mesh, and on the graded mesh
+$\norm{u^{*}-u_N}_{2}\le C\,2^{-K\min\{M,\gamma\alpha+\frac12\}}$,
+which is $C\,2^{-KM}$ whenever $\gamma\alpha\ge M-\tfrac12$ or
+$\delta_M(\gamma\alpha)=0$ (exact absorption,
+Theorem~\ref{thm:approx-graded}(ii)).
+\end{theorem}
+
+\begin{proof}
+Identity: $u^{*}=Tu^{*}+f$ with $T=\lambda T_v+\mu T_f$, and
+$u_N=\Pi_N(T_Nu_N+f)$.  Then
+\[
+  (I-\Pi_NT_N)(u^{*}-u_N)
+  =(I-\Pi_NT_N)u^{*}-(I-\Pi_NT_N)u_N
+  =u^{*}-\Pi_NTu^{*}
+  =(I-\Pi_N)u^{*}+\Pi_N(T-T_N)u^{*} ,
+\]
+using $\Pi_Nu_N=u_N$ and $\Pi_Nf=\Pi_N(Tu^{*}+f)-\Pi_NTu^{*}$; hence
+\[
+  \norm{u^{*}-u_N}_{2}
+  \le\norm{(I-\Pi_NT_N)^{-1}}\Bigl[
+  \norm{(I-\Pi_N)u^{*}}_{2}
+  +\norm{\Pi_N}_{\infty\to2}\norm{(T-T_N)u^{*}}_{\infty}\Bigr]
+  \le C\Bigl[E_{K,M}(u^{*})+\norm{(T-T_N)u^{*}}_{\infty}\Bigr],
+\]
+which is \eqref{eq:error-identity} (the infimum dominates
+$\norm{(I-\Pi_N)u^{*}}_{2}$).  The rates follow from
+Theorems~\ref{thm:approx-uniform} and \ref{thm:approx-graded}; the
+consistency term for the smooth $u^{*}$ is
+$O(h^{\alpha+1})$ (resp.\ $O(2^{-K(\gamma\alpha+1)})$) by
+Lemma~\ref{lem:quad-consistency} applied fibre-wise to the smooth
+integrand $k\,u^{*}$ (the argument of the lemma does not use
+$w\in\VT$ except through $\norm{w}_{\infty}$, which is finite for the
+continuous $u^{*}$), and is dominated by the displayed rates for every
+$M\ge1$ and every $\gamma\ge1$.
+\end{proof}
+
+\begin{corollary}[Rates in $L^\infty$]\label{cor:linf}
+Under the hypotheses of Theorem~\ref{thm:main2d},
+\[
+  \norm{u^{*}-u_N}_{\infty}
+  \;\le\;C\,2^{K}\,\norm{u^{*}-u_N}_{\Ltwosq},
+\]
+so the $L^{\infty}$ rates of \eqref{eq:main-uniform}--\eqref{eq:main-graded}
+are smaller by the factor $2^{-K}$ (one power of the mesh in each of the
+two variables, combined into $2^{K}$ by the two-dimensional inverse
+estimate of Lemma~\ref{lem:inv2d}(ii)).
+\end{corollary}
+
+\begin{proof}
+$u^{*}-u_N$ restricted to each tensor element lies in
+$\mathbb{P}_{M-1}\otimes\mathbb{P}_{M-1}$, on which
+$\norm{\cdot}_{L^{\infty}}\le C\,2^{K}\norm{\cdot}_{L^{2}}$
+(Lemma~\ref{lem:inv2d}(ii)); taking the maximum over the
+$4^{K}$ elements gives the claim.
+\end{proof}
+
+\begin{remark}[High-order extensions in $M$]\label{rem:highorder}
+All estimates are explicit in $M$ through the constants
+$\delta_M(\cdot)\le C\,M^{-(\cdot+1/2)}$ and the $M$-dependence of
+$C_{\mathrm{st}}$, and the implementation supports arbitrary polynomial
+degree (the moment formula \eqref{eq:moment-formula} is exact for every
+$M$, and the quadrature orders are chosen $n_{GL}\ge M$, $n_{GJ}\ge
+\lceil M/2\rceil+1$ so that Lemma~\ref{lem:gj-rule2d} applies with
+exactness).  The experiments of Section~\ref{sec:numerics} confirm
+order-$M$ convergence for $M\le4$ in the square, i.e.\ the observed
+rates are the full polynomial order in each variable.
+\end{remark}

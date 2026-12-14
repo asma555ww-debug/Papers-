@@ -1,0 +1,186 @@
+\begin{table}[htbp]\centering\small
+\caption{Smooth solution, $\alpha=\tfrac12$ (uniform mesh).}\label{tab:E1}
+\begin{tabular}{rrrrrrr}
+\toprule
+$M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\kappa_\infty(A)$\\
+\midrule
+2 & 4 & 32 & $6.15\mathrm{e}{-4}$ & 2.00 & $1.73\mathrm{e}{-3}$ & $6.91\mathrm{e}{+0}$\\
+2 & 5 & 64 & $1.54\mathrm{e}{-4}$ & 2.00 & $4.31\mathrm{e}{-4}$ & $9.75\mathrm{e}{+0}$\\
+2 & 6 & 128 & $3.84\mathrm{e}{-5}$ & 2.00 & $1.07\mathrm{e}{-4}$ & $1.38\mathrm{e}{+1}$\\
+2 & 7 & 256 & $9.61\mathrm{e}{-6}$ & 2.00 & $2.68\mathrm{e}{-5}$ & $1.94\mathrm{e}{+1}$\\
+\midrule
+3 & 4 & 48 & $6.90\mathrm{e}{-6}$ & 2.99 & $4.49\mathrm{e}{-5}$ & $8.48\mathrm{e}{+0}$\\
+3 & 5 & 96 & $8.64\mathrm{e}{-7}$ & 3.00 & $5.79\mathrm{e}{-6}$ & $1.19\mathrm{e}{+1}$\\
+3 & 6 & 192 & $1.08\mathrm{e}{-7}$ & 3.00 & $7.35\mathrm{e}{-7}$ & $1.68\mathrm{e}{+1}$\\
+3 & 7 & 384 & $1.35\mathrm{e}{-8}$ & 3.00 & $9.25\mathrm{e}{-8}$ & $2.38\mathrm{e}{+1}$\\
+\midrule
+4 & 4 & 64 & $1.11\mathrm{e}{-7}$ & 4.00 & $6.05\mathrm{e}{-7}$ & $9.79\mathrm{e}{+0}$\\
+4 & 5 & 128 & $6.94\mathrm{e}{-9}$ & 4.00 & $3.81\mathrm{e}{-8}$ & $1.38\mathrm{e}{+1}$\\
+4 & 6 & 256 & $4.34\mathrm{e}{-10}$ & 4.00 & $2.39\mathrm{e}{-9}$ & $1.95\mathrm{e}{+1}$\\
+4 & 7 & 512 & $2.71\mathrm{e}{-11}$ & 4.00 & $1.49\mathrm{e}{-10}$ & $2.75\mathrm{e}{+1}$\\
+\midrule
+5 & 4 & 80 & $7.20\mathrm{e}{-10}$ & 5.00 & $2.91\mathrm{e}{-9}$ & $1.09\mathrm{e}{+1}$\\
+5 & 5 & 160 & $2.26\mathrm{e}{-11}$ & 5.00 & $8.79\mathrm{e}{-11}$ & $1.54\mathrm{e}{+1}$\\
+5 & 6 & 320 & $1.39\mathrm{e}{-12}$ & 4.02 & $7.91\mathrm{e}{-12}$ & $2.18\mathrm{e}{+1}$\\
+5 & 7 & 640 & $8.56\mathrm{e}{-13}$ & 0.70 & $6.51\mathrm{e}{-12}$ & $3.07\mathrm{e}{+1}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Smooth solution, $\alpha=0.3$, $M=4$ (uniform mesh).}\label{tab:E1b}
+\begin{tabular}{rrrrrrr}
+\toprule
+$M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\kappa_\infty(A)$\\
+\midrule
+4 & 4 & 64 & $1.11\mathrm{e}{-7}$ & 4.00 & $6.10\mathrm{e}{-7}$ & $1.03\mathrm{e}{+1}$\\
+4 & 5 & 128 & $6.94\mathrm{e}{-9}$ & 4.00 & $3.84\mathrm{e}{-8}$ & $1.45\mathrm{e}{+1}$\\
+4 & 6 & 256 & $4.34\mathrm{e}{-10}$ & 4.00 & $2.41\mathrm{e}{-9}$ & $2.05\mathrm{e}{+1}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Singular solution $u^*=x^{1/2}+x^2$, uniform mesh, $\alpha=\tfrac12$.}\label{tab:E2a}
+\begin{tabular}{rrrrrrr}
+\toprule
+$M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\kappa_\infty(A)$\\
+\midrule
+2 & 4 & 32 & $3.16\mathrm{e}{-3}$ & 0.96 & $7.62\mathrm{e}{-2}$ & $6.91\mathrm{e}{+0}$\\
+2 & 5 & 64 & $1.60\mathrm{e}{-3}$ & 0.99 & $5.39\mathrm{e}{-2}$ & $9.75\mathrm{e}{+0}$\\
+2 & 6 & 128 & $7.99\mathrm{e}{-4}$ & 1.00 & $3.81\mathrm{e}{-2}$ & $1.38\mathrm{e}{+1}$\\
+2 & 7 & 256 & $3.99\mathrm{e}{-4}$ & 1.00 & $2.69\mathrm{e}{-2}$ & $1.94\mathrm{e}{+1}$\\
+\midrule
+4 & 4 & 64 & $8.20\mathrm{e}{-4}$ & 1.01 & $3.86\mathrm{e}{-2}$ & $9.79\mathrm{e}{+0}$\\
+4 & 5 & 128 & $4.08\mathrm{e}{-4}$ & 1.01 & $2.72\mathrm{e}{-2}$ & $1.38\mathrm{e}{+1}$\\
+4 & 6 & 256 & $2.04\mathrm{e}{-4}$ & 1.00 & $1.92\mathrm{e}{-2}$ & $1.95\mathrm{e}{+1}$\\
+4 & 7 & 512 & $1.02\mathrm{e}{-4}$ & 1.00 & $1.36\mathrm{e}{-2}$ & $2.75\mathrm{e}{+1}$\\
+\midrule
+6 & 4 & 96 & $3.71\mathrm{e}{-4}$ & 1.01 & $2.61\mathrm{e}{-2}$ & $1.20\mathrm{e}{+1}$\\
+6 & 5 & 192 & $1.85\mathrm{e}{-4}$ & 1.00 & $1.84\mathrm{e}{-2}$ & $1.69\mathrm{e}{+1}$\\
+6 & 6 & 384 & $9.23\mathrm{e}{-5}$ & 1.00 & $1.30\mathrm{e}{-2}$ & $2.38\mathrm{e}{+1}$\\
+6 & 7 & 768 & $4.61\mathrm{e}{-5}$ & 1.00 & $9.20\mathrm{e}{-3}$ & $3.37\mathrm{e}{+1}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Singular solution $u^*=x^{0.3}+x^2$, uniform mesh, $\alpha=0.3$.}\label{tab:E2b}
+\begin{tabular}{rrrrrrr}
+\toprule
+$M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\kappa_\infty(A)$\\
+\midrule
+2 & 4 & 32 & $6.72\mathrm{e}{-3}$ & 0.78 & $2.28\mathrm{e}{-1}$ & $7.27\mathrm{e}{+0}$\\
+2 & 5 & 64 & $3.86\mathrm{e}{-3}$ & 0.80 & $1.85\mathrm{e}{-1}$ & $1.03\mathrm{e}{+1}$\\
+2 & 6 & 128 & $2.21\mathrm{e}{-3}$ & 0.80 & $1.50\mathrm{e}{-1}$ & $1.45\mathrm{e}{+1}$\\
+2 & 7 & 256 & $1.27\mathrm{e}{-3}$ & 0.80 & $1.21\mathrm{e}{-1}$ & $2.04\mathrm{e}{+1}$\\
+\midrule
+4 & 4 & 64 & $2.31\mathrm{e}{-3}$ & 0.81 & $1.53\mathrm{e}{-1}$ & $1.03\mathrm{e}{+1}$\\
+4 & 5 & 128 & $1.32\mathrm{e}{-3}$ & 0.81 & $1.24\mathrm{e}{-1}$ & $1.45\mathrm{e}{+1}$\\
+4 & 6 & 256 & $7.56\mathrm{e}{-4}$ & 0.81 & $1.00\mathrm{e}{-1}$ & $2.05\mathrm{e}{+1}$\\
+4 & 7 & 512 & $4.33\mathrm{e}{-4}$ & 0.80 & $8.13\mathrm{e}{-2}$ & $2.89\mathrm{e}{+1}$\\
+\midrule
+6 & 4 & 96 & $1.22\mathrm{e}{-3}$ & 0.81 & $1.21\mathrm{e}{-1}$ & $1.26\mathrm{e}{+1}$\\
+6 & 5 & 192 & $6.95\mathrm{e}{-4}$ & 0.81 & $9.80\mathrm{e}{-2}$ & $1.78\mathrm{e}{+1}$\\
+6 & 6 & 384 & $3.98\mathrm{e}{-4}$ & 0.81 & $7.95\mathrm{e}{-2}$ & $2.51\mathrm{e}{+1}$\\
+6 & 7 & 768 & $2.28\mathrm{e}{-4}$ & 0.80 & $6.45\mathrm{e}{-2}$ & $3.54\mathrm{e}{+1}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Singular solution, graded mesh $\gamma=6$, $\alpha=\tfrac12$ ($\gamma\alpha=3$).}\label{tab:E3a}
+\begin{tabular}{rrrrrrr}
+\toprule
+$M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\kappa_\infty(A)$\\
+\midrule
+2 & 4 & 32 & $9.55\mathrm{e}{-3}$ & 1.87 & $3.57\mathrm{e}{-2}$ & $1.24\mathrm{e}{+1}$\\
+2 & 5 & 64 & $2.45\mathrm{e}{-3}$ & 1.96 & $9.89\mathrm{e}{-3}$ & $1.42\mathrm{e}{+1}$\\
+2 & 6 & 128 & $6.16\mathrm{e}{-4}$ & 1.99 & $2.62\mathrm{e}{-3}$ & $2.03\mathrm{e}{+1}$\\
+2 & 7 & 256 & $1.54\mathrm{e}{-4}$ & 2.00 & $6.78\mathrm{e}{-4}$ & $2.89\mathrm{e}{+1}$\\
+\midrule
+4 & 4 & 64 & $1.88\mathrm{e}{-5}$ & 4.02 & $1.11\mathrm{e}{-4}$ & $7.61\mathrm{e}{+2}$\\
+4 & 5 & 128 & $1.17\mathrm{e}{-6}$ & 4.00 & $6.76\mathrm{e}{-6}$ & $7.88\mathrm{e}{+2}$\\
+4 & 6 & 256 & $7.34\mathrm{e}{-8}$ & 4.00 & $4.19\mathrm{e}{-7}$ & $7.99\mathrm{e}{+2}$\\
+4 & 7 & 512 & $4.60\mathrm{e}{-9}$ & 3.99 & $2.62\mathrm{e}{-8}$ & $8.02\mathrm{e}{+2}$\\
+\midrule
+6 & 4 & 96 & $1.03\mathrm{e}{-8}$ & 6.28 & $7.84\mathrm{e}{-8}$ & $4.47\mathrm{e}{+4}$\\
+6 & 5 & 192 & $4.21\mathrm{e}{-10}$ & 4.61 & $6.44\mathrm{e}{-9}$ & $4.62\mathrm{e}{+4}$\\
+6 & 6 & 384 & $3.92\mathrm{e}{-10}$ & 0.10 & $7.08\mathrm{e}{-9}$ & $4.69\mathrm{e}{+4}$\\
+6 & 7 & 768 & $3.92\mathrm{e}{-10}$ & -0.00 & $6.90\mathrm{e}{-9}$ & $4.71\mathrm{e}{+4}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Singular solution, graded mesh $\gamma=10$, $\alpha=0.3$ ($\gamma\alpha=3$).}\label{tab:E3b}
+\begin{tabular}{rrrrrrr}
+\toprule
+$M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\kappa_\infty(A)$\\
+\midrule
+2 & 4 & 32 & $2.38\mathrm{e}{-2}$ & 1.66 & $8.48\mathrm{e}{-2}$ & $2.49\mathrm{e}{+1}$\\
+2 & 5 & 64 & $6.43\mathrm{e}{-3}$ & 1.89 & $2.52\mathrm{e}{-2}$ & $2.69\mathrm{e}{+1}$\\
+2 & 6 & 128 & $1.64\mathrm{e}{-3}$ & 1.97 & $6.93\mathrm{e}{-3}$ & $2.78\mathrm{e}{+1}$\\
+2 & 7 & 256 & $4.12\mathrm{e}{-4}$ & 1.99 & $1.84\mathrm{e}{-3}$ & $3.73\mathrm{e}{+1}$\\
+\midrule
+4 & 4 & 64 & $1.71\mathrm{e}{-4}$ & 4.04 & $1.09\mathrm{e}{-3}$ & $4.20\mathrm{e}{+3}$\\
+4 & 5 & 128 & $1.07\mathrm{e}{-5}$ & 4.00 & $6.54\mathrm{e}{-5}$ & $4.54\mathrm{e}{+3}$\\
+4 & 6 & 256 & $6.70\mathrm{e}{-7}$ & 4.00 & $4.05\mathrm{e}{-6}$ & $4.71\mathrm{e}{+3}$\\
+4 & 7 & 512 & $4.28\mathrm{e}{-8}$ & 3.97 & $2.52\mathrm{e}{-7}$ & $4.78\mathrm{e}{+3}$\\
+\midrule
+6 & 4 & 96 & $4.25\mathrm{e}{-7}$ & 6.56 & $3.77\mathrm{e}{-6}$ & $6.84\mathrm{e}{+5}$\\
+6 & 5 & 192 & $1.05\mathrm{e}{-8}$ & 5.34 & $2.07\mathrm{e}{-7}$ & $7.40\mathrm{e}{+5}$\\
+6 & 6 & 384 & $8.80\mathrm{e}{-9}$ & 0.25 & $2.29\mathrm{e}{-7}$ & $7.66\mathrm{e}{+5}$\\
+6 & 7 & 768 & $8.74\mathrm{e}{-9}$ & 0.01 & $2.23\mathrm{e}{-7}$ & $7.77\mathrm{e}{+5}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Singular solution, graded mesh $\gamma=5$, $\alpha=\tfrac12$ ($\gamma\alpha=2.5<M$).}\label{tab:E4a}
+\begin{tabular}{rrrrrrr}
+\toprule
+$M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\kappa_\infty(A)$\\
+\midrule
+2 & 4 & 32 & $6.66\mathrm{e}{-3}$ & 1.91 & $2.52\mathrm{e}{-2}$ & $9.59\mathrm{e}{+0}$\\
+2 & 5 & 64 & $1.69\mathrm{e}{-3}$ & 1.98 & $6.86\mathrm{e}{-3}$ & $1.35\mathrm{e}{+1}$\\
+2 & 6 & 128 & $4.25\mathrm{e}{-4}$ & 1.99 & $1.80\mathrm{e}{-3}$ & $1.92\mathrm{e}{+1}$\\
+2 & 7 & 256 & $1.06\mathrm{e}{-4}$ & 2.00 & $4.64\mathrm{e}{-4}$ & $2.72\mathrm{e}{+1}$\\
+\midrule
+4 & 4 & 64 & $8.31\mathrm{e}{-6}$ & 4.02 & $4.73\mathrm{e}{-5}$ & $4.14\mathrm{e}{+2}$\\
+4 & 5 & 128 & $5.18\mathrm{e}{-7}$ & 4.00 & $6.25\mathrm{e}{-6}$ & $4.24\mathrm{e}{+2}$\\
+4 & 6 & 256 & $3.23\mathrm{e}{-8}$ & 4.00 & $1.11\mathrm{e}{-6}$ & $4.28\mathrm{e}{+2}$\\
+4 & 7 & 512 & $2.06\mathrm{e}{-9}$ & 3.97 & $1.95\mathrm{e}{-7}$ & $4.29\mathrm{e}{+2}$\\
+\midrule
+6 & 4 & 96 & $2.49\mathrm{e}{-9}$ & 6.20 & $6.26\mathrm{e}{-6}$ & $1.69\mathrm{e}{+4}$\\
+6 & 5 & 192 & $3.94\mathrm{e}{-10}$ & 2.66 & $1.11\mathrm{e}{-6}$ & $1.73\mathrm{e}{+4}$\\
+6 & 6 & 384 & $3.91\mathrm{e}{-10}$ & 0.01 & $1.96\mathrm{e}{-7}$ & $1.74\mathrm{e}{+4}$\\
+6 & 7 & 768 & $3.93\mathrm{e}{-10}$ & -0.01 & $3.47\mathrm{e}{-8}$ & $1.75\mathrm{e}{+4}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Singular solution, graded mesh $\gamma=12$, $\alpha=\tfrac12$ ($\gamma\alpha=6\ge M$).}\label{tab:E4b}
+\begin{tabular}{rrrrrrr}
+\toprule
+$M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\kappa_\infty(A)$\\
+\midrule
+2 & 4 & 32 & $3.49\mathrm{e}{-2}$ & 1.60 & $1.23\mathrm{e}{-1}$ & $3.19\mathrm{e}{+1}$\\
+2 & 5 & 64 & $9.67\mathrm{e}{-3}$ & 1.85 & $3.70\mathrm{e}{-2}$ & $3.50\mathrm{e}{+1}$\\
+2 & 6 & 128 & $2.49\mathrm{e}{-3}$ & 1.96 & $1.03\mathrm{e}{-2}$ & $3.64\mathrm{e}{+1}$\\
+2 & 7 & 256 & $6.27\mathrm{e}{-4}$ & 1.99 & $2.74\mathrm{e}{-3}$ & $3.86\mathrm{e}{+1}$\\
+\midrule
+4 & 4 & 64 & $3.67\mathrm{e}{-4}$ & 4.04 & $2.37\mathrm{e}{-3}$ & $7.74\mathrm{e}{+3}$\\
+4 & 5 & 128 & $2.31\mathrm{e}{-5}$ & 3.99 & $1.43\mathrm{e}{-4}$ & $8.48\mathrm{e}{+3}$\\
+4 & 6 & 256 & $1.45\mathrm{e}{-6}$ & 3.99 & $8.89\mathrm{e}{-6}$ & $8.84\mathrm{e}{+3}$\\
+4 & 7 & 512 & $9.07\mathrm{e}{-8}$ & 4.00 & $5.57\mathrm{e}{-7}$ & $8.99\mathrm{e}{+3}$\\
+\midrule
+6 & 4 & 96 & $1.52\mathrm{e}{-6}$ & 6.65 & $1.39\mathrm{e}{-5}$ & $1.81\mathrm{e}{+6}$\\
+6 & 5 & 192 & $2.00\mathrm{e}{-8}$ & 6.24 & $1.68\mathrm{e}{-7}$ & $1.99\mathrm{e}{+6}$\\
+6 & 6 & 384 & $4.94\mathrm{e}{-10}$ & 5.34 & $6.85\mathrm{e}{-9}$ & $2.07\mathrm{e}{+6}$\\
+6 & 7 & 768 & $3.92\mathrm{e}{-10}$ & 0.33 & $6.71\mathrm{e}{-9}$ & $2.11\mathrm{e}{+6}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+

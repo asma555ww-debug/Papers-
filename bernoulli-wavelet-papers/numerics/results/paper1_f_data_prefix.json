@@ -1,0 +1,21 @@
+{
+ "label": "end-to-end data error of manufactured f: production pre-fix pipeline (P=2048, nGL=16, nGJ=24, plain first panel) vs high-order reference (P=8192, nGL=40, nGJ=40, substitution diag)",
+ "rows": [
+  {
+   "x": 0.0037,
+   "abs_err": "1.09613e-9"
+  },
+  {
+   "x": 0.037,
+   "abs_err": "3.12592e-10"
+  },
+  {
+   "x": 0.37,
+   "abs_err": "5.04849e-11"
+  },
+  {
+   "x": 0.89,
+   "abs_err": "3.94523e-13"
+  }
+ ]
+}

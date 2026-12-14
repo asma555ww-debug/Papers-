@@ -63,16 +63,51 @@ $M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\inft
 \end{table}
 
 \begin{table}[htbp]\centering\small
-\caption{Damped Newton residual history for $M=3$, $K=4$ (nonlinear problem, smooth solution): the residual exponents exhibit local quadratic convergence until the roundoff floor is reached.}\label{tab:newton}
-\begin{tabular}{cr}
+\caption{Damped Newton residual history and halving counts for $M=3$, $K=4$ (nonlinear problem, smooth solution), cold start $c^{(0)}=0$: local quadratic convergence, undamped from the first step.}\label{tab:newton}
+\begin{tabular}{crr}
 \toprule
-Iteration $j$ & $\lVert F_N(u^{(j)})\rVert_{\infty}$\\
+Iteration $j$ & $\lVert F_N(c^{(j)})\rVert_{\infty}$ & halvings\\
 \midrule
-0 & $1.08\mathrm{e}{+0}$\\
-1 & $2.90\mathrm{e}{-2}$\\
-2 & $6.08\mathrm{e}{-5}$\\
-3 & $1.93\mathrm{e}{-10}$\\
-4 & $7.77\mathrm{e}{-16}$\\
+0 & $1.08\mathrm{e}{+0}$ & --\\
+1 & $2.90\mathrm{e}{-2}$ & 0\\
+2 & $6.08\mathrm{e}{-5}$ & 0\\
+3 & $1.93\mathrm{e}{-10}$ & 0\\
+4 & $6.66\mathrm{e}{-16}$ & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Multi-start behaviour of the damped Newton iteration ($M=3$, $K=4$, smooth solution, tolerance $10^{-12}$, backtracking cap $10$): local convergence from moderate starts, stagnation at merit-function critical points from far starts (Proposition~\ref{prop:damped}(iii)).}\label{tab:multistart}
+\begin{tabular}{lrrrl}
+\toprule
+Starting vector $c^{(0)}$ & iterations & total halvings & final $\lVert F_N\rVert_{\infty}$ & converged\\
+\midrule
+$0$ (cold start) & 5 & 0 & $6.7\mathrm{e}{-16}$ & yes\\
+$\tfrac12\mathbf{1}$ & 9 & 5 & $7.8\mathrm{e}{-16}$ & yes\\
+$\mathbf{1}$ & 40 (cap) & 353 & $6.2\mathrm{e}{+1}$ & no\\
+pseudo-random in $[-1,1]^N$ & 40 (cap) & 289 & $1.2\mathrm{e}{+1}$ & no\\
+$5\,\mathbf{1}$ & 40 (cap) & 182 & $9.9\mathrm{e}{+1}$ & no\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{Complete run of the adaptive Algorithm~\ref{alg:adaptive} ($u^*=x^{1/2}+x^2$, $\alpha=\tfrac12$, $M=4$, uniform start with $4$ elements, D\"orfler $\vartheta=0.5$, $\mathrm{tol}=10^{-5}$): elements $E$, degrees of freedom $N$, estimator $\eta_N$, true $L^2$ error with rate against $N$, effectivity index, Newton iterations and halving counts. The loop discovers the endpoint grading automatically; the final iteration meets the tolerance.}\label{tab:adaptive}
+\begin{tabular}{crrrrrcrr}
+\toprule
+$k$ & $E$ & $N$ & $\eta_N$ & $\lVert u-u_N\rVert_{L^2}$ & rate$_N$ & $\mathrm{eff}$ & Newton its & halvings\\
+\midrule
+0 & 4  & 16 & $3.172\mathrm{e}{-3}$ & $3.323\mathrm{e}{-3}$ & --   & 1.047 & 4 & $[0,0,0]$\\
+1 & 5  & 20 & $1.589\mathrm{e}{-3}$ & $1.649\mathrm{e}{-3}$ & 3.1  & 1.038 & 4 & $[0,0,0]$\\
+2 & 6  & 24 & $7.954\mathrm{e}{-4}$ & $8.200\mathrm{e}{-4}$ & 3.8  & 1.031 & 4 & $[0,0,0]$\\
+3 & 7  & 28 & $3.983\mathrm{e}{-4}$ & $4.087\mathrm{e}{-4}$ & 4.5  & 1.026 & 4 & $[0,0,0]$\\
+4 & 8  & 32 & $1.997\mathrm{e}{-4}$ & $2.042\mathrm{e}{-4}$ & 5.3  & 1.023 & 4 & $[0,0,0]$\\
+5 & 9  & 36 & $1.006\mathrm{e}{-4}$ & $1.027\mathrm{e}{-4}$ & 5.8  & 1.020 & 4 & $[0,0,0]$\\
+6 & 10 & 40 & $5.180\mathrm{e}{-5}$ & $5.280\mathrm{e}{-5}$ & 6.3  & 1.019 & 4 & $[0,0,0]$\\
+7 & 11 & 44 & $2.865\mathrm{e}{-5}$ & $2.923\mathrm{e}{-5}$ & 6.2  & 1.020 & 4 & $[0,0,0]$\\
+8 & 12 & 48 & $1.884\mathrm{e}{-5}$ & $1.930\mathrm{e}{-5}$ & 4.8  & 1.024 & 4 & $[0,0,0]$\\
+9 & 14 & 56 & $9.649\mathrm{e}{-6}$ & $9.853\mathrm{e}{-6}$ & 4.4  & 1.021 & 4 & $[0,0,0]$\\
 \bottomrule
 \end{tabular}
 \end{table}

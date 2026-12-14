@@ -130,7 +130,22 @@ def gamma_mp(z):
     return mpmath.gamma(z)
 
 # ---------- applyT (port of solver.mjs) ----------
-def applyT(uStar, x, alpha, lam, mu, panels=512, nGL=16, nGJ=24):
+def _first_panel(bracketed, h, nGL, msub=8):
+    # geometric refinement of [0,h] for an integrand with a t^falpha-type
+    # endpoint factor already divided out; plain GL on graded subpanels
+    tot = mpf(0)
+    edges = [h * mpf(2) ** (-(msub - i)) for i in range(msub + 1)]
+    ivs = [(mpf(0), edges[0])] + [(edges[i], edges[i + 1]) for i in range(msub)]
+    g = GL(nGL)
+    for (a, b) in ivs:
+        L = b - a
+        for i in range(nGL):
+            t = a + g[0][i] * L
+            w = g[1][i] * L
+            tot += w * bracketed(t)
+    return tot
+
+def applyT(uStar, x, alpha, lam, mu, panels=512, nGL=16, nGJ=24, falpha=0):
     g = GL(nGL); gj = GJ(alpha, nGJ)
     vol = mpf(0)
     h = mpf(1) / panels
@@ -141,10 +156,13 @@ def applyT(uStar, x, alpha, lam, mu, panels=512, nGL=16, nGJ=24):
         nel -= 1; rem += h
     for p in range(nel):
         a = p * h; b = a + h
-        for i in range(nGL):
-            t = a + g[0][i] * h
-            w = g[1][i] * h
-            vol += w * (x - t) ** (alpha - 1) * k1(x, t) * uStar(t)
+        if p == 0 and falpha > 0:
+            vol += _first_panel(lambda t: (x - t) ** (alpha - 1) * k1(x, t) * uStar(t), h, nGL)
+        else:
+            for i in range(nGL):
+                t = a + g[0][i] * h
+                w = g[1][i] * h
+                vol += w * (x - t) ** (alpha - 1) * k1(x, t) * uStar(t)
     if rem > mpf(10) ** -14:
         for i in range(nGJ):
             s = rem * gj[0][i]
@@ -155,10 +173,13 @@ def applyT(uStar, x, alpha, lam, mu, panels=512, nGL=16, nGJ=24):
     fred = mpf(0)
     for p in range(panels):
         a = p * h; b = a + h
-        for i in range(nGL):
-            t = a + g[0][i] * h
-            w = g[1][i] * h
-            fred += w * k2(x, t) * uStar(t)
+        if p == 0 and falpha > 0:
+            fred += _first_panel(lambda t: k2(x, t) * uStar(t), h, nGL)
+        else:
+            for i in range(nGL):
+                t = a + g[0][i] * h
+                w = g[1][i] * h
+                fred += w * k2(x, t) * uStar(t)
     return uStar(x) - lam * vol - mu * fred
 
 # ---------- Basis ----------
@@ -323,7 +344,8 @@ def run(label, alpha, lam, mu, uStar, M_list, K_list, gamma=None, fpanels=2048):
         for K in K_list:
             t0 = time.time()
             bas = Basis(K, M, gs, gamma=gamma)
-            f = lambda x: applyT(uStar, x, alpha, lam, mu, panels=fpanels)
+            fa = getattr(uStar, "falpha", 0)
+            f = lambda x: applyT(uStar, x, alpha, lam, mu, panels=fpanels, falpha=fa)
             cvec, _, A = collocate(K, M, gs, alpha, lam, mu, f, bas, nGL=24, nGJ=24)
             l2, linf = errors(cvec, bas, uStar)
             rate = None
@@ -346,9 +368,12 @@ if __name__ == "__main__":
     if which in ("e1", "all"):
         res["E1_smooth_M5"] = run("smooth a=0.5 M=5 hp", mpf('0.5'), 1, mpf('-0.5'), uS, [5], [1, 2, 3, 4, 5, 6, 7])
     if which in ("e3", "all"):
+        uSing.falpha = mpf('0.5')
         res["E3_graded_g6_M6"] = run("graded g=6 a=0.5 M=6 hp", mpf('0.5'), 1, mpf('-0.5'), uSing, [6], [1, 2, 3, 4, 5, 6, 7], gamma=6)
     if which in ("e3b", "all"):
-        res["E3_graded_g10_M6_a03"] = run("graded g=10 a=0.3 M=6 hp", mpf('0.3'), 1, mpf('-0.5'), lambda x: x ** mpf('0.3') + x * x, [6], [5, 6, 7], gamma=10)
+        uS03 = lambda x: x ** mpf('0.3') + x * x
+        uS03.falpha = mpf('0.3')
+        res["E3_graded_g10_M6_a03"] = run("graded g=10 a=0.3 M=6 hp", mpf('0.3'), 1, mpf('-0.5'), uS03, [6], [5, 6, 7], gamma=10)
     with open(f"results/paper1_hp_{which}.json", "w") as fh:
         json.dump(res, fh, indent=1)
     print("saved", which)

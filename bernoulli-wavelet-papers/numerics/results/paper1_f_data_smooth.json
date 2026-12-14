@@ -1,0 +1,25 @@
+{
+ "label": "smooth-case f data accuracy: production pipeline (P=2048, nGL=16, nGJ=24) vs reference (P=8192, nGL=40, nGJ=40)",
+ "rows": [
+  {
+   "x": 0.13,
+   "abs_err": 1.4856169993805826e-30,
+   "abs_errs": "1.485616999e-30"
+  },
+  {
+   "x": 0.37,
+   "abs_err": 7.013718157375747e-26,
+   "abs_errs": "7.013718157e-26"
+  },
+  {
+   "x": 0.61,
+   "abs_err": 1.5980695680191067e-31,
+   "abs_errs": "1.598069568e-31"
+  },
+  {
+   "x": 0.89,
+   "abs_err": 1.1083090934946847e-26,
+   "abs_errs": "1.108309093e-26"
+  }
+ ]
+}

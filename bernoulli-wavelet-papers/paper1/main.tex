@@ -81,13 +81,20 @@ $\alpha\in\{0.3,0.5,0.7\}$, a comparison with piecewise Legendre collocation
 and an experiment showing that replacing the exact singular quadrature by
 plain Gauss--Legendre quadrature destroys the convergence --- confirm the
 predicted rates and the stability estimates.  We also analyze the
-floating-point floor: when the errors reach $\kappa_\infty(A)\,\varepsilon_{\mathrm{mach}}$
-or $\lVert(I-T_N)^{-1}\rVert\,\delta f$ levels ($\delta f$ = data accuracy of
-the computed right-hand side), the observed rates collapse; recomputation in
-extended precision (40 significant digits) restores the full theoretical
-rates, demonstrating that the collapse is an arithmetic artifact and not a
-property of the method.  Data were produced by a reference implementation of
-the method.
+termination floors observed at the finest levels: cross-precision
+recomputation (40 significant digits) separated arithmetic from
+consistency and traced the collapse to a quantified, removable
+\emph{data-truncation} component --- the algebraically convergent
+first-panel quadrature of the singular manufactured right-hand side,
+whose $O(P^{-3/2})$ error mimics a convergence stall exactly.  With a
+geometric refinement of the first panel the graded $M=6$ rates continue
+at the theoretical value one to two orders further, and every remaining
+floor is reproduced identically in double and 40-digit arithmetic,
+i.e.\ it is a deterministic consistency level of the finite-order
+quadrature rather than a floating-point artifact; raising the
+quadrature orders lowers these residual floors and confirms the
+attribution.  Data were produced by a reference
+implementation of the method.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -202,9 +209,12 @@ as follows.
   $M$ on graded meshes; a comparison showing that the scheme matches
   piecewise Legendre collocation to machine precision while a plain
   quadrature treatment of the singular weight destroys convergence; and
-  an extended-precision (40-digit) verification demonstrating that the
-  rate collapse observed at the finest double-precision levels is an
-  arithmetic floor, not a property of the method.
+  a cross-precision (40-digit) diagnosis demonstrating that the rate
+  collapse observed at the finest levels originates in a quantified,
+  removable data-truncation component of the right-hand-side pipeline
+  (not in floating-point arithmetic), and that the corrected pipeline
+  continues at the theoretical rates before settling at a deterministic
+  consistency floor.
 \end{enumerate}
 
 \subsection{Notation}

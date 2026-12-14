@@ -122,10 +122,14 @@ function vol = applyT(uStar, x, alpha, lam, mu, k1, k2, panels, nGL, nGJ)
     if rem < 0.3*h && nel > 0, nel = nel - 1; rem = rem + h; end
     vol = 0;
     for p = 0:nel-1
-        a = p*h;
-        for i = 1:nGL
-            t = a + g.x(i)*h; w = g.w(i)*h;
-            vol = vol + w*(x-t)^(alpha-1)*k1(x,t)*uStar(t);
+        if p == 0
+            vol = vol + firstPanelVol(x, h, alpha, k1, uStar, g, nGL);
+        else
+            a = p*h;
+            for i = 1:nGL
+                t = a + g.x(i)*h; w = g.w(i)*h;
+                vol = vol + w*(x-t)^(alpha-1)*k1(x,t)*uStar(t);
+            end
         end
     end
     if rem > 1e-14
@@ -138,13 +142,55 @@ function vol = applyT(uStar, x, alpha, lam, mu, k1, k2, panels, nGL, nGJ)
     vol = vol/gamma(double(alpha));
     fred = 0;
     for p = 0:panels-1
-        a = p*h;
-        for i = 1:nGL
-            t = a + g.x(i)*h; w = g.w(i)*h;
-            fred = fred + w*k2(x,t)*uStar(t);
+        if p == 0
+            fred = fred + firstPanelFred(x, h, k2, uStar, g, nGL);
+        else
+            a = p*h;
+            for i = 1:nGL
+                t = a + g.x(i)*h; w = g.w(i)*h;
+                fred = fred + w*k2(x,t)*uStar(t);
+            end
         end
     end
     vol = uStar(x) - lam*vol - mu*fred;
+end
+
+function acc = firstPanelVol(x, h, alpha, k1, uStar, g, nGL)
+% geometric refinement of the first panel [0,h]: plain GL on graded
+% subpanels resolves the t^falpha-type behaviour of singular
+% manufactured solutions, which plain composite GL integrates only
+% algebraically (O(P^{-3/2}) data error that stalls the discretization)
+    msub = 8; acc = 0;
+    edges = zeros(1, msub+1);
+    edges(1) = 0;
+    for q = 2:msub+1
+        edges(q) = h*2^(-(msub - q + 1));
+    end
+    edges(msub+1) = h;
+    for q = 1:msub
+        a = edges(q); L = edges(q+1) - edges(q);
+        for i = 1:nGL
+            t = a + g.x(i)*L; w = g.w(i)*L;
+            acc = acc + w*(x-t)^(alpha-1)*k1(x,t)*uStar(t);
+        end
+    end
+end
+
+function acc = firstPanelFred(x, h, k2, uStar, g, nGL)
+    msub = 8; acc = 0;
+    edges = zeros(1, msub+1);
+    edges(1) = 0;
+    for q = 2:msub+1
+        edges(q) = h*2^(-(msub - q + 1));
+    end
+    edges(msub+1) = h;
+    for q = 1:msub
+        a = edges(q); L = edges(q+1) - edges(q);
+        for i = 1:nGL
+            t = a + g.x(i)*L; w = g.w(i)*L;
+            acc = acc + w*k2(x,t)*uStar(t);
+        end
+    end
 end
 
 function vol = applyT_hp(uStar, x, alpha, lam, mu, k1, k2, panels, nGL, nGJ)
@@ -157,10 +203,14 @@ function vol = applyT_hp(uStar, x, alpha, lam, mu, k1, k2, panels, nGL, nGJ)
     if rem < vpa(0.3)*h && nel > 0, nel = nel - 1; rem = rem + h; end
     vol = vpa(0);
     for p = 0:nel-1
-        a = p*h;
-        for i = 1:nGL
-            t = a + g.x(i)*h; w = g.w(i)*h;
-            vol = vol + w*(x-t)^(alpha-1)*k1(x,t)*uStar(t);
+        if p == 0
+            vol = vol + firstPanelVol_hp(x, h, alpha, k1, uStar, g, nGL);
+        else
+            a = p*h;
+            for i = 1:nGL
+                t = a + g.x(i)*h; w = g.w(i)*h;
+                vol = vol + w*(x-t)^(alpha-1)*k1(x,t)*uStar(t);
+            end
         end
     end
     if rem > vpa(1e-14)
@@ -173,13 +223,51 @@ function vol = applyT_hp(uStar, x, alpha, lam, mu, k1, k2, panels, nGL, nGJ)
     vol = vol/gamma(vpa(alpha));
     fred = vpa(0);
     for p = 0:panels-1
-        a = p*h;
-        for i = 1:nGL
-            t = a + g.x(i)*h; w = g.w(i)*h;
-            fred = fred + w*k2(x,t)*uStar(t);
+        if p == 0
+            fred = fred + firstPanelFred_hp(x, h, k2, uStar, g, nGL);
+        else
+            a = p*h;
+            for i = 1:nGL
+                t = a + g.x(i)*h; w = g.w(i)*h;
+                fred = fred + w*k2(x,t)*uStar(t);
+            end
         end
     end
     vol = uStar(x) - lam*vol - mu*fred;
+end
+
+function acc = firstPanelVol_hp(x, h, alpha, k1, uStar, g, nGL)
+    msub = 8; acc = vpa(0);
+    edges = vpa(zeros(1, msub+1));
+    edges(1) = vpa(0);
+    for q = 2:msub+1
+        edges(q) = h*2^(-(msub - q + 1));
+    end
+    edges(msub+1) = h;
+    for q = 1:msub
+        a = edges(q); L = edges(q+1) - edges(q);
+        for i = 1:nGL
+            t = a + g.x(i)*L; w = g.w(i)*L;
+            acc = acc + w*(x-t)^(alpha-1)*k1(x,t)*uStar(t);
+        end
+    end
+end
+
+function acc = firstPanelFred_hp(x, h, k2, uStar, g, nGL)
+    msub = 8; acc = vpa(0);
+    edges = vpa(zeros(1, msub+1));
+    edges(1) = vpa(0);
+    for q = 2:msub+1
+        edges(q) = h*2^(-(msub - q + 1));
+    end
+    edges(msub+1) = h;
+    for q = 1:msub
+        a = edges(q); L = edges(q+1) - edges(q);
+        for i = 1:nGL
+            t = a + g.x(i)*L; w = g.w(i)*L;
+            acc = acc + w*k2(x,t)*uStar(t);
+        end
+    end
 end
 % ==================================================================== %
 function g = gauss_legendre(n, useSym)

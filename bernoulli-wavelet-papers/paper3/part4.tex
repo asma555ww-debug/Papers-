@@ -147,6 +147,28 @@ implementation, consistent with the complexity estimate.  No
 preconditioning was needed; partial-pivot Gaussian elimination is
 backward stable at these condition numbers.
 
+\emph{Computational caveats and alternatives.}  With
+$N=(M2^{K})^{2}$, the dense solve is $O(N^{3})$ and the storage
+$O(N^{2})$: at $M=4$, $K=4$ ($N=1024$) this is comfortable, but each
+doubling of $K$ multiplies the solve cost by $\sim64$ and the storage by
+$\sim16$.  The direct dense solver is therefore a methodological choice
+(the cleanest setting in which to isolate the approximation and stability
+theory), \emph{not} a claim of computational optimality, and we have not
+performed a head-to-head comparison with alternative solver technology.
+For the kernel families tested here the spectral study
+(Table~\ref{tab:E4spectra}) shows that low-rank compression of $A$ is
+unavailable at practical thresholds, so the relevant alternatives are
+iterative matrix-free solvers (requiring an $O(NM^{2}n_q^{2})$ apply but
+no factorization), hierarchical-matrix approximations of the
+\emph{smooth} Fredholm block (the singular Volterra block resists
+$\mathcal{H}$-compression at the diagonal), and, at dimension $d\ge3$,
+sparse tensor-product spaces \cite{BungartzGriebel1999}.  A quantitative
+comparison with these technologies, and with a published
+two-dimensional fractional collocation code, is a natural next step that
+we deliberately leave out of the scope of the present paper; the
+convergence and stability claims made here are solver-independent, since
+they concern the discrete operator $I-T_N$ itself.
+
 \section{Conclusions and outlook}\label{sec:conclusions}
 
 We developed a complete tensor-product Bernoulli wavelet collocation
@@ -161,11 +183,17 @@ the full order $M$ on graded partitions, including the exact-absorption
 mechanism $\delta_M(\gamma\alpha)=0$; exact factorized integration of the
 product singular weight; stability by collectively compact convergence
 with $K$-independent condition numbers; and convergence rates in $L^{2}$
-and $L^{\infty}$, all confirmed by numerics.  The spectral study
-identifies precisely which structural properties (separability, kernel
-smoothness, kernel singularity) govern the compressibility of the
-discrete operators, showing that the weak singularity --- not merely
-non-separability --- forces full numerical rank.
+and $L^{\infty}$, all confirmed by numerics.  The spectral study, read through the rank
+taxonomy, identifies precisely which structural properties
+(separability, kernel smoothness, kernel singularity) governed the
+numerical rank of the discrete operators \emph{in the families tested}:
+the weak singularity --- not merely non-separability --- drove the
+numerical rank of the tested matrices to saturation at practical
+thresholds, while the exact-rank obstruction (no finite-rank
+representation) was proved for the smooth non-separable kernel; these
+are observations and results for the tested families, not universal
+claims, and approximate low-rank compressibility of other analytic
+non-separable kernels is not excluded.
 
 Three directions follow naturally.  First, the extension to dimension
 $d\ge3$, where the tensor space has $(M2^{K})^{d}$ degrees of freedom and

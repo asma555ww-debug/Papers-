@@ -42,6 +42,7 @@ export function applyT(uStar, x, alpha, lam, mu, k1, k2, panels = 1024, nGL = 12
   let rem = x - nel * h;
   if (rem < 0.3 * h && nel > 0) { nel -= 1; rem += h; } // keep last Jacobi panel non-degenerate
   for (let p = 0; p < nel; p++) {
+    if (p === 0) { vol += firstPanelVol(x, h, alpha, k1, uStar, g, nGL); continue; }
     const a = p * h, b = a + h;
     for (let i = 0; i < nGL; i++) {
       const t = a + g.x[i] * h, w = g.w[i] * h;
@@ -59,6 +60,7 @@ export function applyT(uStar, x, alpha, lam, mu, k1, k2, panels = 1024, nGL = 12
   // Fredholm
   let fred = 0;
   for (let p = 0; p < panels; p++) {
+    if (p === 0) { fred += firstPanelFred(x, h, k2, uStar, g, nGL); continue; }
     const a = p * h, b = a + h;
     for (let i = 0; i < nGL; i++) {
       const t = a + g.x[i] * h, w = g.w[i] * h;
@@ -181,4 +183,36 @@ export function condEst1(A) {
     v = Av.map((x) => x / nrm);
   }
   return norm1 * est;
+}
+
+// geometric refinement of the first panel [0,h]: resolves the t^falpha
+// behaviour of singular manufactured solutions (plain composite GL
+// integrates it only algebraically, O(P^{-3/2}) data error)
+function firstPanelVol(x, h, alpha, k1, uStar, g, nGL) {
+  const msub = 8; let acc = 0;
+  const edges = [0];
+  for (let q = msub - 1; q >= 1; q--) edges.push(h * Math.pow(2, -q));
+  edges.push(h);
+  for (let q = 0; q < edges.length - 1; q++) {
+    const a = edges[q], L = edges[q + 1] - edges[q];
+    for (let i = 0; i < nGL; i++) {
+      const t = a + g.x[i] * L, w = g.w[i] * L;
+      acc += w * Math.pow(x - t, alpha - 1) * k1(x, t) * uStar(t);
+    }
+  }
+  return acc;
+}
+function firstPanelFred(x, h, k2, uStar, g, nGL) {
+  const msub = 8; let acc = 0;
+  const edges = [0];
+  for (let q = msub - 1; q >= 1; q--) edges.push(h * Math.pow(2, -q));
+  edges.push(h);
+  for (let q = 0; q < edges.length - 1; q++) {
+    const a = edges[q], L = edges[q + 1] - edges[q];
+    for (let i = 0; i < nGL; i++) {
+      const t = a + g.x[i] * L, w = g.w[i] * L;
+      acc += w * k2(x, t) * uStar(t);
+    }
+  }
+  return acc;
 }

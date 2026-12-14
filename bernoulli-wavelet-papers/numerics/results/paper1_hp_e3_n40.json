@@ -1,0 +1,13 @@
+{
+ "label": "graded g=6 a=0.5 M=6 hp, scheme+data nGL=nGJ=40 (substitution diag)",
+ "rows": [
+  {
+   "K": 5,
+   "N": 192,
+   "l2": 1.5237611680638863e-10,
+   "l2s": "1.52376116806e-10",
+   "rate": null,
+   "secs": 561.6
+  }
+ ]
+}

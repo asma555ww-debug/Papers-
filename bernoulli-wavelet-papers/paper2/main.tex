@@ -66,9 +66,13 @@ smooth solutions;
 weight is integrated \emph{exactly} against the (polynomial) nonlinear
 factor by closed-form rational moments, with a consistency error
 $O(h^{\alpha+1})$ that never contaminates the convergence rates;
-(iv)~damped Newton iteration for the discrete system, with local quadratic
-convergence proved by the Kantorovich theorem on the strength of the
-discrete stability estimates; and
+(iv)~the Newton--Kantorovich theorem applied at an explicit starting
+vector, so that the \emph{existence of the discrete solution} and the
+local quadratic convergence of Newton's iteration are simultaneous
+conclusions with verifiable, level-independent hypotheses; the damped
+globalization is analyzed through the merit function, with bounded
+transient halving counts and an honest delimitation (confirmed
+numerically) of its stagnation from far starts; and
 (v)~an \emph{a posteriori} error estimator $\eta_N=\norm{u_N-Tu_N-f}_{L^2}$
 built from the residual against the exact operator, for which we prove
 both \emph{reliability},
@@ -76,8 +80,12 @@ $\norm{u-u_N}_{L^2}\le\norm{(I-T)^{-1}}\,\eta_N$, and
 \emph{efficiency},
 $\eta_N\le\norm{I-T}\,\norm{u-u_N}_{L^2}$, so that the effectivity index
 is bounded above and below by constants independent of the mesh; an
-adaptive refinement algorithm driven by the local residuals is formulated
-and its convergence is established.
+adaptive refinement algorithm driven by the local residuals is
+formulated and proved convergent under an explicit resolution
+assumption; the linear contraction question for this nonlocal class is
+identified as open, and the fully executed adaptive algorithm, started
+from a uniform partition, discovers the endpoint grading by itself and
+outperforms a priori graded meshes in degrees of freedom.
 Numerical experiments, whose data were produced by a reference
 implementation of the analyzed scheme, confirm the predicted rates, the
 quadratic Newton convergence, and effectivity indices between $1.00$ and
@@ -208,7 +216,10 @@ The contributions are as follows.
   $k_1(x,t)g'(u^*(t))$), and the required uniform boundedness of the
   second derivative of the discrete residual follows from the uniform
   boundedness of the quadrature operators.  The numerical Newton residual
-  histories display the predicted quadratic rate until the roundoff floor.
+  histories display the predicted quadratic rate until the roundoff floor,
+  and a multi-start study delimits the globalization: far starts
+  stagnate at merit-function critical points, moderate and cold starts
+  converge with at most transient damping.
   \item[(v)] \emph{A posteriori estimation and adaptivity}
   (Section~\ref{sec:aposteriori}).  With $R_N:=u_N-Tu_N-f$ the residual
   against the \emph{exact} operator (evaluated by high-order composite
@@ -223,8 +234,12 @@ The contributions are as follows.
   give reliability and efficiency with effectivity index trapped between
   $\norm{I-T}^{-1}$ and $\norm{(I-T)^{-1}}$, both independent of $K$ and
   $M$.  An adaptive refinement algorithm driven by the local residuals is
-  formulated (Algorithm~\ref{alg:adaptive}) and its convergence is
-  established in Proposition~\ref{prop:adaptive}.
+  formulated (Algorithm~\ref{alg:adaptive}) and proved convergent under
+  an explicit resolution assumption (Proposition~\ref{prop:adaptive});
+  a linear contraction theory for the nonlocal class is identified as
+  open (Remark~\ref{rem:contraction-open}), and the fully executed loop
+  (Table~\ref{tab:adaptive}) discovers the endpoint grading from a
+  uniform start.
   \item[(vi)] \emph{Numerical experiments} (Section~\ref{sec:numerics}):
   optimal rates $M$ for smooth solutions, saturation at $\alpha+\tfrac12$
   on uniform meshes for the singular class, full order recovery on

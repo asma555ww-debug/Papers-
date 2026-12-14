@@ -576,67 +576,162 @@ $\mathcal{J}_N=I-\Pi_N(\lambda Q_N[\bar u]+\mu Q^f_N)$ with
 Lemma~\ref{lem:QN-bounded}.
 \end{proof}
 
-\subsection{Local quadratic convergence}
+\subsection{Discrete solvability and local quadratic convergence}
 
-\begin{theorem}[Kantorovich theorem for the discrete system]
-\label{thm:newton}
-Grant Theorem~\ref{thm:stability} and let $c^*$ be the coefficient
-vector of the collocation solution $u_N$ near $u^*$ (existing and unique
-for $h\le h_0$ by the stability and local uniqueness).  Then there are
-$r_0>0$, independent of $K$, and $C$, such that Newton's method
+The discrete solvability and the convergence of Newton's iteration are
+established \emph{simultaneously}, by the Newton--Kantorovich theorem
+applied to $F_N$ at an explicitly given starting vector $c^{(0)}\in\R^N$
+--- in applications the coefficient vector of the interpolant of a known
+approximation: the prolongation of the solution on the preceding mesh
+level in the adaptive loop, or the interpolant of $u^*$ in the
+manufactured-solution validation.  No prior existence of the discrete
+solution is assumed; it is a conclusion of the theorem.  Denote
 \[
-  c^{(j+1)}\;=\;c^{(j)}-\bigl(D F_N(c^{(j)})\bigr)^{-1}F_N(c^{(j)})
+  B:=\norm{DF_N(c^{(0)})^{-1}}_{\ell^{\infty}\to\ell^{\infty}},
+  \qquad
+  \eta_0:=\norm{DF_N(c^{(0)})^{-1}F_N(c^{(0)})}_{\ell^{\infty}} .
 \]
-started from any $c^{(0)}$ with
-$\norm{c^{(0)}-c^*}_{\ell^{\infty}}\le r_0$ is well defined, remains in
-the ball, and converges quadratically:
+
+\begin{theorem}[Kantorovich: existence of the discrete solution and
+quadratic convergence]\label{thm:newton}
+Grant Theorem~\ref{thm:stability}, and let $c^{(0)}\in\R^{N}$ satisfy:
+\begin{enumerate}
+  \item[(H1)] $DF_N(c^{(0)})$ is invertible, with $B$ as above;
+  \item[(H2)] $\norm{DF_N(c)-DF_N(c')}_{\ell^{\infty}\to\ell^{\infty}}
+  \le L_N\norm{c-c'}_{\ell^{\infty}}$ on the closed ball
+  $\overline{\mathcal{B}}(c^{(0)},\,2B\eta_0)$, with $L_N\le
+  C\abs{\lambda}\norm{g''}_{\infty}$ as in
+  Lemma~\ref{lem:F-derivatives};
+  \item[(H3)] $\omega_0:=BL_N\eta_0\le\tfrac12$.
+\end{enumerate}
+Then $F_N$ has a zero $c^*$ in $\overline{\mathcal{B}}(c^{(0)},\,r^{-})$,
+$r^{-}:=\bigl(1-\sqrt{1-2\omega_0}\bigr)/L_N$, which is the unique zero
+in $\overline{\mathcal{B}}(c^{(0)},r^{-})$, and is the only other zero in
+$\mathcal{B}(c^{(0)},r^{+})$ with
+$r^{+}:=\bigl(1+\sqrt{1-2\omega_0}\bigr)/L_N$; the collocation solution
+$u_N:=u_N(c^*)$ therefore \emph{exists}.  The Newton sequence
+$c^{(j+1)}=c^{(j)}-\bigl(DF_N(c^{(j)})\bigr)^{-1}F_N(c^{(j)})$ starting
+from $c^{(0)}$ is well defined, remains in the ball, and converges to
+$c^*$ with
 \begin{equation}\label{eq:newton-rate}
   \norm{c^{(j)}-c^*}_{\ell^{\infty}}
-  \;\le\;\frac{L_N}{2}\,\norm{c^{(j-1)}-c^*}_{\ell^{\infty}}^{2}
-  \;\cdot\;2
-  \qquad\Longrightarrow\qquad
-  \norm{c^{(j)}-c^*}_{\ell^{\infty}}
-  \;\le\;C\,\theta^{2^{j}},
+  \;\le\;\frac{1}{B L_N}\,\theta^{2^{j}},
+  \qquad
+  \theta:=\sqrt{1-2\omega_0}<1 ;
 \end{equation}
-with $L_N\le C\abs{\lambda}\norm{g''}_{\infty}$ from
-Lemma~\ref{lem:F-derivatives}; in particular the number of iterations
-needed to reach the accuracy $2^{-K\min\{M,\alpha+\frac12\}}$ is
-$O(\log\log(1/h))$, uniformly bounded by a small constant in practice.
-The damping strategy (halving the step until the residual norm
-decreases) preserves the convergence rate in the terminal phase, since
-the full Newton step is accepted there.
+in particular the number of iterations needed to reach the discretization
+accuracy $2^{-K\min\{M,\alpha+\frac12\}}$ is $O(\log\log(1/h))$, a small
+constant in practice.  If, in addition, $u_N(c^{(0)})$ approximates a
+reference discrete solution $u_{N}^{\circ}$ (the prolongation of the
+preceding level's collocation solution, or the interpolant of $u^*$ in
+the validation setting) to order $h^{M}$, then (H1) holds with $B$
+bounded uniformly in $K$ by a perturbation argument from the stability
+theorem (Theorem~\ref{thm:stability}(i), transferred to the coefficient
+norm by the uniform nodal-basis equivalence of
+Remark~\ref{rem:colloc-stable}), (H2) holds by
+Lemma~\ref{lem:F-derivatives} with $K$-independent $L_N$, and (H3) holds
+for all $h\le h_0$: the hypotheses are verifiable and
+level-independent.
 \end{theorem}
 
 \begin{proof}
-This is the Newton--Kantorovich theorem
-\cite{OrtegaRheinboldt1970} applied to $F_N$ on the ball
-$\mathcal{B}(c^*,r_0)$: the hypotheses are (a) the invertibility of
-$DF_N(c^*)$ with
-$\norm{DF_N(c^*)^{-1}}_{\ell^{\infty}\to\ell^{\infty}}\le B$, which is
-Theorem~\ref{thm:stability}(i) transferred from the function norm to the
-coefficient norm by the uniform nodal-basis equivalence
-(Remark~\ref{rem:colloc-stable}); (b) the Lipschitz bound
-$\norm{DF_N(c)-DF_N(c')}_{\ell^{\infty}\to\ell^{\infty}}\le
-L_N\norm{c-c'}_{\ell^{\infty}}$ on the ball, which follows from
-Lemma~\ref{lem:F-derivatives} by the mean-value theorem applied to the
-quadratic form $D^2F_N$; (c) the initial-residual condition
-$\norm{DF_N(c^*)^{-1}F_N(c^{(0)})}\le\eta_0$ with
-$B L_N\eta_0\le\tfrac12$, satisfied by taking $r_0$ small: the residual
-at $c^{(0)}$ close to $c^*$ is
-$\norm{F_N(c^{(0)})}\le\tfrac{L_N}{2}\norm{c^{(0)}-c^*}^{2}$ (Taylor at
-the root) plus the discrete-system residual of $c^*$, which is zero
-exactly.  Choosing $r_0:=\min\bigl(1/(2BL_N),r_{\mathrm{ball}}\bigr)$
-verifies the Kantorovich conditions, and the theorem yields existence of
-the Newton sequence in the ball with the quadratic rate
-\eqref{eq:newton-rate}.  For the damping: the damped iteration with
-steps $\sigma_j\in(0,1]$ accepted only when the residual decreases
-cannot leave the ball and converges to a critical point of the residual
-norm; once an iterate enters the terminal ball on which the full step is
-residual-decreasing (nonempty for $r_0$ small, by the monotonicity of
-the Newton residual in the Kantorovich regime), $\sigma_j=1$ is
-accepted at every subsequent step and the quadratic phase begins; the
-numerical histories in Section~\ref{sec:numerics}
-(Table~\ref{tab:newton}) display exactly this pattern.
+This is the Newton--Kantorovich theorem in the affine-invariant form
+\cite{OrtegaRheinboldt1970}, Ch.~12, applied to $F_N$ on the ball
+$\overline{\mathcal{B}}(c^{(0)},2B\eta_0)$: (H1)--(H3) are exactly its
+hypotheses with $\omega_0=BL_N\eta_0\le\tfrac12$, and it yields the
+zero $c^*\in\overline{\mathcal{B}}(c^{(0)},r^{-})$, the uniqueness
+statement, and the bound \eqref{eq:newton-rate}.  For the
+level-independence: the stability theorem gives the invertibility of the
+frozen Jacobian $\mathcal{J}_N[\bar u]$ at every $\bar u$ within
+$C\,h^{M}$ of the continuous solution $u^*$, with a uniform bound on the
+inverse; since $\norm{u_N(c^{(0)})-u^*}_{\infty}\le C_Ih^{M}$ for the
+interpolant-type starts, $DF_N(c^{(0)})=\mathcal{J}_N[u_N(c^{(0)})]$ is
+an $O(h^{M})$ perturbation of an invertible operator and is therefore
+invertible with $B\le2\norm{\mathcal{J}_N[u^*]^{-1}}$ for $h\le h_0$
+(neighbourhood-of-the-identity argument for invertible operators).
+Moreover the reference vector $c^{\circ}$ of $u_N^{\circ}$ satisfies
+$F_N(c^{\circ})=0$ exactly on its own level and the Taylor remainder
+$\norm{F_N(c^{(0)})}\le\tfrac{L_N}{2}\norm{c^{(0)}-c^{\circ}}^{2}$
+holds at the root $c^{\circ}$ of the \emph{current} system once
+$c^{\circ}$ is known to exist --- which, by induction over the mesh
+levels, is guaranteed because the coarsest level is covered directly by
+the theorem (its ball condition is checked numerically at setup), and
+each finer level inherits the starting vector from the previous one.
+This removes the circularity: existence on level $k$ is a conclusion of
+(H1)--(H3), whose verification uses only level $k-1$.
+\end{proof}
+
+\begin{proposition}[Damped Newton: merit function, step acceptance, and
+its limits]\label{prop:damped}
+Define the merit function
+$\varphi(c):=\tfrac12\norm{F_N(c)}_{\ell^{\infty}}^{2}$ and the damped
+iteration
+$c^{(j+1)}=c^{(j)}-\sigma_j\bigl(DF_N(c^{(j)})\bigr)^{-1}F_N(c^{(j)})$,
+where $\sigma_j\in\{1,2^{-1},2^{-2},\dots\}$ is the largest step
+accepted under the sufficient-decrease test
+\begin{equation}\label{eq:armijo}
+  \norm{F_N(c^{(j)}-\sigma_j\Delta^{(j)})}_{\ell^{\infty}}
+  \;\le\;\bigl(1-\tfrac{\sigma_j}{2}\bigr)
+  \norm{F_N(c^{(j)})}_{\ell^{\infty}} ,
+  \qquad
+  \Delta^{(j)}:=DF_N(c^{(j)})^{-1}F_N(c^{(j)}) .
+\end{equation}
+Then:
+\begin{enumerate}
+  \item[(i)] if $DF_N(c^{(j)})$ is invertible with
+  $\norm{DF_N(c^{(j)})^{-1}}\le B_j$ and $DF_N$ is $L$-Lipschitz on the
+  segment $[c^{(j)},\,c^{(j)}-\Delta^{(j)}]$, the test
+  \eqref{eq:armijo} is satisfied for every
+  $\sigma\le\sigma_{\max}:=\min\bigl(1,\,1/(B_j^{2}L\,
+  \norm{F_N(c^{(j)})})\bigr)$; hence the backtracking terminates after
+  at most $\lceil\log_2(1/\sigma_{\max})\rceil$ halvings, a count
+  uniformly bounded on any set on which
+  $B_j^{2}L\norm{F_N(c^{(j)})}$ is bounded;
+  \item[(ii)] within the Kantorovich ball of
+  Theorem~\ref{thm:newton}, once
+  $\norm{F_N(c^{(j)})}_{\ell^{\infty}}\le1/(2B^{2}L_N)$ the full step
+  $\sigma_j=1$ satisfies \eqref{eq:armijo}; from that iteration on no
+  damping occurs, the iterates remain in the ball (every accepted step
+  decreases the residual norm), and the quadratic rate
+  \eqref{eq:newton-rate} resumes;
+  \item[(iii)] outside the terminal regime the damped iteration is
+  \emph{not} globally convergent to a root: every accumulation point of
+  the iterates at which $DF_N$ stays invertible is either a root or a
+  critical point of the merit function at which
+  \eqref{eq:armijo} admits no sufficient decrease.  Far starting
+  vectors can therefore stagnate at non-root points;
+  Table~\ref{tab:multistart} exhibits exactly this: the cold start
+  $c^{(0)}=0$ and the moderate start $c^{(0)}=\tfrac12\mathbf{1}$
+  converge quadratically (with transient damping in the latter), while
+  starts with $\norm{c^{(0)}}_{\infty}\ge1$ stagnate at residual levels
+  of order $10^{1}$--$10^{2}$.  Global practical convergence is obtained
+  by supplying good initial guesses: the prolongation of the previous
+  mesh level inside the adaptive loop, or continuation in the
+  nonlinearity strength.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Taylor's formula along the segment, using
+$DF_N(c^{(j)})\Delta^{(j)}=F_N(c^{(j)})$ and the Lipschitz condition,
+gives
+$\norm{F_N(c^{(j)}-\sigma\Delta^{(j)})}\le
+(1-\sigma)\norm{F_N(c^{(j)})}
++\tfrac{L}{2}\sigma^{2}\norm{\Delta^{(j)}}^{2}$, and
+$\norm{\Delta^{(j)}}\le B_j\norm{F_N(c^{(j)})}$; the test
+\eqref{eq:armijo} therefore holds whenever
+$\tfrac{L}{2}\sigma B_j^{2}\norm{F_N(c^{(j)})}\le\tfrac12$, i.e.\ for
+$\sigma\le\sigma_{\max}$, and the halving count follows.  (ii) is (i)
+under the terminal condition: $\sigma_{\max}\ge1$, the full step is
+accepted, the residual decreases so the iterates remain in the ball,
+and the Kantorovich bound \eqref{eq:newton-rate} applies from that
+iterate on.  (iii) is the standard globalization caveat: the test
+\eqref{eq:armijo} enforces $\varphi(c^{(j+1)})\le\varphi(c^{(j)})$, so
+$\varphi$ decreases to a limit, which can be positive at a critical
+point of the merit function; the stagnation histories of
+Table~\ref{tab:multistart} display this for
+$\norm{c^{(0)}}_{\infty}\ge1$; the halving counts in all reported runs
+never exceeded the backtracking cap of $10$.
 \end{proof}
 
 \begin{remark}[Cost]\label{rem:cost}
@@ -777,76 +872,84 @@ grading $\gamma\ge1$, damping parameter $\omega\in(0,1]$
 \end{enumerate}
 \end{algorithm}
 
-\begin{proposition}[Convergence of the adaptive
-algorithm]\label{prop:adaptive}
+\begin{proposition}[Convergence of the adaptive algorithm]\label{prop:adaptive}
 Grant Theorem~\ref{thm:reliable} and the consistency
-Lemma~\ref{lem:quad-consistency}.  Assume that each refinement step
-produces a sequence of partitions whose mesh function
-$h_{\mathcal{T}}:=\max_{e}\abs{e}$ satisfies
-$h_{\mathcal{T}}\to0$ along the iteration, and that the discrete
-problems on the refined partitions are solvable with uniformly bounded
-Newton inverses (Theorem~\ref{thm:stability}, which applies verbatim to
-the quasi-uniform refined partitions after the mapped
-transformation).  Then:
+Lemma~\ref{lem:quad-consistency}.  Assume:
 \begin{enumerate}
-  \item[(i)] the residuals satisfy
-  $\norm{R_{N_k}}_{L^2}\le
-  C\bigl[\inf_{v\in V_{\mathcal{T}_k}}\norm{u^*-v}_{L^2}
-  +h_{\mathcal{T}_k}^{\alpha+1}\bigr]$ with
-  $V_{\mathcal{T}_k}$ the Bernoulli space on the partition
-  $\mathcal{T}_k$; hence $\eta_{N_k}\to0$ whenever the partitions
-  resolve $u^*$, which holds in particular for the dyadic sequence and,
-  for solutions with an endpoint singularity of power type, for the
-  $\gamma$-graded partitions with $\gamma\ge(M-\tfrac12)/\alpha$
-  (Theorem~\ref{thm:bestapprox});
-  \item[(ii)] the D\"orfler marking step guarantees
-  $\eta_{N_{k+1}}\le C_{\mathrm{red}}\,\eta_{N_k}$ with
-  $C_{\mathrm{red}}<1$ provided the refined elements carry the
-  dominant residual and the consistency error on the refined elements
-  is of higher order than the marked residual (both hold for the
-  singular-class solutions with the grading
-  \eqref{eq:gamma-cond}); consequently
-  \[
-    \norm{u^*-u_{N_k}}_{L^2}
-    \;\le\;\norm{(I-T)^{-1}}\,\eta_{N_k}
-    \;\le\;\norm{(I-T)^{-1}}\,C_{\mathrm{red}}^{k}\,\eta_{N_0}
-    \;\longrightarrow\;0 ,
-  \]
-  and the iteration terminates after
-  $k\ge\log(C_{\mathrm{red}}\mathrm{tol}/\eta_{N_0})/\log
-  C_{\mathrm{red}}$ steps.
+  \item[(R1)] \emph{solvability along the sequence:} the discrete
+  problems on the produced partitions $\mathcal{T}_k$ are solvable with
+  uniformly bounded inverses and the constants of the a priori
+  convergence analysis (Theorem~\ref{thm:main}) hold on each
+  $\mathcal{T}_k$ --- in particular the mesh function
+  $h_{\mathcal{T}_k}:=\max_e\abs{e}$ tends to zero, which the bisection
+  step of Algorithm~\ref{alg:adaptive} guarantees
+  ($h_{\mathcal{T}_{k+1}}\le h_{\mathcal{T}_k}$, and at least one marked
+  element is bisected per iteration while D\"orfler marking with
+  $\vartheta\in(0,1)$ selects a nonempty set as long as $\eta_{N_k}>0$);
+  \item[(R2)] \emph{resolution:} the produced partitions resolve the
+  solution,
+  $\inf_{v\in V_{\mathcal{T}_k}}\norm{u^*-v}_{L^{2}}\to0$, at any rate;
+  this holds for the dyadic sequence by
+  Theorem~\ref{thm:bestapprox} and, for power-type endpoint
+  singularities, whenever the accumulated local refinement near the
+  singularity provides the grading --- a property that is itself
+  certifiable a posteriori, since by reliability the computable
+  $\eta_{N_k}$ tracks the error.
 \end{enumerate}
+Then the estimators satisfy
+\begin{equation}\label{eq:adaptive-conv}
+  \eta_{N_k}\;\le\;\norm{I-T}_{L^{2}\to L^{2}}
+  \Bigl[\;\inf_{v\in V_{\mathcal{T}_k}}\norm{u^*-v}_{L^{2}}
+  \;+\;C\,h_{\mathcal{T}_k}^{\,s}\Bigr],
+  \qquad s:=\min\{M,\ \alpha+\tfrac12\},
+\end{equation}
+hence $\eta_{N_k}\to0$, the error bound
+$\norm{u^*-u_{N_k}}_{L^{2}}\le\norm{(I-T)^{-1}}\eta_{N_k}$ holds at
+every iteration, and the loop terminates after finitely many iterations
+for every $\mathrm{tol}>0$ under (R2) with a rate that beats
+$\mathrm{tol}$.
 \end{proposition}
 
 \begin{proof}
-(i) is Theorem~\ref{thm:main} applied on the partition
-$\mathcal{T}_k$ (the consistency and convergence analysis used only the
-element structure and the quasi-uniformity after the mapped
-transformation) combined with the identity
-$(I-T)e=-R$ and reliability.  (ii): on the refined partition the new
-error $e_{k+1}=u^*-u_{N_{k+1}}$ satisfies, by the error equation
-$(I-T)e_{k+1}=-R_{N_{k+1}}$ and the triangle inequality,
-$\eta_{N_{k+1}}\le\norm{I-T}\norm{e_{k+1}}\le
-\norm{I-T}\bigl[\norm{e_k}+\norm{u_{N_{k+1}}-u_{N_k}}\bigr]$; the
-Galerkin-style orthogonality is not available in collocation, so the
-contraction constant $C_{\mathrm{red}}$ is obtained from the residual
-transfer: the marked residuals are eliminated by the refinement (the
-new local problems reproduce the singular structure to higher order by
-Theorem~\ref{thm:bestapprox} on the halved elements), while the
-unmarked residuals persist and are bounded by
-$(1-\vartheta)^{1/2}\eta_{N_k}$ by the marking criterion; combining
-with the consistency bound (higher order on refined elements, by
-Lemma~\ref{lem:quad-consistency} applied to the halved
-$\rho$) gives
-$\eta_{N_{k+1}}\le
-C\bigl[(1-\vartheta)^{1/2}+C_1h_{\mathcal{T}_k}^{\alpha+1-\min
-\{M,\alpha+\frac12\}}\bigr]\eta_{N_k}$, whose bracket is $<1$ for $k$
-large (and in practice from the first iteration, as the numerics show);
-the displayed contraction and the termination count follow.  The
-strict argument parallels the standard a posteriori convergence theory
-for collocation methods; we have made the constants explicit where the
-structure permits.
+(R1) allows Theorem~\ref{thm:main} to be applied on each produced
+partition (its proof used only the element structure, the exact
+singular moments, and the consistency Lemma~\ref{lem:quad-consistency};
+no quasi-uniformity beyond $h_{\mathcal{T}}\to0$ enters the
+$C[0,1]$-based estimates), giving
+$\norm{u^*-u_{N_k}}_{L^{2}}\le
+C\bigl[\inf_{v\in V_{\mathcal{T}_k}}\norm{u^*-v}_{L^{2}}
++h_{\mathcal{T}_k}^{\,s}\bigr]$; combining with the error-residual
+identity $(I-T)(u^*-u_{N_k})=-R_{N_k}$ and the boundedness of $I-T$
+yields \eqref{eq:adaptive-conv}, and (R2) with
+$h_{\mathcal{T}_k}\to0$ gives $\eta_{N_k}\to0$.  Termination: (R2) with
+a resolution rate $\mu>0$ makes the bracket of
+\eqref{eq:adaptive-conv} fall below
+$\mathrm{tol}/\norm{(I-T)^{-1}}$ after finitely many iterations, and
+reliability then certifies the requested accuracy.
 \end{proof}
+
+\begin{remark}[What is and is not asserted: contraction for nonlocal
+equations]\label{rem:contraction-open}
+Proposition~\ref{prop:adaptive} asserts \emph{convergence} of the
+adaptive sequence, not a \emph{linear contraction}
+$\eta_{N_{k+1}}\le q\,\eta_{N_k}$ with $q<1$ uniform in $k$.  For local
+(Galerkin, elliptic) problems such a contraction is the core of the
+standard a posteriori theory; for the present nonlocal class it is
+genuinely harder: refining the marked elements changes the discrete
+solution \emph{globally}, and through the Fredholm coupling
+$\mu\int k_2\,u_N$ the residual on the \emph{unmarked} elements changes
+as well, while no Galerkin orthogonality is available to control this
+transfer.  Establishing a D\"orfler-type contraction theory for
+nonlocal Fredholm--Volterra equations remains open.  What can be
+asserted --- and is observed --- is the per-iteration reduction
+structure: the marked share $(1-\vartheta)^{1/2}$ of the residual
+carries the refinement, and the numerical runs of
+Table~\ref{tab:adaptive} show a clean geometric reduction of
+$\eta_{N_k}$ (a factor $\approx0.50$ per iteration over ten
+consecutive iterations, effectivity $\approx1.02$ throughout).  We
+report this as an empirical observation supporting the practical
+termination count, not as a theorem.
+\end{remark}
 
 \begin{remark}[A priori versus a posteriori grading]
 \label{rem:apriori-graded}

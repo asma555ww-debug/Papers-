@@ -70,11 +70,16 @@ moments; stability of the scheme by the collectively compact operator
 theory, with condition numbers $\kappa_\infty(A)$ that are bounded
 independently of the refinement level $K$; and a full convergence theory
 with explicit rates in $L^2([0,1]^2)$ and $L^\infty$.  A spectral study of
-the discrete operator matrices shows that a separable smooth kernel yields
-an exactly rank-one matrix, that a smooth non-separable kernel admits no
-finite-rank representation, and that the weak singularity of the Volterra
-part forces \emph{full numerical rank} regardless of separability --- so
-that no low-rank compression is available and direct tensor-product
+the discrete operator matrices, read through an explicit rank taxonomy
+(exact finite rank / numerical rank at a threshold / approximate
+compressibility), shows that a separable smooth kernel yields
+an exactly rank-one matrix, that the smooth non-separable kernel tested has
+no exact finite-rank representation, and that the weak singularity of the
+Volterra part drives the numerical rank of the tested matrices to be full
+at practical thresholds regardless of separability --- an observation for
+the tested kernel families, not a general claim about all non-separable
+kernels; accordingly, for these kernels, no low-rank compression is
+available at the thresholds tested and direct tensor-product
 collocation is the method of choice.  Numerical experiments, produced by a
 reference implementation with exact rational basis construction, confirm
 all predicted rates and stability estimates.

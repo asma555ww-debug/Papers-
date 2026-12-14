@@ -335,6 +335,29 @@ $x\mapsto k(x,t)$ satisfy $\abs{k}_{H^r((0,1),\dd x)}\le C\norm{k}_{C^r}$
 uniformly in $t$), using $\norm{\Pi_N}=1$.
 \end{proof}
 
+\begin{definition}[Rank taxonomy for kernels]\label{def:rank-taxonomy}
+Let $k\in L^2([0,1]^2)$ and let $K_N=[k(x_i,t_\ell)]_{i,\ell=1}^N$ be a
+kernel matrix on point sets $x_i,t_\ell\in[0,1]$.
+\emph{(i)~Exact (finite) rank.}  $k$ has \emph{exact rank} $R$ if
+$k(x,t)=\sum_{\nu=1}^{R}a_\nu(x)b_\nu(t)$ with $R$ minimal; $k$ is
+\emph{separable} iff it has finite exact rank, and then every kernel matrix
+built from $k$ has rank $\le R$ for all $N$ and all point sets.
+\emph{(ii)~Numerical rank.}  The \emph{numerical rank} of $K_N$ at
+threshold $\tau>0$ is
+$\operatorname{rank}_\tau(K_N)=\max\{j:\sigma_j(K_N)>\tau\,\sigma_1(K_N)\}$,
+where $\sigma_1\ge\sigma_2\ge\dots$ are the singular values; it depends on
+$N$, on the point sets, and on $\tau$, and is \emph{not} a property of $k$
+alone.
+\emph{(iii)~Approximate low-rank representability.}  $k$ is
+\emph{$(\varepsilon,N)$-compressible} if $\operatorname{rank}_\varepsilon(K_N)
+\ll N$ for the $N$ and $\tau=\varepsilon$ of interest.
+These three notions are logically independent: infinite exact rank is
+compatible with slow numerical-rank growth (e.g.\ kernels
+$k(x,t)=\varphi(xt)$ with analytic $\varphi$, whose numerical rank grows
+logarithmically), and finite exact rank implies bounded numerical rank but
+not conversely.
+\end{definition}
+
 \begin{remark}[Non-separability: what it costs]\label{rem:nonseparable}
 If $k(x,t)=\sum_{\nu=1}^{R}a_\nu(x)b_\nu(t)$ is separable with $R$ terms,
 then $\widehat{k}=\sum_\nu \hat a_\nu\hat b_\nu^{\!T}$ is a sum of $R$
@@ -342,20 +365,25 @@ rank-one matrices: the coefficient tensor has rank at most $R$
 \emph{independently of $N$}, and the operator $T_k$ can be stored and
 applied in $O(RN)$ operations.  For a genuinely non-separable $k$ this
 fails: $\widehat k$ is in general a full $N\times N$ matrix, and the
-storage/application cost is $O(N^2)$.  This is a structural, not merely
-technical, obstruction: for $k(x,t)=\varphi(xt)$ with non-polynomial
-analytic $\varphi$ one can show that the numerical rank of the matrix
-$[\varphi(x_it_j)]$ grows with $N$ (for entire $\varphi$ of order $1$ the
-growth is logarithmic, consistent with the observed slow growth in
-Section~\ref{sec:numerics}); in general no bounded-rank representation
-exists.  Consequently, for non-separable kernels the collocation method of
+storage/application cost is $O(N^2)$.  In the terminology of
+Definition~\ref{def:rank-taxonomy}, the statements we make --- and the
+only ones our results support --- are exact-rank statements for the kernel
+families tested in Section~\ref{sec:numerics} (no finite exact rank) and
+numerical-rank \emph{observations} for the corresponding kernel matrices on
+the meshes tested (growth with $N$; fast for the weakly singular Volterra
+kernels, slow for the analytic Fredholm kernels tested).  We do \emph{not}
+claim that every non-separable kernel resists efficient approximate
+compression: for $k(x,t)=\varphi(xt)$ with non-polynomial entire
+$\varphi$ the numerical rank of $[\varphi(x_it_j)]$ grows only
+logarithmically in $N$, so such kernels are
+$(\varepsilon,N)$-compressible at practical thresholds, and low-rank
+techniques (adaptive cross approximation, truncated SVD) are applicable.
+For the families tested here they are \emph{additional assumptions} on
+$k$, not consequences of the framework.  Consequently, for non-separable
+kernels the collocation method of
 Section~\ref{sec:method} evaluates the kernel pointwise through
 quadrature rather than building $\widehat k$ explicitly, and the theory is
-developed directly for the quadrature-based discrete operator.  Low-rank
-approximation techniques (adaptive cross approximation, truncated SVD)
-can restore feasibility when $k$ happens to be numerically of low rank,
-but they are \emph{additional assumptions} on $k$, not consequences of the
-framework.
+developed directly for the quadrature-based discrete operator.
 \end{remark}
 
 \begin{remark}[Tensor-product collocation points]

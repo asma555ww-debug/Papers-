@@ -25,7 +25,7 @@ is well defined.
 
 \begin{proof}
 Write $\phi_m=\sum_{\ell=0}^{m}a_{m\ell}x^{\ell}$ with $a_{mm}\ne0$
-(Lemma~\ref{lem:gs-data}(iii)).  Then
+(Lemma~\ref{prop:gs-data}(iii)).  Then
 $\det[\phi_m(c_i)]_{i,m}=\bigl(\prod_{m}a_{mm}\bigr)\,
 \det[c_i^{\ell}]_{i,\ell}$ up to a permutation of columns; the Vandermonde
 determinant $\det[c_i^{\ell}]=\prod_{i<i'}(c_{i'}-c_i)\ne0$ since the
@@ -532,7 +532,7 @@ and
 using Proposition~\ref{prop:orthonormal}.  Since
 $\{\phi_m\}$ is an orthonormal polynomial basis of $L^2(0,1)$
 constructed by Gram--Schmidt from the Bernoulli polynomials with
-explicit rational data (Lemma~\ref{lem:gs-data}), the fixed function
+explicit rational data (Lemma~\ref{prop:gs-data}), the fixed function
 $S(\tau):=\sum_m\phi_m(\tau)^2$ is bounded on $[0,1]$ by a constant
 $S_{\max}(M)$, e.g.\ $\phi_m(\tau)^2\le\norm{\phi_m'}_{\infty}$-type
 Markov bounds with $\norm{\phi_m}_{L^2}=1$ and
@@ -564,6 +564,50 @@ proves \eqref{eq:kappa-bound}.  In practice the observed growth is
 close to $2^{K}$ (Section~\ref{sec:numerics}); the discrepancy with the
 crude bound is the usual overestimate of the norm-product argument.
 \end{proof}
+
+\begin{remark}[Scope of the stability theorem, and the
+operator--matrix bridge]\label{rem:stability-scope}
+The theorem asserts invertibility only for $K\ge K_0$, where $K_0$ is the
+(unnecessarily pessimistic) threshold produced by the collectively compact
+convergence argument; it makes no claim for $K<K_0$.  In the experiments of
+Section~\ref{sec:numerics} every system with $K<K_0$ was in fact solved
+without difficulty --- the condition numbers there are $O(10)$
+(Tables~\ref{tab:E1}--\ref{tab:E4b}) --- but this is an empirical
+observation, not part of the theorem.  Three further precisions:
+\emph{(i)~$M$-dependence.}  The constant in \eqref{eq:kappa-bound} grows
+like $M^{2}$ (more precisely through the Markov-type bound
+$S_{\max}(M)$ on $\sum_m\phi_m(\tau)^2$ and the Nikolskii factor
+$C_M\asymp M$); the theorem is stability-uniform in $K$ at fixed $M$, and
+the $M^{2}$ growth is the price of the $L^\infty$-based argument.
+\emph{(ii)~Interpolation stability.}  The projection $\Pi_N$ used in
+$(I-T_N)=\Pi_N(I-\lambda Q_N-\mu Q_N^f)$ is stable
+\emph{uniformly in $K$ and $M$} in the sense relevant here:
+$\norm{\Pi_Nw}_{\infty}=\norm{w}_{\infty}$ on $\VKM$ because $\Pi_N$ is the
+$\VKM$-interpolant at the collocation points and
+$\VKM\subset C[0,1]$ (Lemma~\ref{lem:interp}); no Lebesgue-constant
+inflation enters the stability argument, only the consistency estimates.
+\emph{(iii)~Operator vs.\ matrix norms.}  The passage from
+$\norm{(I-T_N)^{-1}}_{C\to C}\le C$ to the matrix bound
+$\norm{A^{-1}}_{\ell^2\to\ell^2}\le C2^{-K/2}$ in the proof uses the
+explicit norm equivalences
+$\norm{w}_{L^2}\le\norm{w}_{\infty}$ and
+$\norm{w}_{\infty}\le C_Mh^{-1/2}\norm{w}_{L^2}$ (Nikolskii) together with
+$\norm{E^{-1}}_{\ell^\infty\to\ell^2}\le Ch^{1/2}$; these are the only
+constants relating the operator statement to the condition number
+\eqref{eq:kappa-bound}, and both are tracked explicitly there.
+\emph{(iv)~Graded partitions.}  The quantitative bound
+\eqref{eq:kappa-bound} with the $2^{K}$ growth is stated for the uniform
+partition.  For graded partitions the same technique yields bounds in
+which the element-length ratios of the graded mesh enter the constants;
+empirically (Tables~\ref{tab:E3a}--\ref{tab:E4b} and
+Section~\ref{sec:numerics}) the graded condition numbers are larger by a
+factor depending on $M$ and $\gamma$ but essentially \emph{independent of
+$K$} once $\gamma\alpha\ge M$ --- e.g.\ $\kappa_\infty\approx4.7\cdot10^4$
+for $M=6$, $\gamma=6$ at both $K=6$ and $K=7$ --- and this
+$K$-stationarity, not smallness, is what matters for the extended-precision
+verification of the convergence rates in
+Section~\ref{sec:roundoff}.
+\end{remark}
 
 \begin{theorem}[Main convergence theorem]\label{thm:main}
 Grant \eqref{eq:assumption-k}, let $u$ solve \eqref{eq:fve}, and let

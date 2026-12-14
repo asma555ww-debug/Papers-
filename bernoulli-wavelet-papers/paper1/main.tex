@@ -48,28 +48,46 @@ with weakly singular (Riemann--Liouville type) Volterra kernels that are
 univariate functions.  The method combines three ingredients:
 (i)~an orthonormal multiwavelet basis of piecewise-polynomial spaces built
 from Gram--Schmidt orthonormalized Bernoulli polynomials, which admits an
-exact rational construction and, in its \emph{mapped} (generalized) form,
-graded partitions of $[0,1]$ that resolve the endpoint singularity of the
-solution;
+exact rational construction, possesses $M-1$ vanishing moments per level and
+sparse two-scale refinement relations, and, in its \emph{mapped} (generalized)
+form, admits graded partitions of $[0,1]$ that resolve the endpoint
+singularity of the solution; the orthonormality is with respect to the
+push-forward measure on each element, and we state explicitly the norm
+conversion between the mapped and the physical $L^2$ norms;
 (ii)~a product-integration collocation scheme in which the weak
 singularity is integrated exactly against polynomial test functions by
 Gauss--Jacobi quadrature; and
 (iii)~a tensor-product treatment of the non-separable kernels, for which we
-prove operator-norm error estimates and show that no low-rank compression of
-the kernel coefficient tensor is available, in contrast with separable
-kernels.
+prove operator-norm error estimates and give a precise rank taxonomy:
+separable kernels have exact finite rank; the non-separable kernels of the
+families tested here have no exact finite-rank representation, and their
+numerical rank on the meshes tested grows with $N$ (fast for the singular
+Volterra kernels, slowly for the analytic Fredholm kernels tested), while we
+do not exclude efficient approximate low-rank compression for other
+analytic kernels.
 On the theoretical side we prove: the orthonormality and approximation
 properties of the basis, including the sharp uniform-mesh rate
 $\min\{M,\alpha+\tfrac12\}$ for solutions behaving like $x^{\alpha}$ near
 the origin and its restoration to the full order $M$ on $\gamma$-graded
-partitions; well-posedness of the continuous problem by the Volterra
+partitions with $\gamma\alpha\ge M$; well-posedness of the continuous problem by the Volterra
 resolvent and the Fredholm alternative, with explicit norm bounds; stability
 of the discrete scheme (uniform boundedness of the discrete resolvents and a
-polynomially bounded condition number); and a complete convergence theory
-with explicit rates in $L^2$ and $L^\infty$.  All constants are tracked
-explicitly.  Numerical experiments, whose data were produced by a
-reference implementation of the method, confirm the predicted rates and the
-stability estimates.
+condition number growing like $C(M)2^{K}$ only); and a complete convergence theory
+with explicit rates in $L^2$ and $L^\infty$, with all constants tracked
+explicitly.
+The numerical experiments --- manufactured solutions with
+$\alpha\in\{0.3,0.5,0.7\}$, a comparison with piecewise Legendre collocation
+(which spans the same discrete space and matches it to machine precision),
+and an experiment showing that replacing the exact singular quadrature by
+plain Gauss--Legendre quadrature destroys the convergence --- confirm the
+predicted rates and the stability estimates.  We also analyze the
+floating-point floor: when the errors reach $\kappa_\infty(A)\,\varepsilon_{\mathrm{mach}}$
+or $\lVert(I-T_N)^{-1}\rVert\,\delta f$ levels ($\delta f$ = data accuracy of
+the computed right-hand side), the observed rates collapse; recomputation in
+extended precision (40 significant digits) restores the full theoretical
+rates, demonstrating that the collapse is an arithmetic artifact and not a
+property of the method.  Data were produced by a reference implementation of
+the method.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -129,8 +147,14 @@ as follows.
   The construction is \emph{exact in rational arithmetic} (all coefficients
   and norms of the orthonormalized polynomials are rational numbers times
   a square root of a rational number), which we exploit in the
-  implementation.  For the \emph{mapped} (generalized) version the basis
-  is orthonormal with respect to the push-forward measure and generates
+  implementation.  We document precisely the multiwavelet structure
+  (nested spaces, detail spaces, $M-1$ vanishing moments per level, sparse
+  two-scale relations) and what is not claimed (no classical filter-bank
+  MRA).  For the \emph{mapped} (generalized) version the basis
+  is orthonormal with respect to the push-forward measure, we give the
+  explicit norm conversion between the mapped and physical $L^2$ norms
+  (one-sided globally, element-wise with explicit constants), and the
+  basis generates
   $\gamma$-graded partitions of $[0,1]$.
   \item \textbf{Approximation theory}
   (Section~\ref{sec:wavelets}): we prove element-wise
@@ -153,9 +177,12 @@ as follows.
   projection of $k$ in the tensor-product wavelet basis is in general
   \emph{full}, and we prove operator-norm estimates
   $\norm{T_k - T_{k_N}}_{L^2\to L^2}\le C\,\norm{k-k_N}_{L^2([0,1]^2)}$
-  for tensor-product approximations $k_N$; we also show by example that
-  no analog of the low-rank structure available for separable kernels
-  exists in general.
+  for tensor-product approximations $k_N$.  We introduce an explicit rank
+  taxonomy (exact finite rank / numerical rank at a threshold /
+  approximate compressibility), state our exact-rank results for the
+  tested kernel families, report the numerical-rank behavior of the
+  associated kernel matrices, and do not exclude approximate low-rank
+  compression for analytic kernels such as $\varphi(xt)$.
   \item \textbf{Stability and convergence}
   (Sections~\ref{sec:method}--\ref{sec:convergence}): product-integration
   collocation at Gauss points, with the weak singularity integrated
@@ -171,7 +198,13 @@ as follows.
   implementation (exact rational basis construction, Gauss--Jacobi product
   integration, dense elimination), confirming rates $M$ for smooth
   solutions, $\min\{M,\alpha+\frac12\}$ on uniform meshes for singular
-  solutions, and the restoration of order $M$ on graded meshes.
+  solutions with $\alpha\in\{0.3,0.5,0.7\}$, and the restoration of order
+  $M$ on graded meshes; a comparison showing that the scheme matches
+  piecewise Legendre collocation to machine precision while a plain
+  quadrature treatment of the singular weight destroys convergence; and
+  an extended-precision (40-digit) verification demonstrating that the
+  rate collapse observed at the finest double-precision levels is an
+  arithmetic floor, not a property of the method.
 \end{enumerate}
 
 \subsection{Notation}
@@ -357,6 +390,53 @@ piecewise-linear interpolants on meshes of size $2^{-K}$, which are dense
 in $C[0,1]$.
 \end{remark}
 
+\begin{remark}[Multiwavelet structure: detail spaces, vanishing moments,
+two-scale relations]\label{rem:mra}
+We use the term \emph{wavelet} in the multiwavelet (piecewise-polynomial)
+sense; it is worth stating precisely which wavelet properties the family
+$\{\psi_{K,j,m}\}$ has and which it does not.
+\emph{(a)~Nested approximation spaces.}  The sequence
+$\{\VKM\}_{K\ge0}$ of Proposition~\ref{prop:orthonormal} and
+Remark~\ref{rem:nested} plays the role of the multiresolution sequence.
+\emph{(b)~Detail spaces.}  Since $\VKM\subset V_{K+1,M}$ is a subspace of
+codimension $M$ and both carry the $L^2$ inner product, the
+\emph{detail space}
+\[
+  W_{K,M} \;:=\; V_{K+1,M}\cap\VKM^{\perp},
+  \qquad \dim W_{K,M}=M,
+  \qquad V_{K+1,M}=\VKM\oplus W_{K,M}
+\]
+is well defined; it is spanned, for instance, by the $M$ functions
+$\{\psi_{K+1,2j+1,m}\}_m$ of the \emph{odd} child of any fixed parent
+element $I_{K,j}$ (these lie in $V_{K+1,M}\cap\VKM^{\perp}$ because their
+support is disjoint from $I_{K,j}$ and they are $L^2$-orthonormal in the
+child), so no separate detail construction is needed.
+\emph{(c)~Vanishing moments.}  Because $\{\phi_m\}$ is obtained by
+Gram--Schmidt from $(B_0,\dots,B_{M-1})$, one has
+$\ip{\phi_m}{s^{k}}_{L^2(0,1)}=0$ for $0\le k<m$; by the substitution
+$s=2^{K}x-j$ each fine-level function satisfies
+\[
+  \int_0^1 x^{k}\,\psi_{K,j,m}(x)\,\dd x = 0
+  \quad\text{for } 0\le k<m,\ m\ge1 ,
+\]
+i.e.\ the generator $\phi_m$ has $m$ vanishing moments on the reference
+element, uniformly in $K$ and $j$.
+\emph{(d)~Two-scale relations.}  A polynomial of degree $\le M-1$ on a
+parent element restricts to a polynomial of degree $\le M-1$ on each child,
+so each $\psi_{K,j,m}$ is a linear combination of the $2M$ functions
+$\{\psi_{K+1,2j,\mu},\psi_{K+1,2j+1,\mu}\}_{\mu}$; the coefficients are the
+entries of the (sparse, $M\times 2M$) refinement masks obtained by
+expressing $\phi_m(2s-\ell)$, $\ell\in\{0,1\}$, in the basis
+$\{\phi_\mu\}$ on $[0,1]$, and they are again explicitly computable
+rationals times $\sqrt2$ factors.
+\emph{(e)~What is not claimed.}  We do not claim a classical MRA with
+filter banks, translation invariance, or wavelets on all of $\R$; the
+construction lives on the fixed interval with boundary adaptedness
+inherited from the Bernoulli generator.  Where the literature uses the
+phrase \emph{Bernoulli polynomial multiwavelet basis}, it refers to exactly
+the family \eqref{eq:wavelet-def}.
+\end{remark}
+
 \subsection{Mapped (generalized) wavelets and graded partitions}
 
 The solution of \eqref{eq:fve} typically behaves like $x^{\alpha}$ near
@@ -424,6 +504,60 @@ the same substitution.  All approximation and convergence results below are
 stated for the collocation scheme, which uses the basis only as a basis of
 $V^\gamma_{K,M}$ and does not rely on $\Ltwo$-orthogonality.
 \end{remark}
+
+\begin{lemma}[Conversion between the mapped and physical norms]
+\label{lem:norm-conversion}
+Let $\gamma\ge1$ and $v\in V^\gamma_{K,M}$, and write
+$\tilde v(t)=v(\theta_\gamma^{-1}(t))$ for the pulled-back function on the
+reference variable $t\in[0,1]$.  Then:
+\emph{(i)}~the mapped norm is exactly the reference norm,
+\[
+  \norm{v}_{L^2((0,1),\theta_\gamma'(x)\dd x)}
+  \;=\; \norm{\tilde v}_{L^2(0,1)} ,
+\]
+\emph{(ii)}~the physical norm is controlled one-sidedly, globally,
+\[
+  \norm{v}_{L^2(0,1)}
+  \;=\; \Bigl(\int_0^1 \gamma\, t^{\gamma-1}\,\abs{\tilde v(t)}^2\dd t\Bigr)^{1/2}
+  \;\le\; \sqrt{\gamma}\,\norm{\tilde v}_{L^2(0,1)}
+  \;=\; \sqrt{\gamma}\,\norm{v}_{L^2((0,1),\theta'\dd x)} ,
+\]
+and element-wise with explicit constants: for $j\ge1$,
+\[
+  \norm{v}_{L^2(I^\gamma_{K,j})}
+  \;\le\; \gamma^{1/2}\Bigl(\frac{j}{2^{K}}\Bigr)^{\frac{\gamma-1}{2}}
+        \norm{v}_{L^2(I^\gamma_{K,j},\,\theta'\dd x)} ,
+\]
+while on the first element
+$\norm{v}_{L^2(I^\gamma_{K,0})}
+ \le (\gamma 2^{-K(\gamma-1)})^{1/2}\,
+     \norm{v}_{L^2(I^\gamma_{K,0},\,\theta'\dd x)}$.
+\emph{(iii)}~No reverse global constant exists: for $v\equiv1$ the ratio
+$\norm{v}_{L^2(\theta'\dd x)}/\norm{v}_{L^2(\dd x)}=\infty$ because
+$\theta'\notin L^\infty(0,1)$ when $\gamma>1$.  Consequently no
+$L^2$-orthonormality claim is made (or needed) for the mapped basis in the
+physical measure; the collocation scheme and the stability theory of
+Section~\ref{sec:convergence} use only
+(a)~linear independence and the basis property of
+$\{\psi^\gamma_{K,j,m}\}$ in $V^\gamma_{K,M}$
+(Part~(ii) of Proposition~\ref{prop:mapped-orthonormal} and
+Definition~\ref{def:mapped}), and
+(b)~the interpolation stability of Lemma~\ref{lem:interp}, both of which
+are measure-free.
+\end{lemma}
+
+\begin{proof}
+(i) is Proposition~\ref{prop:mapped-orthonormal} restated through the
+substitution $t=\theta_\gamma(x)$, $\dd t=\theta'(x)\dd x$.  For (ii),
+with $x=\theta^{-1}(t)=t^{\gamma}$ one has
+$\dd x=\gamma t^{\gamma-1}\dd t$, which gives the global identity and the
+bound $\gamma t^{\gamma-1}\le\gamma$; element-wise, on
+$t\in[j2^{-K},(j{+}1)2^{-K}]$, $j\ge1$, the factor $\gamma t^{\gamma-1}$ is
+increasing and bounded by $\gamma(j2^{-K})^{\gamma-1}$, and on
+$t\in[0,2^{-K}]$ by $\gamma 2^{-K(\gamma-1)}$.  (iii) is immediate since
+$\theta'(x)=(1/\gamma)x^{1/\gamma-1}\to\infty$ as $x\downarrow0$ for
+$\gamma>1$.
+\end{proof}
 
 \subsection{Approximation estimates}
 

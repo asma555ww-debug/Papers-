@@ -7,17 +7,21 @@ model problem \eqref{eq:fve} with
   \qquad
   k_2(x,t)=\frac{1}{3+x^2+t^2}+\tfrac12\sin(xt),
 \]
-$\lambda=1$, $\mu=-\tfrac12$, and manufactured exact solutions; the
+$\lambda=1$, $\mu=-\tfrac12$, and manufactured exact solutions
+$u^\ast$ with singularity exponents
+$\alpha\in\{0.3,\,0.5,\,0.7\}$; the
 right-hand side $f$ is computed to machine precision by high-order
 product quadrature of $k_1,k_2$ against $u^\ast$.  The reference
 implementation constructs the orthonormalized Bernoulli basis in exact
-rational arithmetic (Lemma~\ref{lem:gs-data}), the Gauss--Legendre and
+rational arithmetic (Proposition~\ref{prop:gs-data}), the Gauss--Legendre and
 Gauss--Jacobi nodes to machine precision, and assembles
 \eqref{eq:collocation} with the exact-moment device of
 Lemma~\ref{lem:moments} for the singular weight; the linear systems are
 solved in double precision with partial pivoting.  All experiments below
 are reproducible from the accompanying sources; no quantity is
-hard-coded.
+hard-coded.  Section~\ref{sec:roundoff} analyzes the floating-point floor
+that terminates the finest levels and verifies it by extended-precision
+recomputation.
 
 \subsection{Experiment 1: smooth solutions}
 
@@ -27,8 +31,10 @@ $u^\ast(x)=e^x\cos(2x)+x^3$.  The observed $L^2$ convergence rates equal
 the polynomial degree $M$ exactly (2.00, 3.00, 4.00, 5.00), confirming
 Theorem~\ref{thm:main}(a) with the smooth regularity branch, until the
 double-precision floor ($\sim10^{-12}$--$10^{-13}$) is reached for
-$M=5$.  The condition numbers grow like $2^{K}$, consistent with
-\eqref{eq:kappa-bound}.
+$M=5$; Section~\ref{sec:roundoff} shows that the floor
+is exactly the predicted arithmetic one and that the rate~$5$ continues
+under extended precision.  The condition numbers grow like $2^{K}$,
+consistent with \eqref{eq:kappa-bound}.
 
 \subsection{Experiment 2: singular solutions on the uniform mesh}
 
@@ -38,7 +44,8 @@ $u^\ast\in H^{\alpha+1/2-\varepsilon}$ of
 Lemma~\ref{lem:singular-Hs}.  On the uniform mesh the $L^2$ rate
 saturates at $\alpha+\tfrac12$ exactly as predicted by
 Theorem~\ref{thm:main}(a): for $\alpha=\tfrac12$ the rate is $1.0$ for
-every $M\in\{2,4,6\}$, and for $\alpha=0.3$ it is $0.8$, independent of
+every $M\in\{2,4,6\}$, for $\alpha=0.3$ it is $0.8$, and for
+$\alpha=0.7$ (Table~\ref{tab:E2c}) it is $1.2$, independent of
 $M$ --- raising $M$ alone does not help, precisely as the theory states.
 
 \subsection{Experiment 3 and 4: graded meshes}
@@ -55,23 +62,102 @@ $\min\{4,3-\varepsilon\}=3$ of Theorem~\ref{thm:main}(c) --- the
 estimate is sharp in general but conservative for this particular
 collocation.  Table~\ref{tab:E4b} uses $\gamma=12$, i.e.\
 $\gamma\alpha=6\ge M$, and the full order $M$ is recovered for $M=2,4$
-(rate $2.00$ and $4.00$) and approached for $M=6$ before the
-conditioning floor ($\kappa\approx2\times10^6$,
-$\kappa\varepsilon\approx2\times10^{-10}$) terminates the convergence,
-exactly as Theorem~\ref{thm:main}(b) and the conditioning analysis
-\eqref{eq:kappa-bound} predict.
+(rate $2.00$ and $4.00$); for $M=6$ the convergence terminates at the
+arithmetic floor analyzed in Section~\ref{sec:roundoff}, where
+$\kappa_\infty\approx2\times10^6$ and the extended-precision recomputation
+restores the full rate $6$.
+
+\subsection{Experiment 5: $\alpha=0.7$}
+
+Table~\ref{tab:E2c} completes the $\alpha$-study: on the uniform mesh the
+rate saturates at $\alpha+\tfrac12=1.2$ for $M=4,6$, and on the graded
+mesh $\gamma=9$ ($\gamma\alpha=6.3\ge M$) the full order $M$ is recovered
+(rates $4.00$ and $\ge5.98$), with the last $M=6$ row again at the
+arithmetic floor ($\kappa_\infty\approx4.3\times10^{5}$,
+$\kappa_\infty\varepsilon_{\mathrm{mach}}\approx10^{-10}$).
+
+\subsection{Experiment 6: basis and quadrature comparisons}\label{sec:cmp}
+
+Table~\ref{tab:E5} isolates the two design choices of the method.
+\emph{(a)~Basis.}  The Bernoulli multiwavelet basis and the classical
+orthonormal shifted-Legendre basis span the \emph{same}
+piecewise-polynomial space $\VKM$; on identical meshes, collocation
+points and quadrature the two collocation systems differ only by a
+change of basis, and the computed errors and condition numbers coincide
+to machine precision (the columns labeled ``exact moments'' serve for
+both).  The honest conclusion is that the accuracy of the scheme is that
+of piecewise-polynomial collocation; what the Bernoulli construction
+adds is the exact rational data, the exact singular moments
+(Lemma~\ref{lem:moments}), and the mapped-graded analysis --- not extra
+accuracy.
+\emph{(b)~Quadrature of the singular weight.}  Replacing the
+exact-moment/Gauss--Jacobi treatment of
+$\int_a^x(x-t)^{\alpha-1}\psi(t)\dd t$ by plain composite
+Gauss--Legendre quadrature --- the shortcut implicit in
+operational-matrix implementations --- destroys the convergence: on the
+graded mesh the rate drops from $M=4$ to $\approx0.25$, and on the
+smooth problem the error stagnates at $\approx5\times10^{-4}$
+(Table~\ref{tab:E5}).  The exact treatment of the weak singularity is
+thus not a refinement but the load-bearing component of the method.
 
 \input{tables}
+
+\input{tables_cmp}
+
+\subsection{The floating-point floor: analysis and extended-precision
+verification}\label{sec:roundoff}
+
+At the finest levels of Tables~\ref{tab:E1} ($M=5$),
+\ref{tab:E4b} ($M=6$, $\gamma=12$) and \ref{tab:E2c} ($M=6$,
+$\gamma=9$) the observed rates collapse (values near $0$ or negative)
+while the error stagnates.  This is an arithmetic artifact with two
+quantifiable sources, both proportional to the machine epsilon
+$\varepsilon_{\mathrm{mach}}=2^{-53}\approx1.1\times10^{-16}$:
+\emph{(i)~data error.}  The manufactured right-hand side $f$ is itself
+computed in double precision by product quadrature over $2048$ panels
+with $24$-point rules, giving absolute data error $\delta f$ of order
+$10^{-14}$--$10^{-13}$; through the stable discrete resolvent this
+produces a solution-error floor
+$\lVert e\rVert\lesssim\lVert(I-T_N)^{-1}\rVert_{\infty}\,\delta f$.
+\emph{(ii)~roundoff in the solve.}  Partial-pivoting elimination of the
+collocation system commits a relative error of order
+$\kappa_\infty(A)\,\varepsilon_{\mathrm{mach}}$, i.e.\ a floor
+$\lVert e\rVert\lesssim\kappa_\infty(A)\,\varepsilon_{\mathrm{mach}}\,\lVert u\rVert$
+up to moderate constants.  Whenever the discretization error
+$Ch^{s}$ drops below these floors, the observed rate must collapse ---
+independently of the convergence theorem, which concerns the exact
+arithmetic only.
+
+Table~\ref{tab:HP} verifies this explanation directly: the three
+collapsed configurations were recomputed in extended precision
+($40$ significant digits, mpmath/GMP; identical algorithm, identical
+quadrature orders $n_{GL}=n_{GJ}=24$, right-hand side computed with
+$f$-accuracy $\lesssim10^{-20}$).  In every case the extended-precision
+error continues to decrease at the theoretical rate
+($5$ for the smooth $M=5$ case; $6$ for the graded $M=6$ cases) through
+and below the double-precision stall level, and the observed
+double-precision stagnation values agree with the predicted floors
+$\max\{\lVert(I-T_N)^{-1}\rVert\,\delta f,\,
+\kappa_\infty\varepsilon_{\mathrm{mach}}\}$ to within small factors.  We
+conclude that the collapse is a property of the arithmetic, not of the
+method: in exact arithmetic the rates of Theorem~\ref{thm:main} persist
+to all computed levels.  (The extended-precision runs are a
+verification tool, not part of the proposed production pipeline;
+in production the sensible remedy is to stop refining once the error
+estimate approaches the arithmetic floor.)
 
 \subsection{Conditioning and cost}
 
 Across all experiments the condition number grows like $2^{K}$ at fixed
-$M$ and like a fixed power of $M$ at fixed $K$, consistent with
-Theorem~\ref{thm:stability}; the largest system solved ($M=6$, $K=7$,
-$N=768$) is assembled and solved in about ten seconds on a laptop-class
-core, with the cost dominated by the $O(N^2)$ quadrature assembly.  We
-stress that no regularization, preconditioning or
-operational-matrix inversion is used anywhere in the pipeline; all
+$M$ on the uniform mesh and is $K$-stationary on the graded meshes at a
+level depending on $M$ and $\gamma$
+(Tables~\ref{tab:E1}--\ref{tab:E4b}), consistent with
+Remark~\ref{rem:stability-scope}.  Timing at the largest system
+($M=6$, $K=7$, $N=768$, graded $\gamma=12$, double precision, one core
+of a laptop-class machine): right-hand-side generation $0.3$\,s,
+assembly plus solve $5.0$\,s, the cost dominated by the $O(N^2)$
+quadrature assembly.  We stress that no regularization, preconditioning
+or operational-matrix inversion is used anywhere in the pipeline; all
 accuracy is that of the double-precision solve of the raw collocation
 system, which the exact-moment device of Lemma~\ref{lem:moments} keeps
 free of quadrature error in the singular weight.
@@ -80,15 +166,31 @@ free of quadrature error in the singular weight.
 
 We developed a complete convergence theory for collocation with
 generalized Bernoulli wavelets --- dyadic piecewise-polynomial spaces
-built from orthonormalized Bernoulli polynomials --- for fractional
+built from orthonormalized Bernoulli polynomials, with $M-1$ vanishing
+moments per level and sparse two-scale relations --- for fractional
 Fredholm--Volterra integral equations with non-separable kernels.  The
 theory is constructive: the basis data are explicit rational numbers
-(Lemma~\ref{lem:gs-data}), the singular weight is integrated exactly
+(Proposition~\ref{prop:gs-data}), the singular weight is integrated exactly
 (Lemma~\ref{lem:moments}), stability follows from collectively compact
-convergence (Theorem~\ref{thm:stability}), and the convergence rates
+convergence (Theorem~\ref{thm:stability}) with an explicit
+operator-to-matrix bridge (Remark~\ref{rem:stability-scope}), and the
+convergence rates
 $L^2$: $\min\{M,\alpha+\tfrac12\}$ (uniform) and $M$ (graded with
-$\gamma\alpha\ge M$) are proven and observed numerically, together with
-the $N^{1/2}$-type conditioning growth.  The machinery extends, we
+$\gamma\alpha\ge M$) are proven and observed numerically for
+$\alpha\in\{0.3,0.5,0.7\}$, together with the $2^{K}$-type conditioning
+growth on uniform meshes.  The method matches piecewise Legendre
+collocation to machine precision (the two span the same space) and
+strictly requires the exact Gauss--Jacobi treatment of the singular
+weight, whose replacement by plain composite quadrature destroys the
+convergence.  The apparent rate collapse at the finest levels is fully
+explained --- quantitatively --- by the floating-point floor
+$\kappa_\infty\varepsilon_{\mathrm{mach}}$ and the right-hand-side data
+error, as verified by $40$-digit recomputation, under which the full
+theoretical rates persist.  A precise rank taxonomy
+(Definition~\ref{def:rank-taxonomy}) separates the exact-rank
+obstruction of the tested non-separable families from numerical-rank
+observations and from approximate compressibility, which we do not
+exclude for analytic kernels.  The machinery extends, we
 believe with no conceptual difficulty, to nonlinear equations (a
 posteriori error estimation and Newton-type solvers) and to genuinely
 multidimensional tensor constructions; these extensions are developed in

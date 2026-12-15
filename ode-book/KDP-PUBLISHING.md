@@ -4,8 +4,11 @@ Everything below goes into the corresponding field when you create the paperback
 
 ## 1. Manuscript file
 
-- `Theory-of-Ordinary-Differential-Equations_KDP-Manuscript.docx` — fully formatted English edition (A5 page, 5.83 × 8.27 in, justified text, page numbers, chapters start on new pages, title page + copyright page included, all 7,031 equations intact).
-- Upload this file as the manuscript for the **paperback** (no bleed). For the Kindle eBook, upload the same DOCX — KDP converts it automatically.
+- `Theory-of-Ordinary-Differential-Equations_KDP-Manuscript.docx` — fully formatted English edition (A5 page, 5.83 × 8.27 in, justified text, tightened spacing, title page + copyright page, all 6,574 equations intact, **Table of Contents with real page numbers baked in**).
+- `Theory-of-Ordinary-Differential-Equations_BOOK-213pages.pdf` — **recommended for the paperback upload**: 213 rendered pages, TOC page numbers exactly match the printed pages.
+- `cover/paperback-cover-wraparound-KDP.pdf` — full wraparound cover, exactly 12.390 × 8.520 in (spine 0.480 in for 213 pages on white paper, 0.125 in bleed on all sides). Upload as the print cover PDF.
+- `cover/ebook-cover-1600x2560.jpg` — front cover for the Kindle eBook (1600 × 2560 px, JPEG).
+- `cover/cover-preview.png` — quick visual preview of the wraparound.
 
 ## 2. Book metadata
 
@@ -60,7 +63,7 @@ Everything below goes into the corresponding field when you create the paperback
 | Bleed | No bleed |
 | Paper finish | White paper (black-ink math prints crispest) |
 | Cover finish | Matte |
-| Page count | KDP fills automatically from the uploaded file |
+| Page count | 213 (spine = 0.480 in, already reflected in the cover PDF) |
 
 ## 7. Pricing suggestion (paperback, check KDP printing cost calculator)
 

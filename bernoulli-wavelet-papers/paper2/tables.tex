@@ -68,11 +68,11 @@ $M$ & $K$ & $N$ & $\lVert u-u_N\rVert_{L^2}$ & rate & $\lVert u-u_N\rVert_{\inft
 \toprule
 Iteration $j$ & $\lVert F_N(c^{(j)})\rVert_{\infty}$ & halvings\\
 \midrule
-0 & $1.08\mathrm{e}{+0}$ & --\\
+0 & $1.08\mathrm{e}{+0}$ & 0\\
 1 & $2.90\mathrm{e}{-2}$ & 0\\
 2 & $6.08\mathrm{e}{-5}$ & 0\\
 3 & $1.93\mathrm{e}{-10}$ & 0\\
-4 & $6.66\mathrm{e}{-16}$ & 0\\
+4 & $6.66\mathrm{e}{-16}$ & --\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -83,11 +83,11 @@ Iteration $j$ & $\lVert F_N(c^{(j)})\rVert_{\infty}$ & halvings\\
 \toprule
 Starting vector $c^{(0)}$ & iterations & total halvings & final $\lVert F_N\rVert_{\infty}$ & converged\\
 \midrule
-$0$ (cold start) & 5 & 0 & $6.7\mathrm{e}{-16}$ & yes\\
-$\tfrac12\mathbf{1}$ & 9 & 5 & $7.8\mathrm{e}{-16}$ & yes\\
-$\mathbf{1}$ & 40 (cap) & 353 & $6.2\mathrm{e}{+1}$ & no\\
-pseudo-random in $[-1,1]^N$ & 40 (cap) & 289 & $1.2\mathrm{e}{+1}$ & no\\
-$5\,\mathbf{1}$ & 40 (cap) & 182 & $9.9\mathrm{e}{+1}$ & no\\
+$0$ (cold start) & 5 & 0 & $6.66\mathrm{e}{-16}$ & yes\\
+$\tfrac12\mathbf{1}$ & 9 & 5 & $7.77\mathrm{e}{-16}$ & yes\\
+$\mathbf{1}$ & 40 (cap) & 353 & $6.19\mathrm{e}{+1}$ & no\\
+pseudo-random in $[-1,1]^N$ & 40 (cap) & 289 & $1.20\mathrm{e}{+1}$ & no\\
+$5\,\mathbf{1}$ & 40 (cap) & 182 & $9.89\mathrm{e}{+1}$ & no\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -98,16 +98,16 @@ $5\,\mathbf{1}$ & 40 (cap) & 182 & $9.9\mathrm{e}{+1}$ & no\\
 \toprule
 $k$ & $E$ & $N$ & $\eta_N$ & $\lVert u-u_N\rVert_{L^2}$ & rate$_N$ & $\mathrm{eff}$ & Newton its & halvings\\
 \midrule
-0 & 4  & 16 & $3.172\mathrm{e}{-3}$ & $3.323\mathrm{e}{-3}$ & --   & 1.047 & 4 & $[0,0,0]$\\
-1 & 5  & 20 & $1.589\mathrm{e}{-3}$ & $1.649\mathrm{e}{-3}$ & 3.1  & 1.038 & 4 & $[0,0,0]$\\
-2 & 6  & 24 & $7.954\mathrm{e}{-4}$ & $8.200\mathrm{e}{-4}$ & 3.8  & 1.031 & 4 & $[0,0,0]$\\
-3 & 7  & 28 & $3.983\mathrm{e}{-4}$ & $4.087\mathrm{e}{-4}$ & 4.5  & 1.026 & 4 & $[0,0,0]$\\
-4 & 8  & 32 & $1.997\mathrm{e}{-4}$ & $2.042\mathrm{e}{-4}$ & 5.3  & 1.023 & 4 & $[0,0,0]$\\
-5 & 9  & 36 & $1.006\mathrm{e}{-4}$ & $1.027\mathrm{e}{-4}$ & 5.8  & 1.020 & 4 & $[0,0,0]$\\
-6 & 10 & 40 & $5.180\mathrm{e}{-5}$ & $5.280\mathrm{e}{-5}$ & 6.3  & 1.019 & 4 & $[0,0,0]$\\
-7 & 11 & 44 & $2.865\mathrm{e}{-5}$ & $2.923\mathrm{e}{-5}$ & 6.2  & 1.020 & 4 & $[0,0,0]$\\
-8 & 12 & 48 & $1.884\mathrm{e}{-5}$ & $1.930\mathrm{e}{-5}$ & 4.8  & 1.024 & 4 & $[0,0,0]$\\
-9 & 14 & 56 & $9.649\mathrm{e}{-6}$ & $9.853\mathrm{e}{-6}$ & 4.4  & 1.021 & 4 & $[0,0,0]$\\
+0 &  4 & 16 & $3.17\mathrm{e}{-3}$ & $3.32\mathrm{e}{-3}$ &   -- & 1.047 & 4 & [0,0,0]\\
+1 &  5 & 20 & $1.59\mathrm{e}{-3}$ & $1.65\mathrm{e}{-3}$ &  3.1 & 1.038 & 4 & [0,0,0]\\
+2 &  6 & 24 & $7.95\mathrm{e}{-4}$ & $8.20\mathrm{e}{-4}$ &  3.8 & 1.031 & 4 & [0,0,0]\\
+3 &  7 & 28 & $3.98\mathrm{e}{-4}$ & $4.09\mathrm{e}{-4}$ &  4.5 & 1.026 & 4 & [0,0,0]\\
+4 &  8 & 32 & $2.00\mathrm{e}{-4}$ & $2.04\mathrm{e}{-4}$ &  5.2 & 1.023 & 4 & [0,0,0]\\
+5 &  9 & 36 & $1.01\mathrm{e}{-4}$ & $1.03\mathrm{e}{-4}$ &  5.8 & 1.020 & 4 & [0,0,0]\\
+6 & 10 & 40 & $5.18\mathrm{e}{-5}$ & $5.28\mathrm{e}{-5}$ &  6.3 & 1.019 & 4 & [0,0,0]\\
+7 & 11 & 44 & $2.87\mathrm{e}{-5}$ & $2.92\mathrm{e}{-5}$ &  6.2 & 1.020 & 4 & [0,0,0]\\
+8 & 12 & 48 & $1.88\mathrm{e}{-5}$ & $1.93\mathrm{e}{-5}$ &  4.8 & 1.024 & 4 & [0,0,0]\\
+9 & 14 & 56 & $9.65\mathrm{e}{-6}$ & $9.85\mathrm{e}{-6}$ &  4.4 & 1.021 & 4 & [0,0,0]\\
 \bottomrule
 \end{tabular}
 \end{table}

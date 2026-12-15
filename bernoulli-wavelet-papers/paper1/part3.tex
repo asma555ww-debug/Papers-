@@ -511,7 +511,11 @@ and the condition number satisfies
   \kappa_{\infty}(A)\;\le\;C\,M^{\,2}\,2^{K}\;=\;C\,M\,N ,
 \end{equation}
 with $N=M2^K$; the observed growth (Section~\ref{sec:numerics}) is in
-fact close to $2^{K}$.
+fact close to $2^{K}$.  Here $C$ is explicit in principle and depends
+only on $\lambda,\mu$, the kernel norms in \eqref{eq:assumption-k},
+and $M$ (through the Markov and Nikolskii constants of the fixed
+$M$-dimensional element space); it is independent of $K$ and, in
+particular, independent of any grading parameter.
 \end{theorem}
 
 \begin{proof}
@@ -636,7 +640,12 @@ $u_N$ solve \eqref{eq:collocation} on the uniform partition
   $\norm{u-u_N}_{\infty}\le C\,h^{\min\{M,\gamma\alpha\}}$.
 \end{enumerate}
 The constants are independent of $K$, $u$ and $f$ beyond the norms in
-\eqref{eq:main-assumption} and Theorem~\ref{thm:regularity}.
+\eqref{eq:assumption-k} and Theorem~\ref{thm:regularity}; they
+depend on the polynomial degree $M$, on $\alpha$, and --- only in the
+graded statements (b)--(c) and only through the products $\gamma\alpha$
+entering the regularity constants of Theorem~\ref{thm:regularity} ---
+on $\gamma$; they do \emph{not} depend on $N$ or on the
+quadrature orders used to assemble $T_N$.
 \end{theorem}
 
 \begin{proof}

@@ -85,3 +85,59 @@ subtract $(I-T_N)u_N=y_N$ from $(I-T)u=y$:
 $(I-T_N)(u-u_N)=(T-T_N)u+(y-y_N)$, and apply the uniformly bounded
 $(I-T_N)^{-1}$.
 \end{step}
+
+\section{Reproducibility of the extended-precision experiments}\label{app:hp}
+
+This appendix records every setting needed to re-run the
+extended-precision verification of Section~\ref{sec:roundoff}
+(Table~\ref{tab:HP}) from scratch.  All computations are performed with
+mpmath/GMP at \texttt{mp.prec}~$=140$ bits (about $42$ significant
+decimal digits, comfortably above the $40$ digits quoted in the text);
+no result reported in Table~\ref{tab:HP} involves a stopping test ---
+each run integrates a fixed deterministic pipeline to completion, so
+there are no iteration thresholds to document.
+
+\emph{Basis and matrix.}  The Bernoulli polynomials are built in exact
+rational arithmetic (Python \texttt{fractions.Fraction}) and
+orthonormalized by the same Gram--Schmidt algorithm as the reference
+implementation; the conversion to floating-point coefficients happens
+once, at the end of the construction.  The collocation matrix is
+assembled with the production rule orders $n_{GL}=n_{GJ}=24$ per
+element, with the $24$-point Gauss--Legendre and Gauss--Jacobi nodes
+placed by a moment-recurrence plus symmetric-eigensolver construction
+that is moment-verified to $10^{-31}$ or better at these orders (see
+\texttt{paper1\_gj\_moments.json}); the linear system is solved by Gaussian
+elimination with partial pivoting in extended precision.
+
+\emph{Right-hand side.}  The manufactured $f$ is evaluated by the very
+same quadrature pipeline as the reference implementation: composite
+Gauss--Legendre over $P=2048$ uniform panels with $n_{GL}=16$ points
+per panel ($n_{GL}=40$ in the order-$40$ runs of the last two blocks of
+Table~\ref{tab:HP}), the Volterra remainder on the truncated panel by
+$n_{GJ}=24$ Gauss--Jacobi points, and --- in the corrected pipeline of
+the fourth and fifth blocks --- the first panel $[0,1/P]$ refined
+geometrically into $8$ graded subpanels.  The reference values for the
+data-accuracy measurements of Section~\ref{sec:roundoff} use
+$P=8192$, $n_{GL}=n_{GJ}=40$, and (for $\alpha=\tfrac12$) the diagonal
+substitution $s=d_1u^2$, which maps the weight exactly and leaves a
+smooth integrand; this substitution is also used for the diagonal rule
+in the order-$40$ collocation runs, because the moment-recurrence +
+symmetric-eigensolver construction of the Gauss--Jacobi rules is
+reliable only up to $n=24$ and silently degrades from $n=32$
+($10$ of the $40$ nodes of the $n=40$ rule for $\alpha=\tfrac12$ fall
+outside $[0,1]$; see the committed verification file
+\texttt{paper1\_gj\_moments.json}).  The Newton-based node placement
+used in double precision is not affected by this issue.
+
+\emph{Error measurement.}  $\lVert u-u_N\rVert_{L^2}$ is computed with
+the same $24$-point Gauss--Legendre rule per element as in double
+precision, and $\lVert u-u_N\rVert_\infty$ by sampling $40$ equispaced
+points per element; the underlying $u^\ast$ and the basis are evaluated
+in extended precision.  Scripts and complete result files
+(\texttt{hp\_paper1.py}, \texttt{hp\_paper1\_prefix.py},
+\texttt{hp\_paper1\_n40.py}, \texttt{hp\_collocate40.py},
+\texttt{exp\_paper1\_n40.mjs}, and the corresponding
+\texttt{results/*.json}) accompany the paper; every value in
+Table~\ref{tab:HP} is read programmatically from these files by
+\texttt{gen\_tables1\_hp.py}, which refuses to produce the table if any
+underlying result file is missing.

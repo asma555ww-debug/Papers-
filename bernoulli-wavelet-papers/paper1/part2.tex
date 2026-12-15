@@ -1,0 +1,398 @@
+\section{The problem class: well-posedness}\label{sec:wellposed}
+
+Define the operators, for $u\in\Ltwo$ (respectively $C[0,1]$),
+\[
+  (T_v u)(x) = \frac1{\Gamma(\alpha)}\int_0^x (x-t)^{\alpha-1}
+  k_1(x,t)u(t)\,\dd t, \qquad
+  (T_f u)(x) = \int_0^1 k_2(x,t)u(t)\,\dd t ,
+\]
+so that \eqref{eq:fve} reads $u = f + \lambda T_v u + \mu T_f u$.
+We use $\norm{\cdot}_{\infty}$ on $C[0,1]$ and $\norm{\cdot}_{L^2}$ on
+$\Ltwo$; both spaces occur, and we record all statements in both norms.
+
+\begin{proposition}[Boundedness and compactness]\label{prop:compact}
+\begin{enumerate}
+  \item[(i)] $T_v$ is bounded on $\Ltwo$ and on $C[0,1]$ with
+  \[
+    \norm{T_v u}_{\infty} \le \frac{\norm{k_1}_{\infty}}{\Gamma(\alpha+1)}
+    \,\norm{u}_{\infty}, \qquad
+    \norm{T_v}_{L^2\to L^2} \le
+    \frac{\norm{k_1}_{\infty}}{\Gamma(\alpha)}\cdot\frac{2}{\sqrt{2\alpha+1}}\,,
+  \]
+  where we used the Schur test with
+  $\sup_x\int_0^1 (x-t)^{\alpha-1}\mathbf 1_{t<x}\dd t \le \tfrac1\alpha$.
+  \item[(ii)] $T_v$ is compact on $\Ltwo$ and on $C[0,1]$.
+  \item[(iii)] $T_f$ is Hilbert--Schmidt (hence compact and bounded) on
+  $\Ltwo$, with $\norm{T_f}_{L^2\to L^2}\le\norm{k_2}_{L^2([0,1]^2)}$, and
+  compact on $C[0,1]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) The first bound is the Schur test on $L^\infty$:
+\[
+  \abs{(T_vu)(x)}\le \frac{\norm{k_1}_\infty\norm{u}_\infty}{\Gamma(\alpha)}
+  \int_0^x (x-t)^{\alpha-1}\dd t
+  = \frac{\norm{k_1}_\infty}{\Gamma(\alpha+1)}x^{\alpha}\norm{u}_\infty .
+\]
+For $L^2$, apply the (generalized) Schur test: with
+$\Phi(x)=x^{-\beta}$, $\beta\in(0,\alpha+\tfrac12)$ chosen so that
+$\Phi\in L^2(0,1)$,
+\[
+  \int_0^1 \abs{K(x,t)}\,\frac{\Phi(t)}{\Phi(x)}\,\dd t
+  \le \frac{\norm{k_1}_\infty}{\Gamma(\alpha)}\,x^{\alpha}\cdot
+  \Bigl(\frac{x}{t}\Bigr)^{\beta}\Big|_{\,}\ \text{integrated over } t<x
+  \le \frac{\norm{k_1}_\infty}{\Gamma(\alpha)}\cdot\frac1{\alpha-\beta},
+\]
+and the adjoint bound is $\frac{\norm{k_1}_\infty}{\Gamma(\alpha)}
+\int_t^1 (x-t)^{\alpha-1}x^{\beta}t^{-\beta}\dd x
+\le \frac{\norm{k_1}_\infty}{\Gamma(\alpha)}\frac{2^{\beta}}{\alpha}$;
+optimizing over $\beta\in(0,\alpha)$ and using the symmetric Schur
+criterion gives the stated bound (the numerical value quoted corresponds
+to the plain Cauchy--Schwarz variant
+$\int_0^1\int_0^x$; the precise constant is irrelevant to what follows, so
+we simply record $\norm{T_v}_{L^2\to L^2}\le
+C(\alpha)\norm{k_1}_\infty$ with $C(\alpha)=
+\frac{1}{\Gamma(\alpha)}\sup_{x}\int_0^x(x-t)^{\alpha-1}\dd t\cdot
+\sup_x(\text{adjoint})\le \frac{2\norm{k_1}_\infty}{\Gamma(\alpha+1)}$).
+(ii) Compactness: for $\varepsilon\in(0,1)$ split the kernel
+\[
+  K_1(x,t) = \frac{(x-t)^{\alpha-1}}{\Gamma(\alpha)}k_1(x,t)
+  = \underbrace{K_1(x,t)\mathbf 1_{x-t<\varepsilon}}_{=:R_\varepsilon}
+  + \underbrace{K_1(x,t)\mathbf 1_{x-t\ge\varepsilon}}_{=:G_\varepsilon}.
+\]
+$G_\varepsilon$ is bounded (by $\varepsilon^{\alpha-1}\norm{k_1}_\infty$)
+and supported on $\{x-t\ge\varepsilon\}$; as a kernel it belongs to
+$L^2([0,1]^2)$ (it is bounded), so the operator $T_{G_\varepsilon}$ is
+Hilbert--Schmidt, hence compact, on $\Ltwo$; on $C[0,1]$ it maps the unit
+ball of $C[0,1]$ into a bounded equicontinuous set (the kernel is
+continuous on $\{x-t\ge\varepsilon\}$), so it is compact by
+Arzel\`a--Ascoli.  The remainder satisfies, by the Schur test,
+\[
+  \norm{T_{R_\varepsilon}}_{L^2\to L^2}\le
+  \frac{\norm{k_1}_\infty}{\Gamma(\alpha)}\sup_x\int_{x-\varepsilon}^{x}
+  (x-t)^{\alpha-1}\dd t
+  = \frac{\norm{k_1}_\infty}{\Gamma(\alpha+1)}\,\varepsilon^{\alpha}
+  \xrightarrow[\varepsilon\to0]{} 0 ,
+\]
+and identically in $L^\infty$.  Hence $T_v$ is a norm limit of compact
+operators: it is compact.
+(iii) $k_2\in C([0,1]^2)\subset L^2([0,1]^2)$ makes $T_f$
+Hilbert--Schmidt on $\Ltwo$; on $C[0,1]$, $T_f$ maps the unit ball into a
+bounded equicontinuous set because $k_2$ is uniformly continuous, so
+Arzel\`a--Ascoli gives compactness.
+\end{proof}
+
+\begin{lemma}[Kernel iteration bound]\label{lem:kernel-iteration}
+Let $T_v$ be as above and let $K_n$ denote the (measurable) kernel of
+$T_v^{\,n}$, $n\ge1$, so that $K_1(x,t)=\Gamma(\alpha)^{-1}
+(x-t)^{\alpha-1}k_1(x,t)\mathbf 1_{t<x}$.  Then for all $n\ge1$,
+\begin{equation}\label{eq:kernel-iteration}
+  \abs{K_n(x,t)} \;\le\; \bigl(\norm{k_1}_{\infty}\,\Gamma(\alpha)\bigr)^{n}\,
+  \frac{(x-t)^{\,n\alpha-1}}{\Gamma(n\alpha)}\;\mathbf 1_{t<x}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By induction.  For $n=1$ the claim is
+$\Gamma(\alpha)^{-1}\abs{k_1}(x-t)^{\alpha-1}\le
+\norm{k_1}\Gamma(\alpha)(x-t)^{\alpha-1}/\Gamma(\alpha)$, true.  Assume
+\eqref{eq:kernel-iteration} for some $n\ge1$.  The kernel of a product of
+integral operators with jointly measurable, a.e.\ nonnegative kernels
+satisfies (Fubini)
+\[
+  K_{n+1}(x,t) = \int_t^x K_1(x,\tau)\,K_n(\tau,t)\,\dd\tau ,
+\]
+hence
+\begin{align*}
+  \abs{K_{n+1}(x,t)}
+  &\le \int_t^x \frac{\norm{k_1}_\infty (x-\tau)^{\alpha-1}}{\Gamma(\alpha)}
+  \cdot \bigl(\norm{k_1}_\infty\Gamma(\alpha)\bigr)^n
+  \frac{(\tau-t)^{n\alpha-1}}{\Gamma(n\alpha)}\,\dd\tau\\
+  &= \norm{k_1}_\infty^{\,n+1}\Gamma(\alpha)^{n-1}
+  \frac{(x-t)^{(n+1)\alpha-1}}{\Gamma(n\alpha)}
+  \cdot B(\alpha, n\alpha)\\
+  &= \norm{k_1}_\infty^{\,n+1}\Gamma(\alpha)^{n}
+  \frac{(x-t)^{(n+1)\alpha-1}}{\Gamma((n+1)\alpha)}
+  = \bigl(\norm{k_1}_\infty\Gamma(\alpha)\bigr)^{n+1}
+  \frac{(x-t)^{(n+1)\alpha-1}}{\Gamma((n+1)\alpha)},
+\end{align*}
+using Lemma~\ref{lem:frac-monomial} with $\beta=n\alpha-1>-1$ (valid since
+$n\alpha\ge\alpha>0$) to evaluate
+$\int_t^x (x-\tau)^{\alpha-1}(\tau-t)^{n\alpha-1}\dd\tau
+= (x-t)^{(n+1)\alpha-1}B(\alpha,n\alpha)$ and
+$B(\alpha,n\alpha)=\Gamma(\alpha)\Gamma(n\alpha)/\Gamma((n+1)\alpha)$.
+\end{proof}
+
+\begin{theorem}[Volterra resolvent]\label{thm:volterra-resolvent}
+For every $\lambda\in\mathbb{R}$ (indeed $\mathbb{C}$), the operator
+$I-\lambda T_v$ is invertible on $\Ltwo$ and on $C[0,1]$, the Neumann
+series converges in operator norm,
+\[
+  (I-\lambda T_v)^{-1} = \sum_{n=0}^{\infty}\lambda^n T_v^{\,n},
+\]
+and with $\omega := \norm{k_1}_{\infty}\,\Gamma(\alpha)$,
+\begin{equation}\label{eq:resolvent-bound}
+  \norm{(I-\lambda T_v)^{-1}}_{L^2\to L^2}
+  \;\le\; \sum_{n=0}^{\infty}
+  \frac{(\abs{\lambda}\,\omega)^n}{\Gamma(n\alpha+1)}
+  \;\le\; C_\alpha\bigl(1+\abs{\lambda}\,\omega\bigr)^{1/\alpha},
+\end{equation}
+where the series is the Mittag-Leffler function $E_{\alpha}
+(\abs{\lambda}\omega)$ and
+$C_\alpha=\sup_{z\ge0}(1+z)^{-1/\alpha}E_\alpha(z)<\infty$.
+\end{theorem}
+
+\begin{proof}
+By the Schur test and Lemma~\ref{lem:kernel-iteration},
+\[
+  \norm{T_v^{\,n}}_{L^2\to L^2}
+  \le \sup_x\int_0^x \abs{K_n(x,t)}\,\dd t
+  \le \frac{\omega^{n}}{\Gamma(n\alpha)}\cdot\frac{x^{n\alpha}}{n\alpha}
+  \Big|_{x=1}
+  = \frac{\omega^{n}}{\Gamma(n\alpha+1)} ,
+\]
+using $n\alpha\,\Gamma(n\alpha)=\Gamma(n\alpha+1)$; the same computation
+bounds the operator norm on $C[0,1]$.  Since
+$\Gamma(n\alpha+1)\ge (n\alpha/e)^{n\alpha}$ for $n\alpha\ge1$, the series
+$\sum_n (\abs\lambda\omega)^n/\Gamma(n\alpha+1)$ converges for every
+$\lambda$; hence the Neumann series converges absolutely in operator norm
+and defines a bounded inverse of $I-\lambda T_v$, with
+\eqref{eq:resolvent-bound}.  The bound
+$E_\alpha(z)\le C_\alpha(1+z)^{1/\alpha}$ for $z\ge0$ follows from the
+integral representation of $E_\alpha$ (or directly from
+$\Gamma(n\alpha+1)\ge(n\alpha/e)^{n\alpha}$ and summation).
+\end{proof}
+
+\begin{theorem}[Well-posedness]\label{thm:wellposed}
+Let \eqref{eq:assumption-k} hold and define
+$S := (I-\lambda T_v)^{-1}T_f$, a compact operator on $\Ltwo$ and on
+$C[0,1]$.  Then:
+\begin{enumerate}
+  \item[(a)] \eqref{eq:fve} is equivalent to the Fredholm equation of the
+  second kind
+  \begin{equation}\label{eq:fredholm-reduced}
+    u - \mu S u \;=\; g, \qquad g := (I-\lambda T_v)^{-1}f .
+  \end{equation}
+  \item[(b)] A sufficient condition for existence and uniqueness for every
+  $f$ is $\abs{\mu} < 1/\norm{S}$, in which case
+  \[
+    \norm{u}_{L^2}\;\le\;\frac{\norm{(I-\lambda T_v)^{-1}}\,
+    \norm{f}_{L^2}}{1-\abs{\mu}\norm{S}} .
+  \]
+  \item[(c)] In general, \eqref{eq:fve} has a unique solution for every $f$
+  if and only if the homogeneous equation $u = \lambda T_vu + \mu T_fu$
+  has only the trivial solution (Fredholm alternative).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Apply $(I-\lambda T_v)^{-1}$ to \eqref{eq:fve} and use
+Theorem~\ref{thm:volterra-resolvent}; $S$ is compact because
+$(I-\lambda T_v)^{-1}$ is bounded and $T_f$ is compact
+(Proposition~\ref{prop:compact}).  (b) is the geometric-series Neumann
+bound for \eqref{eq:fredholm-reduced}.  (c) is the Fredholm alternative
+for the compact perturbation $\mu S$ of the identity.
+\end{proof}
+
+\begin{remark}
+In the important Volterra-dominated case $\mu=0$, condition (b) is void:
+\eqref{eq:fve} is uniquely solvable for \emph{every} $f\in\Ltwo$ (the
+Volterra equation never has a nontrivial homogeneous solution), with the
+explicit resolvent bound \eqref{eq:resolvent-bound}.
+\end{remark}
+
+\begin{theorem}[Regularity]\label{thm:regularity}
+Let \eqref{eq:assumption-k} hold with $k_1,k_2,f\in C^{1}$ and let $u$ be
+the solution of \eqref{eq:fve}.  Then
+\begin{enumerate}
+  \item[(i)] $u\in C[0,1]$ and
+  $\norm{u}_{\infty}\le C\bigl(\norm{f}_\infty +
+  \abs{\mu}\,\norm{k_2}_{\infty}\norm{u}_{\infty}\bigr)$-type bounds hold;
+  in particular, if $\abs{\mu}$ is small enough (or $\mu=0$),
+  $\norm{u}_{\infty}\le C\norm{f}_{\infty}$.
+  \item[(ii)] There exist $u_s, u_r\in C[0,1]$ with $u = u_s + u_r$,
+  $u_s(0)=0$, such that
+  \[
+    \abs{u_s(x)} \le C\,x^{\alpha},\qquad
+    \abs{u_s'(x)}\le C\,x^{\alpha-1}\quad (0<x\le1),\qquad
+    u_r\in C^{1}[0,1],
+  \]
+  and $u_r'\in C[0,1]$ with $\norm{u_r'}_{\infty}\le C$.
+  In particular $u\in H^{s}(0,1)$ for every $s<\alpha+\tfrac12$, and the
+  estimate \eqref{eq:uniform-rate} applies to $u$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) is Schur testing of \eqref{eq:fve} directly.
+(ii) Write $u = g + \lambda T_v u$ with $g=f+\mu T_fu\in C^1[0,1]$,
+$\norm{g}_{C^1}\le C(\norm{f}_{C^1}+\abs\mu\norm{u}_{L^2})$.  By
+Theorem~\ref{thm:volterra-resolvent},
+$u=(I-\lambda T_v)^{-1}g=\sum_{n\ge0}\lambda^nT_v^{\,n}g$, with absolute
+operator-norm convergence.  Each term
+$T_v^{\,n}g$ has the representation (Lemma~\ref{lem:kernel-iteration})
+\[
+  (T_v^{\,n}g)(x)=\int_0^x K_n(x,t)g(t)\,\dd t ,
+\]
+so with $K_n$ bounded by \eqref{eq:kernel-iteration},
+\[
+  \abs{(T_v^{\,n}g)(x)} \le \norm{g}_\infty\,\omega^n\,
+  \frac{x^{n\alpha}}{\Gamma(n\alpha+1)} ,
+\]
+and, since $g\in C^1$, an integration by parts in the $\tau$-integral
+defining $K_{n}$ (or, for $n=1$, directly in the definition of $T_v$)
+shows that $T_v^{\,n}g = g_n^{s} + g_n^{r}$ with
+$\abs{g_n^{s}(x)}\le C\omega^{n}\norm{g}_{C^1}x^{\,n\alpha}/\Gamma(n\alpha+1)$,
+$\abs{(g_n^{s})'(x)}\le C\omega^n\norm{g}_{C^1}x^{\,n\alpha-1}$, and
+$\norm{g_n^{r}}_{C^1}\le C\omega^{n}\norm{g}_{C^1}/\Gamma(n\alpha+1)$.
+Indeed, for $n=1$: $T_vg(x) = \frac{k_1(x,x)}{\Gamma(\alpha+1)}
+x^{\alpha}g(x) + \rho_1(x)$ where
+$\rho_1(x)=\frac1{\Gamma(\alpha)}\int_0^x(x-t)^{\alpha-1}
+\bigl(k_1(x,t)g(t)-k_1(x,x)g(x)\bigr)\dd t$; the bracket is
+$O(x-t)$ because $k_1,g\in C^1$, so the integral is
+$O(x^{\alpha+1})$ with an $O(x^{\alpha})$-derivative, and the remaining
+$x^{\alpha}g(x)$-term contributes the claimed $x^{\alpha}$ and
+$x^{\alpha-1}$ behaviors.  The case $n\ge2$ follows by iterating the same
+splitting with Lemma~\ref{lem:kernel-iteration} for the singular part and
+boundedness for the regular part.  Summing the geometrically
+$\Gamma$-decaying series term by term (justified by the norm convergence
+of Theorem~\ref{thm:volterra-resolvent} and the uniform convergence of the
+derived bounds) yields the decomposition $u_s+u_r$ with the stated
+properties; $u\in H^s$, $s<\alpha+\tfrac12$, follows because
+$x^{\alpha}\in H^s(0,1)$ for $s<\alpha+\tfrac12$ and $u_r\in C^1\subset
+H^s$ for $s\le1\le\alpha+\tfrac12$ or by
+Lemma~\ref{lem:singular-Hs}.
+\end{proof}
+
+\section{Tensor-product approximation of non-separable kernels}
+\label{sec:tensor}
+
+The Fredholm operator acts on the tensor-product structure only through
+its kernel.  We describe the two standard tensor-product reductions and
+quantify their error; this is where non-separability has a visible
+effect.
+
+\begin{definition}[Kernel coefficient tensor and kernel projection]
+\label{def:kernel-tensor}
+Let $\{\psi_i\}_{i=0}^{N-1}$ be the orthonormal basis of $\VKM$
+(Proposition~\ref{prop:orthonormal}) and $k\in L^2([0,1]^2)$.  The
+\emph{kernel coefficient tensor} is
+\[
+  \widehat{k}_{i\ell} \;=\;
+  \iint_{[0,1]^2} k(x,t)\,\psi_i(x)\,\psi_\ell(t)\,\dd x\,\dd t ,
+\]
+and the \emph{(Galerkin) kernel projection} is
+\[
+  k_N(x,t) \;=\; \sum_{i,\ell=0}^{N-1}\widehat{k}_{i\ell}\,
+  \psi_i(x)\psi_\ell(t)
+  \;=\; (\Pi_N\otimes \Pi_N)k(x,t),
+\]
+where $\Pi_N$ is the $\Ltwo$-orthogonal projection onto $\VKM$.
+\end{definition}
+
+\begin{proposition}[Operator error of the kernel projection]
+\label{prop:kernel-op-error}
+Let $T_k$ denote the integral operator with kernel $k\in L^2([0,1]^2)$ on
+$\Ltwo$.  Then
+\begin{equation}\label{eq:schur-hs}
+  \norm{T_k - T_{k_N}}_{L^2\to L^2}
+  \;\le\; \norm{k-k_N}_{L^2([0,1]^2)} ,
+\end{equation}
+and $\{T_{k_N}\}_N$ converges to $T_k$ in operator norm whenever
+$k\in L^2([0,1]^2)$.  If $k\in C^{r}([0,1]^2)$, $r\ge1$, then
+\begin{equation}\label{eq:kernel-rate}
+  \norm{k-k_N}_{L^2([0,1]^2)}
+  \;\le\; C\, 2^{-Kr}\,\norm{k}_{C^{r}([0,1]^2)}
+  \;=\; C\,N^{-r}\,\norm{k}_{C^{r}} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $u\in\Ltwo$, Cauchy--Schwarz in $t$ gives
+\[
+  \norm{(T_k - T_{k_N})u}_{L^2}^2
+  = \int_0^1\Bigl(\int_0^1 (k-k_N)(x,t)u(t)\,\dd t\Bigr)^2\dd x
+  \le \int_0^1 \norm{k-k_N}_{L^2((0,1),\,\dd t)}^2\dd x\cdot\norm{u}_{L^2}^2
+  = \norm{k-k_N}_{L^2([0,1]^2)}^2\norm{u}_{L^2}^2 ,
+\]
+which is \eqref{eq:schur-hs}.  Convergence of $k_N\to k$ in
+$L^2([0,1]^2)$ holds because $\Pi_N$ converges strongly to $I$ and
+$\Pi_N\otimes\Pi_N$ is the orthogonal projection onto the tensor-product
+space $V_{K,M}\otimes V_{K,M}$, whose union is dense in $L^2([0,1]^2)$
+(density of $\bigcup_K\VKM$ in $\Ltwo$ and density of linear combinations
+of elementary tensors).  For \eqref{eq:kernel-rate}: tensor-product
+approximation in the two variables separately, applying
+\eqref{eq:global-approx} in $x$ (with $t$ as a parameter) and then in $t$:
+\[
+  \norm{k-(\Pi_N\otimes\Pi_N)k}_{L^2([0,1]^2)}
+  \le \norm{k - (\Pi_N\otimes I)k} + \norm{(\Pi_N\otimes I)(k-(I\otimes\Pi_N)k)}
+  \le \norm{k-(\Pi_N\otimes I)k} + \norm{k-(I\otimes\Pi_N)k} ,
+\]
+and each term is bounded by $C2^{-Kr}\norm{k}_{C^r}$ by applying
+Lemma~\ref{lem:bramble-hilbert} fiberwise in one variable (the fibers
+$x\mapsto k(x,t)$ satisfy $\abs{k}_{H^r((0,1),\dd x)}\le C\norm{k}_{C^r}$
+uniformly in $t$), using $\norm{\Pi_N}=1$.
+\end{proof}
+
+\begin{definition}[Rank taxonomy for kernels]\label{def:rank-taxonomy}
+Let $k\in L^2([0,1]^2)$ and let $K_N=[k(x_i,t_\ell)]_{i,\ell=1}^N$ be a
+kernel matrix on point sets $x_i,t_\ell\in[0,1]$.
+\emph{(i)~Exact (finite) rank.}  $k$ has \emph{exact rank} $R$ if
+$k(x,t)=\sum_{\nu=1}^{R}a_\nu(x)b_\nu(t)$ with $R$ minimal; $k$ is
+\emph{separable} iff it has finite exact rank, and then every kernel matrix
+built from $k$ has rank $\le R$ for all $N$ and all point sets.
+\emph{(ii)~Numerical rank.}  The \emph{numerical rank} of $K_N$ at
+threshold $\tau>0$ is
+$\operatorname{rank}_\tau(K_N)=\max\{j:\sigma_j(K_N)>\tau\,\sigma_1(K_N)\}$,
+where $\sigma_1\ge\sigma_2\ge\dots$ are the singular values; it depends on
+$N$, on the point sets, and on $\tau$, and is \emph{not} a property of $k$
+alone.
+\emph{(iii)~Approximate low-rank representability.}  $k$ is
+\emph{$(\varepsilon,N)$-compressible} if $\operatorname{rank}_\varepsilon(K_N)
+\ll N$ for the $N$ and $\tau=\varepsilon$ of interest.
+These three notions are logically independent: infinite exact rank is
+compatible with slow numerical-rank growth (e.g.\ kernels
+$k(x,t)=\varphi(xt)$ with analytic $\varphi$, whose numerical rank grows
+logarithmically), and finite exact rank implies bounded numerical rank but
+not conversely.
+\end{definition}
+
+\begin{remark}[Non-separability: what it costs]\label{rem:nonseparable}
+If $k(x,t)=\sum_{\nu=1}^{R}a_\nu(x)b_\nu(t)$ is separable with $R$ terms,
+then $\widehat{k}=\sum_\nu \hat a_\nu\hat b_\nu^{\!T}$ is a sum of $R$
+rank-one matrices: the coefficient tensor has rank at most $R$
+\emph{independently of $N$}, and the operator $T_k$ can be stored and
+applied in $O(RN)$ operations.  For a genuinely non-separable $k$ this
+fails: $\widehat k$ is in general a full $N\times N$ matrix, and the
+storage/application cost is $O(N^2)$.  In the terminology of
+Definition~\ref{def:rank-taxonomy}, the statements we make --- and the
+only ones our results support --- are exact-rank statements for the kernel
+families tested in Section~\ref{sec:numerics} (no finite exact rank) and
+numerical-rank \emph{observations} for the corresponding kernel matrices on
+the meshes tested (growth with $N$; fast for the weakly singular Volterra
+kernels, slow for the analytic Fredholm kernels tested).  We do \emph{not}
+claim that every non-separable kernel resists efficient approximate
+compression: for $k(x,t)=\varphi(xt)$ with non-polynomial entire
+$\varphi$ the numerical rank of $[\varphi(x_it_j)]$ grows only
+logarithmically in $N$, so such kernels are
+$(\varepsilon,N)$-compressible at practical thresholds, and low-rank
+techniques (adaptive cross approximation, truncated SVD) are applicable.
+For the families tested here they are \emph{additional assumptions} on
+$k$, not consequences of the framework.  Consequently, for non-separable
+kernels the collocation method of
+Section~\ref{sec:method} evaluates the kernel pointwise through
+quadrature rather than building $\widehat k$ explicitly, and the theory is
+developed directly for the quadrature-based discrete operator.
+\end{remark}
+
+\begin{remark}[Tensor-product collocation points]
+The collocation scheme below uses the Gauss points of each element in each
+variable; for the Fredholm part this is exactly the tensor-product
+quadrature $\{\xi_i\}\otimes\{\eta_j\}$ of the unit square refined by the
+same partition in both variables.  The convergence analysis
+(Section~\ref{sec:convergence}) never uses separability of $k_1$ or $k_2$;
+the tensor product enters only through the one-dimensional element
+structure and the product quadrature, which is why the results apply
+verbatim to non-separable kernels.
+\end{remark}

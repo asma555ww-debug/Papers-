@@ -1,0 +1,45 @@
+\begin{table}[htbp]\centering\small
+\caption{Extended-precision ($40$-digit mpmath/GMP) verification of the floating-point analysis; each row lists the double-precision error and its extended-precision counterpart.  Upper block: smooth problem ($M=5$, uniform), where extended precision reproduces the double-precision stall identically.  Second and third blocks: the pre-fix graded configurations ($M=6$), whose stall is reproduced essentially unchanged in extended precision --- a deterministic, not arithmetic, floor.  Fourth and fifth blocks: the corrected pipeline (refined first panel), where double and extended precision agree to $3$--$4$ digits at every level, including the residual flattening at $K=6,7$.  Last two blocks: raising the quadrature orders ($n_{GL}=n_{GJ}=40$, diagonal rule via the $u^2$ substitution) lowers the corrected floors ($2.13\times10^{-11} \to1.17\times10^{-11}$ for $\gamma=6$ at $K=6$, $1.39\times10^{-12}\to7.03\times10^{-13}$ for the smooth case), attributing them to the finite-order quadrature of the discrete scheme rather than to floating-point arithmetic.}\label{tab:HP}
+\begin{tabular}{rrrrrr}
+\toprule
+$K$ & $N$ & $\lVert e\rVert_{L^2}$ (double) & rate & $\lVert e\rVert_{L^2}$ (40-digit) & rate\\
+\midrule
+\multicolumn{6}{l}{\emph{Smooth, $M=5$ (E1): double vs.\ 40-digit}}\\
+\midrule
+5 & 160 & $2.26\mathrm{e}{-11}$ & 5.00 & $2.26\mathrm{e}{-11}$ & 5.00\\
+6 & 320 & $1.39\mathrm{e}{-12}$ & 4.02 & $1.39\mathrm{e}{-12}$ & 4.02\\
+7 & 640 & $8.56\mathrm{e}{-13}$ & 0.70 & $8.56\mathrm{e}{-13}$ & 0.70\\
+\midrule
+\multicolumn{6}{l}{\emph{Pre-fix, $\gamma=6$, $M=6$: stall reproduced in 40-digit}}\\
+\midrule
+5 & 192 & $4.21\mathrm{e}{-10}$ & 4.61 & $2.29\mathrm{e}{-10}$ & --\\
+6 & 384 & $3.92\mathrm{e}{-10}$ & 0.10 & $1.72\mathrm{e}{-10}$ & 0.42\\
+\midrule
+\multicolumn{6}{l}{\emph{Pre-fix, $\gamma=10$, $M=6$: stall reproduced in 40-digit}}\\
+\midrule
+5 & 192 & $1.05\mathrm{e}{-8}$ & 5.34 & $7.26\mathrm{e}{-9}$ & --\\
+6 & 384 & $8.80\mathrm{e}{-9}$ & 0.25 & $4.36\mathrm{e}{-9}$ & 0.74\\
+\midrule
+\multicolumn{6}{l}{\emph{Corrected, $\gamma=6$, $M=6$: double vs.\ 40-digit}}\\
+\midrule
+5 & 192 & $1.53\mathrm{e}{-10}$ & 6.07 & $1.53\mathrm{e}{-10}$ & 6.07\\
+6 & 384 & $2.13\mathrm{e}{-11}$ & 2.85 & $2.13\mathrm{e}{-11}$ & 2.85\\
+7 & 768 & $2.17\mathrm{e}{-11}$ & -0.03 & $2.17\mathrm{e}{-11}$ & -0.03\\
+\midrule
+\multicolumn{6}{l}{\emph{Corrected, $\gamma=10$, $M=6$: double vs.\ 40-digit}}\\
+\midrule
+5 & 192 & $5.90\mathrm{e}{-9}$ & 6.17 & $5.90\mathrm{e}{-9}$ & --\\
+6 & 384 & $9.00\mathrm{e}{-10}$ & 2.71 & $8.99\mathrm{e}{-10}$ & 2.71\\
+7 & 768 & $9.30\mathrm{e}{-10}$ & -0.05 & $9.30\mathrm{e}{-10}$ & -0.05\\
+\midrule
+\multicolumn{6}{l}{\emph{Corrected, $\gamma=6$, $M=6$: order $24$ (double) vs.\ order $40$ (40-digit)}}\\
+\midrule
+5 & 192 & $1.53\mathrm{e}{-10}$ & 6.07 & $1.52\mathrm{e}{-10}$ & --\\
+6 & 384 & $2.13\mathrm{e}{-11}$ & 2.85 & $1.17\mathrm{e}{-11}$ & 3.70\\
+\midrule
+\multicolumn{6}{l}{\emph{Smooth, $M=5$: order $24$ (double) vs.\ order $40$ (40-digit)}}\\
+\midrule
+6 & 320 & $1.39\mathrm{e}{-12}$ & 4.02 & $7.03\mathrm{e}{-13}$ & --\\
+7 & 640 & $8.56\mathrm{e}{-13}$ & 0.70 & $2.20\mathrm{e}{-14}$ & 5.00\\
+\bottomrule
+\end{tabular}\end{table}

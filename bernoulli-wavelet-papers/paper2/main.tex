@@ -1,0 +1,417 @@
+% !TeX program = pdflatex
+\documentclass[11pt]{article}
+
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{step}{Step}
+
+\newcommand{\Ltwo}{L^{2}(0,1)}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\ip}[2]{\langle #1 , #2 \rangle}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\VKM}{V_{K,M}}
+
+\title{Adaptive Bernoulli Wavelet Methods for Nonlinear Fractional
+Fredholm--Volterra Integral Equations:\\
+Existence, Uniqueness, Stability, and A Posteriori Error Estimation}
+
+\author{%
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We develop and analyze an adaptive collocation method, based on
+Gram--Schmidt orthonormalized Bernoulli multiwavelets on dyadic (and
+$\gamma$-graded) partitions of $[0,1]$, for \emph{nonlinear} fractional
+Fredholm--Volterra integral equations of the second kind
+\[
+  u(x) \;=\; f(x) \;+\; \frac{\lambda}{\Gamma(\alpha)}
+  \int_0^x (x-t)^{\alpha-1} k_1(x,t)\, g(u(t)) \,\dd t
+  \;+\; \mu \int_0^1 k_2(x,t)\, u(t) \,\dd t ,
+\]
+in which the nonlinearity is coupled to a weakly singular
+(Riemann--Liouville type) Volterra kernel and to a regular Fredholm part.
+On the theoretical side we prove, with all constants explicit:
+(i)~existence of a solution by the Schauder fixed-point theorem together
+with a weighted-norm a priori theory, uniqueness without any smallness of
+the Volterra coupling, and well-posedness $(I-T)^{-1}\in\mathcal{L}(C[0,1])$
+via the Fredholm alternative;
+(ii)~the regularity of the solution as a smooth part plus a multiple of
+$x^{\alpha}$, which yields the sharp uniform-mesh approximation rate
+$\min\{M,\alpha+\tfrac12\}$ in the space $\VKM$ of piecewise polynomials of
+degree $M-1$ with $M$ functions per element, and the full rate $M$ for
+smooth solutions;
+(iii)~a product-integration collocation scheme in which the singular
+weight is integrated \emph{exactly} against the (polynomial) nonlinear
+factor by closed-form rational moments, with a consistency error
+$O(h^{\alpha+1})$ that never contaminates the convergence rates;
+(iv)~the Newton--Kantorovich theorem applied at an explicit starting
+vector, so that the \emph{existence of the discrete solution} and the
+local quadratic convergence of Newton's iteration are simultaneous
+conclusions with verifiable, level-independent hypotheses; the damped
+globalization is analyzed through the merit function, with bounded
+transient halving counts and an honest delimitation (confirmed
+numerically) of its stagnation from far starts; and
+(v)~an \emph{a posteriori} error estimator $\eta_N=\norm{u_N-Tu_N-f}_{L^2}$
+built from the residual against the exact operator, for which we prove
+both \emph{reliability},
+$\norm{u-u_N}_{L^2}\le\norm{(I-T)^{-1}}\,\eta_N$, and
+\emph{efficiency},
+$\eta_N\le\norm{I-T}\,\norm{u-u_N}_{L^2}$, so that the effectivity index
+is bounded above and below by constants independent of the mesh; an
+adaptive refinement algorithm driven by the local residuals is
+formulated and proved convergent under an explicit resolution
+assumption; the linear contraction question for this nonlocal class is
+identified as open, and the fully executed adaptive algorithm, started
+from a uniform partition, discovers the endpoint grading by itself and
+outperforms a priori graded meshes in degrees of freedom.
+Numerical experiments, whose data were produced by a reference
+implementation of the analyzed scheme, confirm the predicted rates, the
+quadratic Newton convergence, and effectivity indices between $1.00$ and
+$1.09$ in all experiments.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem class}
+
+For $0<\alpha\le1$ and real parameters $\lambda,\mu$, we consider the
+nonlinear second-kind integral equation
+\begin{equation}\label{eq:fve}
+  u(x) \;=\; f(x)\;+\;\frac{\lambda}{\Gamma(\alpha)}
+  \int_{0}^{x} (x-t)^{\alpha-1}\, k_1(x,t)\, g\bigl(u(t)\bigr)\,\dd t
+  \;+\;\mu \int_{0}^{1} k_2(x,t)\, u(t)\,\dd t ,
+  \qquad x\in[0,1],
+  \tag{NFV}
+\end{equation}
+where $g:\R\to\R$ is a given nonlinearity, $k_1,k_2$ are given kernels and
+$f$ a given source term.  The Volterra part carries the weak
+Riemann--Liouville singularity $(x-t)^{\alpha-1}$; the Fredholm part is
+regular.  The model nonlinearity used in the numerical experiments is
+$g(u)=u+\beta u^3$ with $\beta>0$, which is smooth, strictly increasing,
+and superlinear --- precisely the situation in which global Lipschitz
+arguments fail and an honest well-posedness theory is needed.  Throughout
+the paper
+\begin{equation}\label{eq:assumption-k}
+  k_1,k_2\in C^{2n_G+1}([0,1]^2),\qquad f\in C[0,1],
+\end{equation}
+with $n_G\in\N$ the number of quadrature nodes per element (the more
+specific smoothness requirements appear where they are used); the
+structural hypothesis on $g$ is stated in Section~\ref{sec:wellposed}.
+
+Equations of the form \eqref{eq:fve} arise in nonlinear viscoelasticity,
+in reaction--diffusion models with memory, in population dynamics and
+epidemic models with hereditary effects, and in the semi-discretization of
+nonlinear fractional diffusion equations; we refer to
+Podlubny~\cite{Podlubny1999} and Diethelm~\cite{Diethelm2010} for the
+fractional calculus background, to Brunner~\cite{Brunner2004} for the
+numerical analysis of collocation methods for integral equations
+(including nonlinear ones), and to Zeidler~\cite{Zeidler1986} for the
+fixed-point background.
+
+\subsection{Aim of the paper}
+
+Wavelet-type collocation methods based on Bernoulli polynomials
+\emph{orthonormalized on dyadic subintervals} are a popular tool in the
+applied literature on fractional integral and differential equations,
+including nonlinear ones.  In that literature the method is usually
+described through an ``operational matrix of fractional integration''
+combined with a linearization or fixed-point iteration, and the analysis
+is frequently carried out at the level of the matrix entries.  For
+nonlinear problems three questions are essential and are rarely answered
+rigorously:
+\begin{enumerate}
+  \item[(Q1)] Does the continuous problem \eqref{eq:fve} possess a unique
+  solution, and in what sense is it stable?  For superlinear $g$ neither
+  existence nor uniqueness is automatic (Section~\ref{sec:wellposed}
+  exhibits an explicit blow-up).
+  \item[(Q2)] How is the nonlinear discrete system solved, and does the
+  iteration converge at its theoretical (quadratic) rate, or is the rate
+  destroyed by the ill-conditioning induced by the singular kernel?
+  \item[(Q3)] Once $u_N$ has been computed, can one certify the error
+  \emph{without} knowledge of the exact solution --- i.e.\ is there a
+  computable a posteriori estimator whose effectivity index is uniformly
+  bounded?  Such an estimator is the engine of any genuine adaptivity.
+\end{enumerate}
+
+The purpose of this paper is to answer (Q1)--(Q3) completely for the
+Bernoulli-wavelet collocation family, with all constants explicit, and to
+support the theory with numerical experiments produced by a reference
+implementation of the analyzed scheme.  The companion paper on the linear
+problem established the approximation theory of the basis and the
+stability and convergence of the linear scheme; here the entire
+well-posedness, Newton, and a posteriori layers are new.
+
+\subsection{Contributions}
+
+The contributions are as follows.
+\begin{enumerate}
+  \item[(i)] \emph{Well-posedness} (Section~\ref{sec:wellposed}).
+  The Volterra--Hammerstein operator
+  $T u:=\lambda J^\alpha(k_1 g(u))+\mu F u$ is shown to be compact and
+  continuous on $C[0,1]$.  Existence is obtained from the Schauder fixed
+  point theorem under an explicit ball condition, and --- in the globally
+  Lipschitz case --- from a contraction in an exponentially weighted norm
+  in which the singular Volterra coupling constant is \emph{arbitrarily
+  small}; uniqueness is proved, under the mild condition
+  $|\mu|\,\norm{k_2}_{\infty}<1$, for any two bounded solutions, with no
+  smallness required of the Volterra part: the argument combines the
+  weighted norm with the weakly singular Gronwall inequality, whose
+  iterated-kernel proof is given in full.  The blow-up example
+  $u(x)=1+\int_0^x u(t)^3\dd t$ shows that some hypothesis is genuinely
+  necessary.  Well-posedness in the sense
+  $(I-T)^{-1}\in\mathcal{L}(C[0,1])$ follows from compactness,
+  injectivity and the Fredholm alternative.
+  \item[(ii)] \emph{Regularity and approximation}
+  (Section~\ref{sec:regularity}).  Any solution of \eqref{eq:fve} with
+  smooth data decomposes as $u^*=\varphi+c\,x^{\alpha}$ with
+  $\varphi\in H^{s}$ for all $s<\alpha+\tfrac32$ and an explicit
+  coefficient $c$; in particular the solution of a problem with smooth
+  data is smooth exactly when $c=0$.  This yields the sharp
+  best-approximation rates
+  \[
+    E_{K,M}(u^*) \;\asymp\; 2^{-K\min\{M,\,\alpha+1/2\}}
+    \quad\text{(singular class)},\qquad
+    E_{K,M}(u^*)\le C\,2^{-KM}\quad\text{(smooth class)},
+  \]
+  proved by element-scaling arguments that are given in full.
+  \item[(iii)] \emph{The scheme} (Section~\ref{sec:method}).  The
+  product-integration collocation method integrates the singular weight
+  against the nonlinear factor \emph{exactly}: since
+  $g(u_N)\big|_{I_{K,j}}$ is a polynomial whenever $g$ is one (and is
+  replaced, for general smooth $g$, by its element-wise interpolant of
+  fixed degree), the closed-form rational moments of the companion paper
+  apply verbatim.  The consistency analysis
+  (Lemma~\ref{lem:quad-consistency}) shows that the entire quadrature
+  error of the Volterra part is $O(h^{\alpha+1})$, faster than any
+  achievable convergence rate, with the constants' dependence on the
+  polynomial degree of $g$ tracked explicitly.
+  \item[(iv)] \emph{Newton iteration} (Section~\ref{sec:newton}).  The
+  discrete system is solved by a damped Newton method.  Local quadratic
+  convergence is proved by the Kantorovich theorem; the required uniform
+  invertibility of the Jacobian is a consequence of the stability theory
+  of the linearized scheme (collectively compact convergence, transplanted
+  from the linear theory to the linearization
+  $k_1(x,t)g'(u^*(t))$), and the required uniform boundedness of the
+  second derivative of the discrete residual follows from the uniform
+  boundedness of the quadrature operators.  The numerical Newton residual
+  histories display the predicted quadratic rate until the roundoff floor,
+  and a multi-start study delimits the globalization: far starts
+  stagnate at merit-function critical points, moderate and cold starts
+  converge with at most transient damping.
+  \item[(v)] \emph{A posteriori estimation and adaptivity}
+  (Section~\ref{sec:aposteriori}).  With $R_N:=u_N-Tu_N-f$ the residual
+  against the \emph{exact} operator (evaluated by high-order composite
+  Gauss--Jacobi quadrature, whose own error is exponentially small and
+  enters as a perturbation), the exact identities
+  \[
+    (I-T)(u-u_N)\;=\;-R_N,\qquad
+    \norm{u-u_N}_{L^2}\;\le\;\norm{(I-T)^{-1}}\,\norm{R_N}_{L^2},
+    \qquad
+    \norm{R_N}_{L^2}\;\le\;\norm{I-T}\,\norm{u-u_N}_{L^2}
+  \]
+  give reliability and efficiency with effectivity index trapped between
+  $\norm{I-T}^{-1}$ and $\norm{(I-T)^{-1}}$, both independent of $K$ and
+  $M$.  An adaptive refinement algorithm driven by the local residuals is
+  formulated (Algorithm~\ref{alg:adaptive}) and proved convergent under
+  an explicit resolution assumption (Proposition~\ref{prop:adaptive});
+  a linear contraction theory for the nonlocal class is identified as
+  open (Remark~\ref{rem:contraction-open}), and the fully executed loop
+  (Table~\ref{tab:adaptive}) discovers the endpoint grading from a
+  uniform start.
+  \item[(vi)] \emph{Numerical experiments} (Section~\ref{sec:numerics}):
+  optimal rates $M$ for smooth solutions, saturation at $\alpha+\tfrac12$
+  on uniform meshes for the singular class, full order recovery on
+  $\gamma$-graded meshes with $\gamma\ge M/\alpha$, quadratic Newton
+  convergence, and effectivity indices in $[1.00,1.09]$ throughout.
+\end{enumerate}
+
+\subsection{Notation}
+
+$C[0,1]$ carries the norm $\norm{\cdot}_{\infty}$, $\Ltwo$ the norm
+$\norm{\cdot}_{L^2}$.  For $K\in\N_0$ and $M\ge1$, $h:=2^{-K}$,
+$N:=M\,2^{K}$, and the dyadic elements are $I_{K,j}:=[jh,(j+1)h]$,
+$j=0,\dots,2^{K}-1$.  $\mathbb{P}_d$ denotes the polynomials of degree at
+most $d$ on the interval in question.  $\mathcal{L}(X,Y)$ denotes bounded
+linear operators; the operator norm on $C[0,1]$ is written
+$\norm{\cdot}_{C\to C}$ and on $\Ltwo$ as $\norm{\cdot}_{L^2\to L^2}$.
+Positive constants depending only on the listed data
+($\alpha,\lambda,\mu,k_1,k_2,g,M,n_G$) are denoted $C$, possibly
+subscripted, and may change from line to line.
+
+\section{The Bernoulli multiwavelet basis}\label{sec:basis}
+
+We collect the construction and the properties of the basis that are used
+later; the presentation is self-contained.
+
+\begin{definition}[Bernoulli polynomials and their orthonormalization]
+\label{def:bernoulli}
+The Bernoulli polynomials $B_m\in\mathbb{P}_m^{\uparrow}$,
+$m=0,1,2,\dots$, are defined on $[0,1]$ by
+\[
+  B_0(x)=1,\qquad B_m'(x)=m\,B_{m-1}(x),\qquad
+  \int_0^1 B_m(x)\,\dd x=0\ \ (m\ge1),
+\]
+so that $B_m(x)=\sum_{\ell=0}^{m}\binom{m}{\ell}B_{\ell}^{+}\,x^{m-\ell}$
+with $B_{\ell}^{+}$ the Bernoulli numbers ($B_1^{+}=+\tfrac12$).
+Let $\{\phi_0,\dots,\phi_{M-1}\}$ be the Gram--Schmidt orthonormalization
+of $\{B_0,\dots,B_{M-1}\}$ in $L^2(0,1)$: each $\phi_m$ is a polynomial of
+degree exactly $m$ with rational coefficients, $\norm{\phi_m}_{L^2(0,1)}=1$,
+and $\ip{\phi_m}{\phi_{m'}}_{L^2(0,1)}=\delta_{mm'}$.
+\end{definition}
+
+\begin{definition}[The space $\VKM$]\label{def:VKM}
+For $K\in\N_0$, $M\ge1$ let
+\[
+  \psi_{j,m}(x) \;=\; 2^{K/2}\,\phi_m\bigl(2^{K}x-j\bigr),
+  \qquad j=0,\dots,2^{K}-1,\quad m=0,\dots,M-1,
+\]
+and $\VKM:=\mathrm{span}\{\psi_{j,m}\}$: the piecewise polynomials of
+degree $\le M-1$ on the dyadic partition, in $L^2$-orthonormal form.
+Then $\dim\VKM=N=M\,2^{K}$ and $\{\psi_{j,m}\}$ is an orthonormal basis of
+$\VKM$.  The \emph{mapped} space $V^{\gamma}_{K,M}$ for a grading
+parameter $\gamma\ge1$ is defined by the substitution
+$\theta_\gamma(x)=x^{1/\gamma}$:
+\[
+  V^{\gamma}_{K,M}:=\{\,v:\ v(x)=p(\theta_\gamma(x)),\
+  p\in V^{\mathrm{unif}}_{K,M}\,\},
+\]
+whose elements are polynomials of degree $\le M-1$ in the local variable
+$\theta_\gamma$ on the $\gamma$-graded partition
+$\{\,[(j\,2^{-K})^{\gamma},((j+1)2^{-K})^{\gamma}]\,\}$.
+\end{definition}
+
+The properties of $\VKM$ used in the sequel are summarized as follows;
+their proofs are elementary and parallel those in the companion paper, so
+we only indicate the arguments.
+
+\begin{proposition}[Properties of the basis]\label{prop:basis}
+\begin{enumerate}
+  \item[(i)] \emph{Local support and orthonormality:} $\psi_{j,m}$ is
+  supported on $I_{K,j}$, and
+  $\ip{\psi_{j,m}}{\psi_{j',m'}}=\delta_{jj'}\delta_{mm'}$.
+  \item[(ii)] \emph{Leading coefficients:} writing
+  $\phi_m=\sum_{\ell=0}^{m}a_{m\ell}x^{\ell}$, one has
+  $a_{mm}=\prod_{\nu=1}^{m}\nu^{-1}\cdot\binom{2m}{m}^{1/2}\neq0$
+  after orthonormalization; in particular each $\phi_m$ has degree
+  exactly $m$.
+  \item[(iii)] \emph{Inverse estimates:} for $0\le m\le M-1$ and every
+  $v\in\VKM$,
+  \[
+    \norm{v^{(m)}}_{L^2(0,1)}\;\le\;C_M\,h^{-m}\,\norm{v}_{L^2},
+    \qquad
+    \norm{v^{(m)}}_{\infty}\;\le\;C_M\,h^{-m-\frac12}\,\norm{v}_{L^2}
+    \;\le\;C_M\,h^{-m}\,\norm{v}_{\infty}.
+  \]
+  \item[(iv)] \emph{$L^2$-stability of the coefficient map:} for
+  $v=\sum_{j,m}c_{jm}\psi_{j,m}\in\VKM$,
+  $\norm{v}_{L^2}^{2}=\sum_{j,m}\abs{c_{jm}}^{2}$, and
+  $\norm{v}_{\infty}\le C_M\,2^{K/2}\,\norm{v}_{L^2}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) is the defining scaling.  (ii): Gram--Schmidt applied to a flag of
+polynomials with strictly increasing degrees produces, at step $m$, a
+polynomial of degree exactly $m$ with nonzero leading coefficient (a
+nonzero multiple of that of $B_m$, namely $\binom{m}{m}B_0^{+}=1$); the
+displayed closed form is not needed later, only $a_{mm}\ne0$.
+(iii): on a single element $I$ of length $h$, $v|_I=p(h^{-1}(\cdot-a))$
+with $p\in\mathbb{P}_{M-1}$ on $(0,1)$; the classical Markov inequality
+$\norm{p^{(m)}}_{L^2(0,1)}\le C_M\norm{p}_{L^2(0,1)}$ and the substitution
+give $\norm{v^{(m)}}_{L^2(I)}\le C_Mh^{-m}\norm{v}_{L^2(I)}$; summing and
+using $\norm{v}_{\infty}\le C_Mh^{-1/2}\norm{v}_{L^2(I)}$ per element
+(also Markov/Sobolev on the reference element) gives the second bound.
+(iv) is the orthonormality and the per-element Cauchy--Schwarz:
+$\abs{v(x)}^{2}\le\norm{p}_{L^2(0,1)}^{2}\,\sum_m\phi_m(s)^{2}\le
+C_Mh^{-1}\norm{v}_{L^2(I)}^{2}$.
+\end{proof}
+
+\begin{lemma}[Interpolation at collocation points]\label{lem:interp}
+Let $\{c_1,\dots,c_M\}\subset(0,1)$ be the Gauss--Legendre nodes on
+$(0,1)$ and $\xi_{K,j,i}:=jh+c_i h$.  The evaluation map
+$\VKM\to\R^{N}$, $v\mapsto(v(\xi_{K,j,i}))$, is an isomorphism (block
+Vandermonde argument, using Proposition~\ref{prop:basis}(ii)); let
+$\Pi_N:C[0,1]\to\VKM$ denote the interpolation inverse.  Then:
+\begin{enumerate}
+  \item[(i)] $\Pi_N$ is a projection onto $\VKM$ with
+  $\norm{\Pi_N}_{C\to C}=1$;
+  \item[(ii)] for $v\in H^{M}(0,1)$:
+  $\norm{v-\Pi_Nv}_{L^2}\le C\,h^{M}\abs{v}_{H^{M}}$; for
+  $v\in W^{M,\infty}(0,1)$:
+  $\norm{v-\Pi_Nv}_{\infty}\le C\,h^{M}\abs{v}_{W^{M,\infty}}$;
+  \item[(iii)] \emph{derivative stability:} for $0\le m\le M-1$ and
+  $v\in W^{M,\infty}(0,1)$,
+  \[
+    \norm{(\Pi_Nv)^{(m)}}_{\infty}\;\le\;\norm{v^{(m)}}_{\infty}
+    \;+\;C\,h^{M-m}\abs{v}_{W^{M,\infty}}
+    \;\le\;C(M)\,\norm{v}_{W^{M,\infty}};
+  \]
+  \item[(iv)] $\norm{\Pi_Nv}_{L^2}\le C\norm{v}_{L^2}$ for all
+  $v\in L^2$ (stability in $L^2$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) and the isomorphism: on each element the $M\times M$ evaluation
+matrix $[\phi_m(c_i)]$ is a Vandermonde-type matrix in the ordering of
+the degrees, invertible because the $c_i$ are distinct and the leading
+coefficients do not vanish; the global matrix is block diagonal.
+(ii) is the Peano-kernel argument for interpolation at $M$ distinct
+points in an interval of length $h$: the interpolation error is
+$\int_I G(x,s)v^{(M)}(s)\dd s$ with the Peano kernel satisfying
+$\norm{G(x,\cdot)}_{L^2(I)}\le Ch^{M-1/2}$ and
+$\norm{G(x,\cdot)}_{L^1(I)}\le Ch^{M}$, whence both estimates by
+Cauchy--Schwarz and by the $L^1$--$L^\infty$ duality respectively.
+(iii): $(\Pi_Nv)^{(m)}-(v)^{(m)}$ is the $m$-th derivative of the
+interpolation error; differentiating the Peano representation $m$ times,
+$\abs{(v-\Pi_Nv)^{(m)}(x)}\le\norm{\partial_x^{m}G(x,\cdot)}_{L^1(I)}
+\abs{v}_{W^{M,\infty}(I)}\le C h^{M-m}\abs{v}_{W^{M,\infty}(I)}$, the
+last bound from the explicit form of the Peano kernel of polynomial
+interpolation (its $x$-derivatives scale like $h^{M-m}$ times the
+reference kernel).
+(iv) on each element $\Pi_Nv|_I$ is the polynomial interpolant of
+$v|_I$; by (the proof of) Proposition~\ref{prop:basis}(iv) applied to the
+nodal values, $\norm{\Pi_Nv}_{L^2(I)}^{2}\le C\,h\sum_i\abs{v(\xi_i)}^{2}$
+and the Gauss--Legendre quadrature of $v^{2}$ with $M$ nodes gives
+$h\sum_i\abs{v(\xi_i)}^{2}\le C\int_Iv^{2}$ since $v^{2}$ is square
+integrable and Gauss--Legendre with $M$ nodes is a bounded positive
+quadrature on $I$; summing gives (iv).
+\end{proof}
+
+\begin{remark}[Collocation points as a Riesz stable family]
+\label{rem:colloc-stable}
+Part (iv) is the $L^2$-stability of collocation that makes the
+norm equivalences
+$\norm{v}_{L^2}\asymp N^{-1/2}\norm{(v(\xi_l))}_2$ on $\VKM$ uniform in
+$K$; this is what allows all discrete estimates below to be transferred
+between function norms and matrix norms without losing powers of $N$.
+\end{remark}
+
+%%% SECTIONS 3-10 APPENDED IN PARTS
+\input{part2}
+\input{part3}
+\input{part4}
+
+\end{document}

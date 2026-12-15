@@ -1,0 +1,28 @@
+{
+ "label": "first-panel truncation of the manufactured f: plain composite GL vs refined first panel",
+ "u*": "t^0.5 + t^2",
+ "plain": [
+  {
+   "P": 256,
+   "first_panel_abs_err": "1.44548e-8"
+  },
+  {
+   "P": 512,
+   "first_panel_abs_err": "5.11053e-9",
+   "decrement_ratio": "0.353552"
+  },
+  {
+   "P": 1024,
+   "first_panel_abs_err": "1.80684e-9",
+   "decrement_ratio": "0.353552"
+  }
+ ],
+ "refined": [
+  {
+   "label": "refined first panel, full coverage [0,h]: rule-order and subpanel-count agreement",
+   "P": 2048,
+   "gl16_vs_gl40_8sub": "1.79826e-14",
+   "gl40_8_vs_12sub": "1.28154e-15"
+  }
+ ]
+}

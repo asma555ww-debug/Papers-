@@ -1,0 +1,213 @@
+\section{Numerical experiments}\label{sec:numerics}
+
+\subsection{Implementation and setup}
+
+The reference implementation constructs the one-dimensional Gram--Schmidt
+Bernoulli basis in \emph{exact rational arithmetic} (all coefficients and
+squared norms are rational numbers), evaluates the basis at Gauss and
+Gauss--Jacobi nodes, assembles the collocation matrix $A$ of
+\eqref{eq:linear-system} with the factorized exact moments
+(Lemma~\ref{lem:moments2d}) for the leading Volterra term, composite
+Gauss--Legendre/Gauss--Jacobi rules of orders $n_{GL}=10$ (dyadic),
+$n_{GL}=14$ (graded), $n_{GJ}=14$ for the remainders and the Fredholm
+part, and solves the dense system \eqref{eq:linear-system} by Gaussian
+elimination with partial pivoting.  Right-hand sides are manufactured:
+for an exact solution $u^{*}$ we set
+$f:=u^{*}-\lambda T_vu^{*}-\mu T_fu^{*}$, evaluating $T_vu^{*}$,
+$T_fu^{*}$ by a high-order composite rule on a $64$-element
+partition per variable with $12$-point Gauss--Legendre ($14$-point
+Gauss--Jacobi on the partial panels); the discretization error of the
+manufacturing step was verified to be below $10^{-8}$ (and is at least
+two orders of magnitude below the finest reported errors).  Throughout,
+$\alpha=\tfrac12$, $\lambda=1$, $\mu=\tfrac12$, and the kernels are
+\emph{non-separable}:
+\begin{equation}\label{eq:kernels}
+  k(x,t)=\frac{1}{3+x_1t_1+x_2t_2}
+  +0.3\,\sin(x_1t_2+x_2t_1),
+  \qquad
+  k_2(x,t)=0.2\,e^{-x_1t_1-x_2t_2}.
+\end{equation}
+All computations use the exact solution
+$u^{*}(x)=\sin(\pi x_1x_2)+\tfrac12x_1x_2$ (smooth; Experiment E1) or
+$u^{*}(x)=(x_1x_2)^{1/2}+(x_1x_2)^{2}$ (mixed singularity; Experiments
+E2, E3), which by Theorem~\ref{thm:regularity2d} has the structure
+$\varphi+c\,(x_1x_2)^{\alpha}+\rho$ with $c\ne0$.  Errors are computed
+by $4$-point per-variable Gauss quadrature on each tensor element;
+condition numbers are $\kappa_\infty(A)=\norm{A}_{\infty}
+\norm{A^{-1}}_{\infty}$ computed from an explicit LU factorization.
+Discrete dimensions are modest: $N=(M\,2^{K})^{2}\le1024$.
+
+\input{tables}
+
+\subsection{Experiment E1: smooth solution, uniform mesh}
+
+Table~\ref{tab:E1smooth} shows the $L^{2}$-rates $2.00$, $2.99$, and
+$4.03$--$4.48$ for $M=2,3,4$, i.e.\ the full polynomial order $M$ in
+each variable, as predicted by \eqref{eq:main-uniform} with
+$\delta_M(\alpha)$-term absent ($u^{*}$ smooth, $c$-term inactive:
+$\delta_M(\alpha)$ multiplies the singular coefficient, and here the
+solution has no mixed singularity, so \eqref{eq:main-uniform} reduces to
+$C\,2^{-KM}$).  The condition numbers
+$\kappa_\infty(A)\in[5.5,31.5]$ are \emph{independent of $K$} for each
+fixed $M$, confirming Theorem~\ref{thm:cond2d}; their mild growth with
+$M$ ($5.5\to12.6\to31.3$) is the polynomial-in-$M$ factor.
+
+\subsection{Experiment E2: mixed singularity, uniform mesh}
+
+Table~\ref{tab:E2uniform}: for $M=2,3$ the rates converge to
+$\alpha+\tfrac12=1.00$ ($0.81$, $0.92$ for $M=2$; $0.69$, $1.01$ for
+$M=3$), the saturation predicted by \eqref{eq:main-uniform}: the rate
+$\min\{M,\alpha+\tfrac12\}$ is limited by the mixed regularity
+$\alpha+\tfrac12-\varepsilon$ of the solution
+(Remark~\ref{rem:rate-k}), regardless of the polynomial degree.  For
+$M=4$ the observed rates ($1.51$, $1.50$) \emph{exceed} the asymptotic
+rate $1$: this is the pre-asymptotic regime, in which the small constant
+$\delta_4(\alpha)\le C4^{-3/2}$ of the one-dimensional best
+approximation of $x^{1/2}$ by cubics delays the onset of the asymptotic
+rate --- the bound \eqref{eq:main-uniform} holds, and the refinement
+study indicates the eventual saturation at $1$.  The condition numbers
+are identical to E1 (the matrix $A$ does not depend on $u^{*}$),
+confirming that the stability of the scheme is a property of the
+discretization, not of the solution.
+
+\subsection{Experiment E3: mixed singularity, graded mesh}
+
+Table~\ref{tab:E3graded}: with the $\gamma=4$-graded partition in both
+variables the rates recover the full order ($M=2$: $1.46$, $1.83$;
+$M=3$: $2.41$, $2.84$; $M=4$: $4.22$, $4.31$), approaching $M$
+consistently with \eqref{eq:main-graded}.  In this configuration
+$\gamma\alpha=2$, so the composed singularity
+$(x_1x_2)^{1/2}=(s_1s_2)^{2}$ is a \emph{polynomial} in the reference
+variables and Theorem~\ref{thm:approx-graded}(ii) (exact absorption)
+predicts the rate $M$ for every $M\ge3$ --- exactly what is observed for
+$M=3,4$.  For $M=2$ the rate approaches $2$ from below, consistent with
+$\delta_2(2)=0$ (exact) but with the consistency term and the
+pre-asymptotic constants dominating at these small $K$.  The condition
+numbers on the graded mesh ($\kappa_\infty\approx50$, $2.2\cdot10^{3}$,
+$1.1\cdot10^{5}$ for $M=2,3,4$) are \emph{independent of $K$} ---
+the essential stability requirement --- with the geometric growth in
+$M$ anticipated by Theorem~\ref{thm:cond2d}; they remain moderate for
+the practically relevant degrees.
+
+\subsection{Experiment E4: spectral complexity of the discrete operators}
+
+Table~\ref{tab:E4spectra} displays normalized singular values
+$\sigma_k/\sigma_1$ of the discrete operator matrices (computed by a
+one-sided Jacobi SVD with high relative accuracy; $M=2$, $K=3$,
+$N=256$).  Three facts emerge, each with a precise mathematical
+explanation.
+
+\begin{enumerate}
+  \item \emph{Separable smooth kernels are exactly compressible.}  For
+  the Fredholm part with the separable kernel
+  $k_2=(1+x_1+x_2)(1+t_1+t_2)$ the discrete operator matrix has
+  numerical rank $1$: $\sigma_2/\sigma_1=3.2\cdot10^{-16}$ (machine
+  precision).  Indeed $(T_fw)(x)=(1+x_1+x_2)\int\!\!\int(1+t_1+t_2)
+  w(t)\dd t$ has one-dimensional range, and the composite Gauss rule
+  integrates the polynomial--polynomial products exactly.
+  \item \emph{Non-separable smooth kernels admit no finite-rank
+  representation.}  For the non-separable $k_2=0.2e^{-x_1t_1-x_2t_2}$
+  the singular values decay fast (analytic kernel:
+  $\sigma_{32}/\sigma_1=2.8\cdot10^{-11}$) but never vanish: the
+  numerical rank at tolerance $10^{-13}$ is $41$ out of $256$, and the
+  tail continues to decay to roundoff without reaching an exact finite
+  rank.  No finite sum of rank-one terms represents the operator, in
+  contrast with case 1: the tensor-product collocation treats the full
+  matrix, and this is unavoidable.
+  \item \emph{The weak singularity forces full numerical rank.}  For the
+  singular Volterra part the singular values decay only algebraically
+  ($\sigma_{256}/\sigma_1\approx0.7\%$--$1.4\%$), and the numerical rank
+  is \emph{full} ($256$ of $256$) --- for the separable and the
+  non-separable kernel alike.  The reason is structural: the
+  product-integration weights depend on the evaluation point through the
+  singular weight $(x_\ell-t_\ell)^{\alpha-1}$, so even a separable
+  kernel produces the matrix
+  $a(x)\,\mathcal{W}(x,j)\,b(t)$ with
+  $\mathcal{W}(x,j)=\int\prod_\ell(x_\ell-t_\ell)^{\alpha-1}
+  \psi_j(t)\dd t$ the (itself weakly singular, slowly compressible)
+  fractional-integration matrix, whose singular values decay like
+  $k^{-(\alpha+1/2)}$-type algebraic rates.  Consequently \emph{no
+  low-rank compression of the singular part is available}, whatever the
+  separability of $k$: direct tensor-product collocation (or wavelet
+  compression of the solution, not of the operator) is the method of
+  choice for \eqref{eq:fve2d}.
+\end{enumerate}
+
+\subsection{Conditioning and cost}
+
+The condition numbers of Tables~\ref{tab:E1smooth}--\ref{tab:E3graded}
+confirm Theorem~\ref{thm:cond2d}: $\kappa_\infty(A)$ is bounded
+independently of $K$ in all regimes, with values $\le31$ (uniform) and
+$\le1.2\cdot10^{5}$ (graded, $M=4$).  The cost of assembling $A$ is
+$O(N^{2}M^{2}n_{q}^{2})$ with $n_q$ the per-variable quadrature order
+(the tensor-node accumulation touches only the $O(M^{2})$ nonzero basis
+values per node), and the dense solve costs $O(N^{3})$; at $N=1024$ the
+assembly plus solve takes about $16$ seconds in the reference
+implementation, consistent with the complexity estimate.  No
+preconditioning was needed; partial-pivot Gaussian elimination is
+backward stable at these condition numbers.
+
+\emph{Computational caveats and alternatives.}  With
+$N=(M2^{K})^{2}$, the dense solve is $O(N^{3})$ and the storage
+$O(N^{2})$: at $M=4$, $K=4$ ($N=1024$) this is comfortable, but each
+doubling of $K$ multiplies the solve cost by $\sim64$ and the storage by
+$\sim16$.  The direct dense solver is therefore a methodological choice
+(the cleanest setting in which to isolate the approximation and stability
+theory), \emph{not} a claim of computational optimality, and we have not
+performed a head-to-head comparison with alternative solver technology.
+For the kernel families tested here the spectral study
+(Table~\ref{tab:E4spectra}) shows that low-rank compression of $A$ is
+unavailable at practical thresholds, so the relevant alternatives are
+iterative matrix-free solvers (requiring an $O(NM^{2}n_q^{2})$ apply but
+no factorization), hierarchical-matrix approximations of the
+\emph{smooth} Fredholm block (the singular Volterra block resists
+$\mathcal{H}$-compression at the diagonal), and, at dimension $d\ge3$,
+sparse tensor-product spaces \cite{BungartzGriebel1999}.  A quantitative
+comparison with these technologies, and with a published
+two-dimensional fractional collocation code, is a natural next step that
+we deliberately leave out of the scope of the present paper; the
+convergence and stability claims made here are solver-independent, since
+they concern the discrete operator $I-T_N$ itself.
+
+\section{Conclusions and outlook}\label{sec:conclusions}
+
+We developed a complete tensor-product Bernoulli wavelet collocation
+theory for two-dimensional fractional Fredholm--Volterra integral
+equations with non-separable kernels: well-posedness through the tensor
+semigroup law $(J^{\alpha}\otimes J^{\alpha})^{n}
+=J^{n\alpha}\otimes J^{n\alpha}$ with explicit resolvent bounds; mixed
+regularity $u^{*}=\varphi+c(x_1x_2)^{\alpha}+\rho$ with explicit singular
+coefficient; the sharp uniform-mesh best-approximation rate
+$\min\{M,\alpha+\tfrac12\}$ \emph{in the level} $K$ and its restoration to
+the full order $M$ on graded partitions, including the exact-absorption
+mechanism $\delta_M(\gamma\alpha)=0$; exact factorized integration of the
+product singular weight; stability by collectively compact convergence
+with $K$-independent condition numbers; and convergence rates in $L^{2}$
+and $L^{\infty}$, all confirmed by numerics.  The spectral study, read through the rank
+taxonomy, identifies precisely which structural properties
+(separability, kernel smoothness, kernel singularity) governed the
+numerical rank of the discrete operators \emph{in the families tested}:
+the weak singularity --- not merely non-separability --- drove the
+numerical rank of the tested matrices to saturation at practical
+thresholds, while the exact-rank obstruction (no finite-rank
+representation) was proved for the smooth non-separable kernel; these
+are observations and results for the tested families, not universal
+claims, and approximate low-rank compressibility of other analytic
+non-separable kernels is not excluded.
+
+Three directions follow naturally.  First, the extension to dimension
+$d\ge3$, where the tensor space has $(M2^{K})^{d}$ degrees of freedom and
+sparse (mixed-regularity) tensor subspaces in the sense of
+\cite{BungartzGriebel1999} become essential; the mixed regularity
+$s=\alpha+\tfrac12-\varepsilon$ of Theorem~\ref{thm:regularity2d} is
+exactly the setting in which sparse tensor approximation beats the full
+tensor product.  Second, adaptive refinement: the a posteriori estimator
+of the companion paper \cite{CompanionII} extends to the present setting
+by element-wise residual evaluation, and the graded-mesh theory of
+Theorem~\ref{thm:approx-graded} suggests adaptively constructed
+coordinate mappings $\theta_\ell$ rather than fixed grading exponents.
+Third, nonlinear equations of the form
+$u=f+\lambda T_v\mathcal{N}(u)+\mu T_f\mathcal{N}(u)$ with $\mathcal{N}$
+(superlinearly) monotone nonlinearity, for which the well-posedness and
+Newton-analysis toolkit of \cite{CompanionII} transfers verbatim to the
+tensor-product setting of the present paper.

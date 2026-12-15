@@ -1,0 +1,76 @@
+\begin{table}[htbp]\centering\small
+\caption{E1: smooth solution $u^*=\sin(\pi x_1x_2)+\tfrac12 x_1x_2$, uniform mesh, $\alpha=\tfrac12$.}\label{tab:E1smooth}
+\begin{tabular}{rrrrrrr}
+\toprule
+$M$ & $K$ & $N=(M2^K)^2$ & $\lVert u-u_N\rVert_{L^2([0,1]^2)}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\kappa_\infty(A)$\\
+\midrule
+2 & 1 & 16 & $4.33\mathrm{e}{-2}$ & -- & $1.48\mathrm{e}{-1}$ & $5.47\mathrm{e}{+0}$\\
+2 & 2 & 64 & $1.08\mathrm{e}{-2}$ & 2.00 & $3.94\mathrm{e}{-2}$ & $5.91\mathrm{e}{+0}$\\
+2 & 3 & 256 & $2.71\mathrm{e}{-3}$ & 2.00 & $9.99\mathrm{e}{-3}$ & $6.01\mathrm{e}{+0}$\\
+\midrule
+3 & 1 & 36 & $4.23\mathrm{e}{-3}$ & -- & $1.22\mathrm{e}{-2}$ & $1.26\mathrm{e}{+1}$\\
+3 & 2 & 144 & $5.43\mathrm{e}{-4}$ & 2.96 & $2.09\mathrm{e}{-3}$ & $1.28\mathrm{e}{+1}$\\
+3 & 3 & 576 & $6.82\mathrm{e}{-5}$ & 2.99 & $3.45\mathrm{e}{-4}$ & $1.26\mathrm{e}{+1}$\\
+\midrule
+4 & 1 & 64 & $1.74\mathrm{e}{-5}$ & -- & $7.09\mathrm{e}{-5}$ & $3.14\mathrm{e}{+1}$\\
+4 & 2 & 256 & $7.78\mathrm{e}{-7}$ & 4.48 & $2.71\mathrm{e}{-6}$ & $3.15\mathrm{e}{+1}$\\
+4 & 3 & 1024 & $4.77\mathrm{e}{-8}$ & 4.03 & $2.86\mathrm{e}{-7}$ & $3.12\mathrm{e}{+1}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{E2: weakly singular solution $u^*=(x_1x_2)^{1/2}+(x_1x_2)^2$, uniform mesh, $\alpha=\tfrac12$.}\label{tab:E2uniform}
+\begin{tabular}{rrrrrrr}
+\toprule
+$M$ & $K$ & $N=(M2^K)^2$ & $\lVert u-u_N\rVert_{L^2([0,1]^2)}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\kappa_\infty(A)$\\
+\midrule
+2 & 1 & 16 & $1.78\mathrm{e}{-2}$ & -- & $4.65\mathrm{e}{-2}$ & $5.47\mathrm{e}{+0}$\\
+2 & 2 & 64 & $1.02\mathrm{e}{-2}$ & 0.81 & $4.11\mathrm{e}{-2}$ & $5.91\mathrm{e}{+0}$\\
+2 & 3 & 256 & $5.38\mathrm{e}{-3}$ & 0.92 & $3.15\mathrm{e}{-2}$ & $6.01\mathrm{e}{+0}$\\
+\midrule
+3 & 1 & 36 & $6.86\mathrm{e}{-3}$ & -- & $1.73\mathrm{e}{-2}$ & $1.26\mathrm{e}{+1}$\\
+3 & 2 & 144 & $3.38\mathrm{e}{-3}$ & 1.02 & $1.19\mathrm{e}{-2}$ & $1.28\mathrm{e}{+1}$\\
+3 & 3 & 576 & $1.68\mathrm{e}{-3}$ & 1.01 & $8.25\mathrm{e}{-3}$ & $1.26\mathrm{e}{+1}$\\
+\midrule
+4 & 1 & 64 & $3.26\mathrm{e}{-4}$ & -- & $8.51\mathrm{e}{-4}$ & $3.14\mathrm{e}{+1}$\\
+4 & 2 & 256 & $1.14\mathrm{e}{-4}$ & 1.52 & $4.05\mathrm{e}{-4}$ & $3.15\mathrm{e}{+1}$\\
+4 & 3 & 1024 & $4.02\mathrm{e}{-5}$ & 1.50 & $1.96\mathrm{e}{-4}$ & $3.12\mathrm{e}{+1}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{E3: weakly singular solution, graded partition ($\gamma=4$) in both variables, $\alpha=\tfrac12$.}\label{tab:E3graded}
+\begin{tabular}{rrrrrrr}
+\toprule
+$M$ & $K$ & $N=(M2^K)^2$ & $\lVert u-u_N\rVert_{L^2([0,1]^2)}$ & rate & $\lVert u-u_N\rVert_{\infty}$ & $\kappa_\infty(A)$\\
+\midrule
+2 & 1 & 16 & $1.05\mathrm{e}{-1}$ & -- & $2.51\mathrm{e}{-1}$ & $5.03\mathrm{e}{+1}$\\
+2 & 2 & 64 & $3.81\mathrm{e}{-2}$ & 1.46 & $1.28\mathrm{e}{-1}$ & $5.03\mathrm{e}{+1}$\\
+2 & 3 & 256 & $1.07\mathrm{e}{-2}$ & 1.83 & $5.22\mathrm{e}{-2}$ & $5.00\mathrm{e}{+1}$\\
+\midrule
+3 & 1 & 36 & $2.58\mathrm{e}{-2}$ & -- & $6.55\mathrm{e}{-2}$ & $2.21\mathrm{e}{+3}$\\
+3 & 2 & 144 & $4.84\mathrm{e}{-3}$ & 2.41 & $1.11\mathrm{e}{-2}$ & $2.21\mathrm{e}{+3}$\\
+3 & 3 & 576 & $6.77\mathrm{e}{-4}$ & 2.84 & $2.19\mathrm{e}{-3}$ & $2.21\mathrm{e}{+3}$\\
+\midrule
+4 & 1 & 64 & $5.26\mathrm{e}{-4}$ & -- & $1.57\mathrm{e}{-3}$ & $1.14\mathrm{e}{+5}$\\
+4 & 2 & 256 & $2.82\mathrm{e}{-5}$ & 4.22 & $8.34\mathrm{e}{-5}$ & $1.14\mathrm{e}{+5}$\\
+4 & 3 & 1024 & $1.42\mathrm{e}{-6}$ & 4.31 & $4.75\mathrm{e}{-6}$ & $1.14\mathrm{e}{+5}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]\centering\small
+\caption{E4: normalized singular values $\sigma_k/\sigma_1$ of the discrete operator matrices ($M=2$, $K=3$, $N=256$) and numerical ranks at tolerance $10^{-13}$.}\label{tab:E4spectra}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Discrete operator & $\sigma_2/\sigma_1$ & $\sigma_4/\sigma_1$ & $\sigma_8/\sigma_1$ & $\sigma_{16}/\sigma_1$ & $\sigma_{32}/\sigma_1$ & $\sigma_{64}/\sigma_1$ & $\sigma_{128}/\sigma_1$ & $\sigma_{256}/\sigma_1$ & rank\\
+\midrule
+Fredholm part, separable smooth kernel & $3.17\mathrm{e}{-16}$ & $1.47\mathrm{e}{-16}$ & $9.43\mathrm{e}{-17}$ & $4.57\mathrm{e}{-17}$ & $2.05\mathrm{e}{-17}$ & $1.43\mathrm{e}{-17}$ & $7.85\mathrm{e}{-18}$ & 0 & 1\\
+Fredholm part, non-separable smooth kernel & $8.01\mathrm{e}{-2}$ & $6.42\mathrm{e}{-3}$ & $2.14\mathrm{e}{-4}$ & $1.52\mathrm{e}{-7}$ & $2.84\mathrm{e}{-11}$ & $5.78\mathrm{e}{-16}$ & $3.25\mathrm{e}{-16}$ & $1.01\mathrm{e}{-19}$ & 41\\
+Singular Volterra part, separable kernel & $5.59\mathrm{e}{-1}$ & $4.28\mathrm{e}{-1}$ & $3.09\mathrm{e}{-1}$ & $2.31\mathrm{e}{-1}$ & $1.54\mathrm{e}{-1}$ & $9.16\mathrm{e}{-2}$ & $4.90\mathrm{e}{-2}$ & $6.57\mathrm{e}{-3}$ & 256\\
+Singular Volterra part, non-separable kernel & $5.60\mathrm{e}{-1}$ & $4.27\mathrm{e}{-1}$ & $3.16\mathrm{e}{-1}$ & $2.37\mathrm{e}{-1}$ & $1.54\mathrm{e}{-1}$ & $9.71\mathrm{e}{-2}$ & $5.37\mathrm{e}{-2}$ & $1.43\mathrm{e}{-2}$ & 256\\
+\bottomrule
+\end{tabular}
+\end{table}

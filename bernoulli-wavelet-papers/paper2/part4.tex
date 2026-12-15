@@ -1,0 +1,247 @@
+\section{Numerical experiments}\label{sec:numerics}
+
+\subsection{Setup and reference implementation}
+
+All experiments use the problem class \eqref{eq:fve} with
+\[
+  \alpha=\tfrac12,\qquad \lambda=1,\qquad \mu=-\tfrac12,\qquad
+  g(u)=u+\tfrac1{10}u^3,\qquad g'(u)=1+\tfrac3{10}u^2,
+\]
+\[
+  k_1(x,t)=\frac{e^{xt/2}\cos(x+t)}{2+x+t},
+  \qquad
+  k_2(x,t)=\frac{1}{3+x^2+t^2}+\tfrac12\sin(xt),
+\]
+both smooth (class $C^{\infty}$), non-separable, and with
+$\abs{\mu}\norm{k_2}_{\infty}\le0.42<1$ (hypothesis \eqref{eq:H4}).
+Solutions are constructed by the manufactured-solution technique: for a
+chosen profile $u^*$, the source $f$ is defined by
+$f:=u^*-Tu^*$, with $Tu^*$ evaluated by a very fine composite
+Gauss--Jacobi/Gauss--Legendre quadrature ($2048$ panels, verified
+against independent single-panel high-order rules to
+$10^{-14}$); then $u^*$ solves \eqref{eq:fve} by construction, (H2)
+holds, and the error $\norm{u^*-u_N}$ is computable.  Three profiles are
+used:
+\[
+  u^*_{\mathrm{s}}(x)=e^x\cos(2x)+x^3
+  \quad\text{(smooth, }c=0\text{)},
+\]
+\[
+  u^*_{\mathrm{sing}}(x)=x^{1/2}+x^2
+  \quad\text{(singular class, exponent } \alpha=\tfrac12\text{)}.
+\]
+
+The reference implementation realizes the analyzed scheme
+\eqref{eq:collocation} with $n_G=24$: the diagonal part of the Volterra
+operator is integrated by the closed-form moments of
+Lemma~\ref{lem:moments} (exact, since $g$ is a polynomial of degree
+$d_g=3$ and $g(u_N)$ is a polynomial of degree $9\le2n_G-2$ per
+element), the remainder and Fredholm parts by composite
+Gauss--Legendre/Gauss--Jacobi quadrature; the linearized systems are
+solved by the damped Newton iteration of Section~\ref{sec:newton} with
+tolerance $10^{-12}$ on the residual.  The a posteriori estimator
+\eqref{eq:eta} is evaluated with the exact operator discretized on
+$2^{10}$ panels with 16 Gauss--Legendre nodes and a 24-point
+Gauss--Jacobi terminal panel; its quadrature error, measured against
+independent rules, is below $10^{-14}$, i.e.\
+$\varepsilon_{\mathrm{q}}\approx10^{-15}$ relative to the reported
+$\eta_N$ values, consistent with Remark~\ref{rem:computable}.
+Errors are computed in the discrete $L^2$ norm by 24-point
+Gauss--Legendre quadrature per element and in $L^{\infty}$ by dense
+element-wise sampling; observed rates are the log ratios of successive
+errors at fixed $M$.
+
+\subsection{Experiment N1: smooth solution, optimal rates and
+effectivity}
+
+Table~\ref{tab:N1} reports, for $M=2,3,4$ and $K=2,\dots,5$, the errors,
+the a posteriori estimator $\eta_N$, the effectivity index
+$\mathrm{eff}=\norm{u^*-u_N}_{L^2}/\eta_N$, and the number of Newton
+iterations.  The observed $L^2$ rates are $2.00$, $3.00$, $4.00$
+for $M=2,3,4$: the full order $M$ predicted by
+Theorem~\ref{thm:main}(ii) for the smooth case.  The effectivity index
+lies in $[1.00,1.04]$ and is \emph{decreasing} with refinement,
+confirming both bounds of Theorem~\ref{thm:reliable} with ample margin:
+the estimator $\eta_N$ reproduces the true error to within a few
+percent at every level.
+
+\input{tables}
+
+\subsection{Experiment N2: singular solution on uniform meshes ---
+saturation}
+
+Table~\ref{tab:N2} uses $u^*_{\mathrm{sing}}$ on uniform meshes.  The
+observed rates converge to $1.00=\alpha+\tfrac12$ for both $M=2$ and
+$M=4$: the saturation predicted by Theorem~\ref{thm:main}(ii) and
+sharp by Theorem~\ref{thm:bestapprox}(iii).  Increasing $M$ beyond
+$\alpha+\tfrac12$ does not improve the rate --- only the constant.  The
+effectivity index remains in $[1.01,1.05]$: the residual estimator is
+faithful even in the presence of the endpoint singularity, where the
+solution is not in $H^{1}$.
+
+\subsection{Experiment N3: singular solution on graded meshes ---
+order recovery}
+
+Table~\ref{tab:N3} uses $u^*_{\mathrm{sing}}$ on $\gamma$-graded
+partitions with $\gamma=12$, satisfying the grading condition
+\eqref{eq:gamma-cond} for $M=4$ (indeed $\gamma\alpha+\tfrac12=6.5\ge4$)
+and for $M=2$ ($6.5\ge2$).  The $M=4$ rates recover the full order
+$4$ ($4.17$, $4.05$, $3.99$ at the three finest levels; the coarsest
+level is pre-asymptotic), and the $M=2$ rates converge to $2$ from
+below ($1.27$, $1.61$, $1.85$), as predicted by
+Theorem~\ref{thm:main}(ii) with the mapped analysis of
+Theorem~\ref{thm:bestapprox}.  The effectivity indices are in
+$[1.00,1.09]$, with the largest values at the coarsest levels where the
+pre-asymptotic residual carries additional structure --- exactly the
+regime in which an a posteriori certificate is most valuable.
+
+\subsection{Experiment N4: Newton convergence and multi-start behaviour}
+
+Table~\ref{tab:newton} records the damped Newton residual history for
+$M=3$, $K=4$ (smooth case) from the cold start $c^{(0)}=0$: the
+exponents $0,-2,-5,-10,-16$ double at each step until the roundoff floor
+$\approx10^{-16}$ is reached, with \emph{zero} halvings at every
+iteration --- local quadratic convergence in the sense of
+Theorem~\ref{thm:newton}, in its undamped terminal regime from the first
+step.  Across all runs of Tables~\ref{tab:N1}--\ref{tab:N3} the
+iteration needed $4$ to $5$ iterations from $c^{(0)}=0$ to tolerance
+$10^{-12}$, and no damping was ever activated.
+
+Table~\ref{tab:multistart} addresses the globalization question
+directly, by restarting the same problem ($M=3$, $K=4$) from five
+starting vectors.  The cold start $c^{(0)}=0$ and the moderate start
+$c^{(0)}=\frac12\mathbf{1}$ converge (the latter after transient
+damping, with the halving counts $[0,3,1,1,0,0,0,0]$: the sufficient-
+decrease test \eqref{eq:armijo} rejects the full steps while the
+iterate is outside the terminal ball, exactly as
+Proposition~\ref{prop:damped}(i)--(ii) describes).  The far starts
+$c^{(0)}=\mathbf{1}$, a pseudo-random vector in $[-1,1]^{N}$, and
+$c^{(0)}=5\,\mathbf{1}$ \emph{stagnate}: the residual decreases to a
+positive level ($\approx6\times10^{1}$, $1.2\times10^{1}$,
+$9.9\times10^{1}$ respectively) and the backtracking cap is hit at every
+subsequent iteration --- critical points of the merit function
+$\varphi$, as anticipated in Proposition~\ref{prop:damped}(iii).  This
+negative result delimits the honest claim of the theory: local quadratic
+convergence with a certified basins-of-attraction statement
+(Theorem~\ref{thm:newton}), transient damping with a bounded halving
+count (Proposition~\ref{prop:damped}(i)--(ii)), and \emph{no} global
+convergence guarantee --- in practice the adaptive loop supplies the
+good initial guess (the prolongation of the previous level), which is
+how all adaptive runs of Section~\ref{sec:aposteriori} are started.
+
+\subsection{Experiment N5: the adaptive loop in full --- solve, estimate,
+mark, refine}
+
+Table~\ref{tab:adaptive} reports a complete run of
+Algorithm~\ref{alg:adaptive} on the singular solution
+$u^*_{\mathrm{sing}}(x)=x^{1/2}+x^{2}$ with $M=4$, starting from the
+\emph{uniform} four-element partition, D\"orfler parameter
+$\vartheta=0.5$, termination tolerance $\mathrm{tol}=10^{-5}$ on
+$\eta_N$, and cold-start Newton at every iteration (a conservative
+choice: prolongation from the previous level reduces the iteration
+count further).  The loop is not preset to any grading: the indicators
+concentrate at the endpoint singularity from the first iteration, the
+marking step bisects the leading element (occasionally one further
+element), and the partition becomes geometric towards $x=0$ --- the
+algorithm \emph{discovers} the grading that the a priori meshes of
+Table~\ref{tab:N3} imposed manually.
+
+The results: the estimator and the true error decrease by a factor
+$\approx0.50$ per iteration, with effectivity indices in
+$[1.02,1.05]$ throughout; termination at $\mathrm{tol}=10^{-5}$ occurs
+after ten iterations, at $N=56$ degrees of freedom with true error
+$9.85\times10^{-6}$ --- certified by the estimator to
+$\norm{(I-T)^{-1}}\cdot\eta\approx10^{-5}$.  For comparison at
+relevant $N$: the uniform mesh needs $N=128$ to reach
+$4.08\times10^{-4}$ (rate $1.0$ against $N$), and the a priori
+$\gamma=12$ graded dyadic mesh reaches $2.31\times10^{-5}$ at $N=128$
+(Table~\ref{tab:N3}); the adaptive run reaches
+$9.85\times10^{-6}$ at $N=56$.  Measured against $N$, the aggregated
+rate of the adaptive run over the ten iterations is $\approx4.6$
+(per-iteration rates fluctuate between $3.1$ and $6.3$ as one or two
+elements are added at a time), to be compared with $1.0$ (uniform) and
+$4.0$ (a priori graded) --- the adaptive loop is more economical in
+degrees of freedom than either fixed strategy, at the price of one
+nonlinear solve and one estimator evaluation per iteration (solve
+times of $25$--$90$\,ms per iteration at these sizes; the halving
+counts confirm the undamped terminal regime).  We emphasize that this
+experiment \emph{is} the execution of Algorithm~\ref{alg:adaptive},
+not a proxy: the partitions of Table~\ref{tab:adaptive} are precisely
+those the marking step selected.
+
+\subsection{Discussion}
+
+The experiments support the three theoretical claims at the heart of
+this paper.  First, the nonlinear collocation scheme with exact
+singular moments converges at the full approximation rate, and the
+consistency error $O(h^{\alpha+1})$ never contaminates the observed
+rates --- including the singular graded case, where the interplay
+between the mapping $\theta_\gamma$ and the quadrature could in
+principle have produced order reduction.  Second, the Newton iteration
+converges quadratically with a uniformly bounded number of iterations,
+so the nonlinear solve costs only a small constant times the linear
+solve.  Third, the residual-based estimator $\eta_N$ is both reliable
+and efficient with effectivity indices in a narrow band around $1$,
+uniformly over the refinement levels, the polynomial degrees, and the
+regularity class of the solution.  Fourth, the full adaptive loop
+(Algorithm~\ref{alg:adaptive}), executed from a uniform initial
+partition without any a priori grading information, discovers the
+endpoint grading by itself and is more economical in degrees of freedom
+than both the uniform and the a priori graded dyadic meshes
+(Table~\ref{tab:adaptive}); its convergence is covered by
+Proposition~\ref{prop:adaptive} under the resolution assumption (R2),
+while a linear contraction theory for the nonlocal class remains open
+(Remark~\ref{rem:contraction-open}) --- the observed per-iteration
+factor $\approx0.50$ is reported as an empirical finding.  Finally, the
+damped Newton iteration is fully characterized where the theory can
+certify it (local quadratic convergence, bounded transient damping) and
+honestly delimited where it cannot: far starting vectors stagnate at
+merit-function critical points (Table~\ref{tab:multistart}), which is
+why production runs start from the prolongation of the previous level;
+the adaptive runs of Table~\ref{tab:adaptive} use the conservative
+cold start and nevertheless never damp.
+
+\section{Conclusions}\label{sec:conclusions}
+
+We presented a complete numerical analysis of Bernoulli-wavelet
+collocation for nonlinear fractional Fredholm--Volterra integral
+equations of the second kind.  The well-posedness theory (Schauder
+existence with an explicit ball condition, weighted-norm contraction,
+uniqueness without Volterra smallness under the mild Fredholm condition
+$\abs{\mu}\norm{k_2}_{\infty}<1$, and the Fredholm-alternative
+invertibility of $I-T$) is constructive and its constants are explicit;
+the blow-up example shows that the hypotheses are not vacuous.  The
+product-integration scheme integrates the weak singularity exactly
+against the nonlinear factor by closed-form rational moments, its
+consistency error is $O(h^{\alpha+1})$ uniformly in the discrete space,
+and the resulting convergence rates are $\min\{M,\alpha+\tfrac12\}$
+(uniform meshes, singular solutions), $M$ (smooth solutions), and $M$
+(graded meshes with $\gamma\ge(M-\tfrac12)/\alpha$).  The nonlinear
+discrete system is handled by the Newton--Kantorovich theory: the
+existence of the discrete solution and the local quadratic convergence
+of Newton's iteration are conclusions of one theorem with verifiable,
+level-independent hypotheses, and the damped globalization is
+characterized by a merit-function analysis with bounded transient
+halving counts --- while the multi-start experiment shows honestly that
+far starts stagnate, so that good initial guesses (level prolongation)
+are part of the practical method.  The a posteriori estimator
+$\eta_N=\norm{u_N-Tu_N-f}_{L^2}$ is simultaneously reliable and
+efficient with mesh-independent effectivity bounds; the adaptive loop
+is proved convergent under an explicit resolution assumption, the
+linear contraction question for the nonlocal class is identified as
+open, and the fully executed adaptive algorithm --- started from a
+uniform partition with no a priori grading --- discovers the endpoint
+grading by itself and outperforms both the uniform and the a priori
+graded meshes in degrees of freedom.  The numerical experiments
+confirm every predicted rate and display effectivity indices between
+$1.00$ and $1.09$.
+
+Natural continuations include: the extension to systems of nonlinear
+fractional Fredholm--Volterra equations and to weakly singular
+Fredholm parts; nonlinearities with monotone structure for which the
+weighted-norm uniqueness of Theorem~\ref{thm:uniqueness} can be
+sharpened to a comparison principle; $hp$-versions in which the local
+degree $M$ is driven by the local indicators $\eta_{N,e}$; and the
+multidimensional tensor-product extension pursued in the companion
+paper, where the non-separability of the kernels and the mixed
+regularity of the solution become the central issues.

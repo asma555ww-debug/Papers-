@@ -1,0 +1,941 @@
+\section{The tensor-product Bernoulli wavelet basis}\label{sec:basis}
+
+\subsection{The one-dimensional building block}
+
+We recall the one-dimensional basis of \cite{CompanionI}, which we use as a
+black box.  Let $\mathbb{P}_{M-1}$ denote the polynomials of degree
+$\le M-1$ on $[0,1]$ and let $\phi_0,\dots,\phi_{M-1}$ be the
+\emph{Gram--Schmidt orthonormalization of the Bernoulli polynomials}
+$B_0,\dots,B_{M-1}$ in $L^2(0,1)$; the construction is exact in rational
+arithmetic (all coefficients of the $\phi_m$ are rational numbers, and the
+norms are square roots of rational numbers), which the implementation
+exploits.  On a partition $0=\xi_0<\xi_1<\dots<\xi_{2^{K}}=1$ of $[0,1]$
+(dyadic: $\xi_j=j2^{-K}$; graded:
+$\xi_j=\theta(j2^{-K})$ with $\theta(s)=s^{\gamma}$, $\gamma\ge1$) the
+\emph{Bernoulli wavelets} are
+\begin{equation}\label{eq:psi1d}
+  \psi_{j,m}(x)\;=\;\sqrt{2^{K}}\;
+  \frac{\phi_m\!\bkt{2^{K}\theta(x)-j}}{\sqrt{\norm{\phi_m}_{2}}}
+  \qquad\text{on } I_j:=[\xi_j,\xi_{j+1}],
+\end{equation}
+and $\psi_{j,m}=0$ off $I_j$; here and below $\theta(x)=x$ in the dyadic
+case, so that \eqref{eq:psi1d} reduces to
+$\psi_{j,m}(x)=\sqrt{2^{K}}\phi_m(2^{K}x-j)$ on the reference element.
+We write $V_{K,M}:=\operatorname{span}\{\psi_{j,m}: j=0,\dots,2^{K}-1,\,
+m=0,\dots,M-1\}$, a space of piecewise polynomials of degree $\le M-1$
+with dimension $M\,2^{K}$.  The properties of $V_{K,M}$ proved in
+\cite{CompanionI} that we need are collected in the following lemma; they
+are one-dimensional statements, valid for both the dyadic and the graded
+partition (in the graded case with respect to the push-forward measure,
+i.e.\ after the change of variables $s=\theta(x)$, which is all that is
+used below).
+
+\begin{lemma}[One-dimensional properties; {\cite[Sections 2--3]{CompanionI}}]\label{lem:1d}
+For every $K\ge0$, $M\ge1$ and every admissible partition:
+\begin{enumerate}
+  \item[(i)] \emph{Local support and scaling:} each $\psi_{j,m}$ is
+  supported on $I_j$ and $\psi_{j,m}(x)=\sqrt{2^{K}}\,
+  \phi_m(2^{K}\theta(x)-j)/\sqrt{\norm{\phi_m}_2}$ there; consequently
+  $\norm{\psi_{j,m}}_{L^{2}(I_j)}=1$ (up to the Jacobian factor in the
+  graded case, absorbed in the normalization as in \cite{CompanionI}).
+  \item[(ii)] \emph{Inverse estimates:} for every $w\in V_{K,M}$ and every
+  element $I_j$,
+  \[
+    \norm{w^{(m)}}_{L^{2}(I_j)}\;\le\;
+    C\,\bkt{2^{K}}^{m}\,\norm{w}_{L^{2}(I_j)},\qquad 0\le m\le M,
+  \]
+  and $\norm{w}_{L^{\infty}(I_j)}\le C\,\bkt{2^{K}}^{1/2}
+  \norm{w}_{L^{2}(I_j)}$, with $C$ independent of $K$ and $M$ (for the
+  graded partition, $2^{K}$ is replaced by $2^{K}$ times the local
+  stretching factor $\sup_{I_j}\theta'$, and the estimate is applied in the
+  variable $s=\theta(x)$).
+  \item[(iii)] \emph{Gauss-point interpolation:} let
+  $\{\zeta_{j,i}\}_{i=1}^{M}$ be the $M$ Gauss--Legendre points of $I_j$
+  and let $\Pi_{K,M}$ be the interpolant at the $\{2^{K}M\}$ points
+  $\{\zeta_{j,i}\}$.  Then $\Pi_{K,M}$ maps $C[0,1]$ onto $V_{K,M}$, is
+  exactly stable on $V_{K,M}$ ($\Pi_{K,M}w=w$ for $w\in V_{K,M}$), and
+  \[
+    \norm{\Pi_{K,M}w}_{L^{2}}\;\le\;C\,\norm{w}_{L^{2}},\qquad
+    \norm{w-\Pi_{K,M}w}_{L^{2}}\;\le\;C\,h^{M}\norm{w^{(M)}}_{L^{2}}
+    \;+\;C\,h^{M}\norm{w^{(M)}}_{L^{2}(I_0)}
+  \]
+  for all $w\in H^{M}(0,1)$, $h:=2^{-K}$ (the second term accounts for the
+  possible endpoint singularity and is only used through
+  Lemma~\ref{lem:1d-approx} below).
+\end{enumerate}
+\end{lemma}
+
+\subsection{The tensor-product space}
+
+\begin{definition}[Tensor-product space]\label{def:tensor}
+The two-dimensional approximation space is
+\[
+  \VT \;=\;\operatorname{span}\bigl\{\Psi_{(j,l),(m,n)}(x_1,x_2)
+  :=\psi_{j,m}(x_1)\,\psi_{l,n}(x_2)\bigr\},
+\]
+with dimension $N=(M\,2^{K})^{2}$.  The \emph{tensor elements} are
+$Q_{j,l}=I_j\times I_l$; on each $Q_{j,l}$, $\VT$ restricts to
+$\mathbb{P}_{M-1}(x_1)\otimes\mathbb{P}_{M-1}(x_2)$.
+\end{definition}
+
+\begin{lemma}[Two-dimensional inverse estimates]\label{lem:inv2d}
+For every $w\in\VT$ and every tensor element $Q_{j,l}$:
+\begin{enumerate}
+  \item[(i)] $\norm{\partial_1^{a}\partial_2^{b}w}_{L^{2}(Q_{j,l})}
+  \le C\,\bkt{2^{K}}^{a+b}\norm{w}_{L^{2}(Q_{j,l})}$, $a,b\ge0$,
+  $a+b\le 2M$;
+  \item[(ii)] $\norm{w}_{L^{\infty}(Q_{j,l})}
+  \le C\,2^{K}\,\norm{w}_{L^{2}(Q_{j,l})}$;
+  \item[(iii)] $\norm{w}_{L^{2}([0,1]^{2})}^{2}
+  =\sum_{j,l}\norm{w}_{L^{2}(Q_{j,l})}^{2}$ (elements are disjoint up to
+  measure zero).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For $w=\sum_{m,n}c_{mn}\psi_{j,m}\otimes\psi_{l,n}$ on $Q_{j,l}$,
+$\partial_1^{a}$ acts only on the first factor and
+$\{\psi_{j,m}\}_m$ is, after scaling, an orthonormal system on the
+reference element, so
+$\norm{\partial_1^{a}w}_{L^2(I_j\times I_l)}
+=\norm{\partial_1^{a}(\cdot)\text{ applied in }x_1} \le
+C(2^{K})^{a}\norm{w}_{L^2(I_j\times I_l)}$ by the one-dimensional Markov
+inequality applied in $x_1$ and orthogonality in $x_2$; applying the same
+argument in $x_2$ (or directly to $\partial_1^a w$, whose $x_2$-fibres lie
+in $V_{K,M}$) gives the estimate for $\partial_1^{a}\partial_2^{b}$.
+(ii) By (i) with $(a,b)=(0,0)$ and the one-dimensional
+$L^\infty$--$L^2$ estimate fibre-wise:
+$\abs{w(x_1,x_2)}\le
+C\,\bkt{2^{K}}^{1/2}\norm{w(x_1,\cdot)}_{L^{2}(I_l)}$ for a.e.\ $x_1$,
+and $\norm{w(x_1,\cdot)}_{L^{2}(I_l)}^{2}$ integrated in $x_1$ gives
+$\norm{w}_{L^2}^{2}$; taking the supremum over $x_1$ and using
+$\norm{w(\cdot,\cdot)}_{L^\infty_x L^2_y}\le(2^{K})^{1/2}\norm{w}_{L^2}$
+(one-dimensional inverse in $x_1$) yields
+$\norm{w}_{L^\infty}\le C\,2^{K}\norm{w}_{L^2}$.
+(iii) is immediate since the $Q_{j,l}$ partition the square.
+\end{proof}
+
+\begin{remark}[Graded partitions in both variables]\label{rem:graded2d}
+In the graded case the partition of \emph{each} variable is
+$\xi_j=\theta(j2^{-K})=\bkt{j2^{-K}}^{\gamma}$, $\gamma\ge1$, and the basis
+is $\psi_{j,m}(x)=\sqrt{2^{K}}\phi_m(2^{K}x^{1/\gamma}-j)$ (as in
+\eqref{eq:psi1d}).  All one- and two-dimensional estimates above hold with
+$2^{K}$ replaced by $2^{K}\max_j\bkt{\theta'(\theta^{-1}(\xi_{j+1}))}=
+C_\gamma 2^{K}$; since only $K$-uniformity is used in the stability
+analysis, we keep the notation $2^{K}$ and absorb $C_\gamma$ into $C$.
+The crucial point of the graded construction is \emph{not} the inverse
+estimates but the approximation behavior analyzed in
+Section~\ref{sec:approx}: composing with $\theta$ converts the singular
+function $x^{\alpha}$ into $s^{\gamma\alpha}$, which is smoother (and, for
+$\gamma\alpha\in\{0,\dots,M-1\}$, a polynomial).
+\end{remark}
+
+\section{Well-posedness and mixed regularity}\label{sec:wellposed}
+
+Define the Volterra and Fredholm operators on $L^{2}([0,1]^{2})$ (and on
+$C([0,1]^{2})$):
+\begin{align}
+  (T_v w)(x)&=\frac1{\Gamma(\alpha)^{2}}\int_0^{x_1}\!\!\int_0^{x_2}
+  \prod_{\ell=1}^{2}(x_\ell-t_\ell)^{\alpha-1}k(x,t)\,w(t)\,\dd t,
+  \label{eq:Tv}\\
+  (T_f w)(x)&=\int_0^1\!\!\int_0^1 k_2(x,t)\,w(t)\,\dd t,
+  \label{eq:Tf}
+\end{align}
+so that \eqref{eq:fve2d} reads $u=f+\lambda T_vu+\mu T_fu$.
+
+\begin{proposition}[Boundedness and compactness]\label{prop:compact2d}
+$T_f$ is Hilbert--Schmidt on $\Ltwosq$ (hence bounded and compact), with
+$\norm{T_f}_{\Ltwosq\to\Ltwosq}\le\norm{k_2}_{L^2([0,1]^4)}$.  For $T_v$
+there are two regimes, and we state them separately:
+\emph{(i)~$\alpha>\tfrac12$:} the Volterra kernel is square-integrable on
+the triangle, so $T_v$ is Hilbert--Schmidt (hence compact), with
+\[
+  \norm{T_v}_{\Ltwosq\to\Ltwosq}
+  \;\le\;\norm{k}_{\infty}\,
+  \norm{K_\alpha}^{2}_{L^{2}(\triangle)}
+  \;=\;\frac{\norm{k}_{\infty}}{\Gamma(\alpha)^{2}\,(2\alpha-1)} ,
+  \qquad
+  K_\alpha(x_1,t_1):=\Gamma(\alpha)^{-1}(x_1-t_1)^{\alpha-1} .
+\]
+\emph{(ii)~$0<\alpha\le\tfrac12$:} the kernel is \emph{not}
+square-integrable on the triangle
+($\int_{\triangle}\prod_\ell(x_\ell-t_\ell)^{2\alpha-2}=\infty$), so $T_v$
+is \emph{not} Hilbert--Schmidt; it is nevertheless \emph{bounded}, by the
+factorization $T_v=M_k\circ(J^{\alpha}\otimes J^{\alpha})$ with $M_k$ a
+bounded multiplier and
+\[
+  \norm{(J^{\alpha}\otimes J^{\alpha})w}_{2}^{2}
+  =\int_0^1\norm{J^{\alpha}\!\bigl[J^{\alpha}w(\cdot,x_2)\bigr]}_{L^2(0,1)}^{2}
+  \dd x_2
+  \le \norm{J^{\alpha}}^{4}_{L^2\to L^2}\norm{w}_{2}^{2},
+\]
+where $\norm{J^{\alpha}}_{L^2(0,1)\to L^2(0,1)}\le C_\alpha<\infty$ for
+every $\alpha\in(0,1)$ by Schur's test with weight $w(t)=t^{-\beta}$,
+$\beta\in(0,\alpha)$ (see the proof).  In this regime compactness does
+\emph{not} follow from square-integrability; it follows from the
+Sobolev mapping properties of the fractional integral, see the end of the
+proof.
+\end{proposition}
+
+\begin{proof}
+$T_f$ is an integral operator with square-integrable kernel
+$k_2\in L^{2}([0,1]^{4})$, hence Hilbert--Schmidt with the stated norm.
+For $T_v$ with $\alpha>\tfrac12$: the kernel
+$\Gamma(\alpha)^{-2}\prod_\ell(x_\ell-t_\ell)^{\alpha-1}k(x,t)$ satisfies
+$\abs{K(x,t)}^{2}\le\Gamma(\alpha)^{-4}\norm{k}_{\infty}^{2}
+\prod_\ell(x_\ell-t_\ell)^{2\alpha-2}$, and
+$\int_0^{1}\int_0^{x_\ell}(x_\ell-t_\ell)^{2\alpha-2}\dd t_\ell\dd x_\ell
+=1/(2\alpha-1)$; the operator is Hilbert--Schmidt with the displayed norm
+bound.  For $0<\alpha\le\tfrac12$, the square-integral of the kernel
+diverges at the diagonal, so Hilbert--Schmidt fails.  Boundedness: with
+$M_k$ the multiplier by $k$, the Schur test for $J^{\alpha}$ on
+$L^2(0,1)$ uses the weight $w(t)=t^{-\beta}$, $\beta\in(0,\alpha)$:
+\[
+  \sup_{x}\int_0^{x}\Gamma(\alpha)^{-1}(x-t)^{\alpha-1}
+  \Bigl(\frac{t}{x}\Bigr)^{\beta}\dd t
+  \;\le\;\frac{\Gamma(\alpha)^{-1}\Gamma(\alpha)\Gamma(1-\beta)}
+  {\Gamma(\alpha+1-\beta)}
+  \;=:\;C_\beta<\infty,
+\]
+and the adjoint integral is bounded by the same constant with
+$t^{\beta-1}$-type estimates, so
+$\norm{J^{\alpha}}_{L^2\to L^2}\le C_\beta$; taking $L^2(0,1)$-norms
+fiberwise in $x_2$ and then in $x_1$ gives the displayed factorized bound.
+Compactness for all $\alpha\in(0,1)$: the fractional integral maps
+$L^{2}(0,1)$ \emph{boundedly into the Sobolev space} $H^{\alpha}(0,1)$
+\cite[Ch.~2]{Samko1993}, and the embedding $H^{\alpha}(0,1)\hookrightarrow
+L^{2}(0,1)$ is compact for every $\alpha>0$; hence $J^{\alpha}$ is
+compact on $L^{2}(0,1)$.  The tensor product of two compact operators on
+Hilbert spaces is compact, so $J^{\alpha}\otimes J^{\alpha}$ is compact on
+$\Ltwosq$ for every $\alpha\in(0,1)$, and composing with the bounded
+multiplier $M_k$ shows $T_v$ is compact in both regimes (i) and (ii).
+This argument replaces, and is cleaner than, the iteration-based
+compactness route; the kernel-iteration bound
+(Theorem~\ref{thm:resolvent}) remains the tool for the resolvent series.
+\end{proof}
+
+The key structural fact is the \emph{semigroup law} of the tensor-product
+fractional integral, which makes the two-dimensional iteration as clean as
+the one-dimensional one.
+
+\begin{lemma}[Tensor semigroup law]\label{lem:semigroup}
+For $0<\beta\le1$ let $\mathcal{J}_\beta:=J^{\beta}\otimes J^{\beta}$, i.e.
+\[
+  (\mathcal{J}_\beta w)(x)=\frac1{\Gamma(\beta)^{2}}
+  \int_0^{x_1}\!\!\int_0^{x_2}
+  \prod_{\ell=1}^{2}(x_\ell-t_\ell)^{\beta-1}w(t)\,\dd t .
+\]
+Then $\mathcal{J}_\alpha\mathcal{J}_\beta=\mathcal{J}_{\alpha+\beta}$ on
+$L^{2}([0,1]^{2})$ for $\alpha,\beta>0$ with $\alpha+\beta\le 2$; in
+particular $(\mathcal{J}_\alpha)^{n}=\mathcal{J}_{n\alpha}$ for all
+$n\in\N$ with $n\alpha\le 2$ in the classical sense, and the formula
+extends to all $n$ in the sense of integrable kernels, the kernel of
+$\mathcal{J}_{n\alpha}$ being
+\begin{equation}\label{eq:semigroup-kernel}
+  K_{n}(x,t)=\prod_{\ell=1}^{2}
+  \frac{(x_\ell-t_\ell)^{n\alpha-1}}{\Gamma(n\alpha)}\,
+  \chi_{\{0\le t_\ell<x_\ell\le1\}} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Fubini and the one-dimensional semigroup law
+$J^{\alpha}J^{\beta}=J^{\alpha+\beta}$ (valid since
+$\int_t^x(x-s)^{\alpha-1}(s-t)^{\beta-1}\dd s=(x-t)^{\alpha+\beta-1}
+B(\alpha,\beta)$ and $\Gamma(\alpha)\Gamma(\beta)B(\alpha,\beta)
+=\Gamma(\alpha+\beta)$):
+\[
+  \bigl[(J^{\alpha}\otimes J^{\beta_2})(J^{\alpha_2}\otimes
+  J^{\beta_2})w\bigr](x)
+  =\bigl[J^{\alpha}\bigl(J^{\alpha_2}\bigr)
+  \bigr]\otimes\bigl[J^{\beta_2}J^{\beta_2}\bigr]w\,(x)
+  =\mathcal{J}_{\alpha+\alpha_2,\beta_2+\beta_2'}w(x),
+\]
+interpreting the tensor product of integral operators factor-wise; the
+computation is legitimate because the integrands are nonnegative (for
+$w\ge0$) so Tonelli applies, and the general case follows by linearity and
+domination on $L^{2}$.  Applying this factor-wise with
+$\alpha=\beta$ gives $(J^{\alpha}\otimes J^{\alpha})^{n}
+=J^{n\alpha}\otimes J^{n\alpha}$, whose kernel is
+\eqref{eq:semigroup-kernel} by the explicit form of the iterated
+one-dimensional Riemann--Liouville integral \cite[Section 2.4]{Podlubny1999}
+(see also \cite{CompanionI} for the one-dimensional statement).
+\end{proof}
+
+\begin{theorem}[Volterra resolvent]\label{thm:resolvent}
+Let $0<\alpha\le1$ and $\lambda\in\R$.  Then $I-\lambda T_v$ is invertible
+on $\Ltwosq$ and on $C([0,1]^{2})$, and
+\begin{equation}\label{eq:resolvent-series}
+  (I-\lambda T_v)^{-1}\;=\;\sum_{n=0}^{\infty}\lambda^{n}T_v^{n}
+  \qquad\text{with norm convergence,}
+\end{equation}
+\begin{equation}\label{eq:resolvent-bound}
+  \norm{(I-\lambda T_v)^{-1}}_{\Ltwosq\to\Ltwosq}
+  \;\le\;1+\sum_{n=1}^{\infty}
+  \frac{\bkt{\abs{\lambda}\,\norm{k}_{\infty}}^{n}}
+  {\Gamma(n\alpha)^{2}\,(2n\alpha-1)^{+}}
+  \;=:\;C_{\mathrm{res}}(\lambda,\alpha,\norm{k}_{\infty})\;<\;\infty .
+\end{equation}
+The Neumann series converges for \emph{every} $\lambda$ (no smallness
+condition), because $\Gamma(n\alpha)$ grows super-exponentially.
+\end{theorem}
+
+\begin{proof}
+Define the iterated kernels $K_1(x,t)=\Gamma(\alpha)^{-2}
+\prod_\ell(x_\ell-t_\ell)^{\alpha-1}k(x,t)$ and
+$K_{n+1}(x,t)=\int_0^{x_1}\!\int_0^{x_2}K_1(x,s)K_n(s,t)\dd s$, so that
+$T_v^{n}$ has kernel $K_n$.  We claim
+\begin{equation}\label{eq:kernel-iteration}
+  \abs{K_n(x,t)}\;\le\;\norm{k}_{\infty}^{n}\,
+  \frac{\prod_{\ell=1}^{2}(x_\ell-t_\ell)^{n\alpha-1}}{\Gamma(n\alpha)^{2}}
+  \chi_{\{t_\ell<x_\ell\}},\qquad n\ge1 .
+\end{equation}
+The case $n=1$ is immediate.  Induction step:
+\begin{align*}
+  \abs{K_{n+1}(x,t)}
+  &\le\frac{\norm{k}_{\infty}^{n}}{\Gamma(\alpha)^{2}\Gamma(n\alpha)^{2}}
+  \int_{t_1}^{x_1}\!\!\int_{t_2}^{x_2}
+  (x_1-s_1)^{\alpha-1}(x_2-s_2)^{\alpha-1}\\
+  &\qquad\times(s_1-t_1)^{n\alpha-1}(s_2-t_2)^{n\alpha-1}
+  \chi_{\{s_\ell>t_\ell\}}\dd s_1\dd s_2\\
+  &=\frac{\norm{k}_{\infty}^{n}}{\Gamma(\alpha)^{2}\Gamma(n\alpha)^{2}}
+  \prod_{\ell=1}^{2}
+  \int_{t_\ell}^{x_\ell}(x_\ell-s_\ell)^{\alpha-1}
+  (s_\ell-t_\ell)^{n\alpha-1}\dd s_\ell\\
+  &=\frac{\norm{k}_{\infty}^{n}}{\Gamma(\alpha)^{2}\Gamma(n\alpha)^{2}}
+  \prod_{\ell=1}^{2}(x_\ell-t_\ell)^{(n+1)\alpha-1}
+  B(\alpha,n\alpha)\\
+  &=\norm{k}_{\infty}^{n+1}
+  \frac{\prod_\ell (x_\ell-t_\ell)^{(n+1)\alpha-1}}{\Gamma((n+1)\alpha)^{2}},
+\end{align*}
+using Fubini (the integrand is nonnegative), the Beta-integral identity
+$\int_t^x(x-s)^{\alpha-1}(s-t)^{n\alpha-1}\dd s
+=(x-t)^{(n+1)\alpha-1}B(\alpha,n\alpha)$, and
+$B(\alpha,n\alpha)=\Gamma(\alpha)\Gamma(n\alpha)/\Gamma((n+1)\alpha)$,
+valid also at the boundary terms by the standard limiting argument
+\cite[Section 2.4]{Podlubny1999}.  This proves
+\eqref{eq:kernel-iteration}.  Hence
+\[
+  \norm{T_v^{n}}_{\Ltwosq\to\Ltwosq}
+  \;\le\;\norm{K_n}_{L^{2}([0,1]^{4})}
+  \;\le\;\frac{\norm{k}_{\infty}^{n}}{\Gamma(n\alpha)^{2}}\,
+  \frac{1}{\bigl(2n\alpha-1\bigr)^{+}},
+\]
+the last factor being the $L^{2}$-norm of
+$\prod_\ell(x_\ell-t_\ell)^{n\alpha-1}$ over
+$\{t_\ell<x_\ell\}$, which equals
+$\prod_\ell\bkt{\textstyle\int_0^1\int_0^{x}(x-t)^{2n\alpha-2}
+\dd t\dd x}^{1/2}=1/(2n\alpha-1)$ when $n\alpha>\tfrac12$ and is bounded by
+$1$ otherwise.  Since
+$\sum_n \bkt{\abs{\lambda}\norm{k}_{\infty}}^{n}
+\Gamma(n\alpha)^{-2}<\infty$ (super-exponential decay of
+$1/\Gamma(n\alpha)$: by Stirling, $\Gamma(n\alpha)^{-2}\sim
+\exp(-2n\alpha\log(n\alpha)+2n\alpha)$), the series
+\eqref{eq:resolvent-series} converges in operator norm, its sum is a right
+and left inverse of $I-\lambda T_v$, and the bound
+\eqref{eq:resolvent-bound} follows.  On $C([0,1]^{2})$ the same kernel
+estimates give
+$\norm{T_v^{n}w}_{\infty}\le\norm{k}_{\infty}^{n}
+\norm{w}_{\infty}\prod_\ell\int_0^{1}(1-t)^{n\alpha-1}\dd t
+/\Gamma(n\alpha)^{2}=\norm{k}_{\infty}^{n}\norm{w}_{\infty}
+/\Gamma(n\alpha+1)^{2}$, so the series converges in
+$\mathcal{L}(C)$ as well.
+\end{proof}
+
+\begin{theorem}[Well-posedness]\label{thm:wellposed2d}
+Let \eqref{eq:assumption-k} hold and $\lambda,\mu\in\R$, $\mu\ne0$.  Set
+$S:=(I-\lambda T_v)^{-1}T_f$, a compact operator on $\Ltwosq$ and on
+$C([0,1]^{2})$.  Then:
+\begin{enumerate}
+  \item[(i)] \eqref{eq:fve2d} has a unique solution
+  $u^{*}\in\Ltwosq$ (in fact $u^{*}\in C([0,1]^{2})$ if $f$ is continuous)
+  if and only if $1/\mu$ is not in the spectrum of $S$; the exceptional
+  set of $\mu$ is at most countable and accumulates only at $0$.
+  \item[(ii)] If $\abs{\mu}\,\norm{S}_{2\to2}<1$ then
+  \begin{equation}\label{eq:wp-bound}
+    \norm{u^{*}}_{2}\;\le\;
+    \frac{C_{\mathrm{res}}\,\norm{f}_{2}}
+    {1-\abs{\mu}\,\norm{S}_{2\to2}},
+    \qquad
+    \norm{S}_{2\to2}\;\le\;C_{\mathrm{res}}\,\norm{k_2}_{L^{2}([0,1]^{4})},
+  \end{equation}
+  and \eqref{eq:fve2d} is stable with respect to perturbations of $f$ in
+  the same norm.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Rewrite \eqref{eq:fve2d} as $u=f+\lambda T_vu+\mu T_fu$, i.e.
+$(I-\lambda T_v)u=f+\mu T_fu$ and
+\begin{equation}\label{eq:reduced}
+  u\;=\;f+\mu S u,\qquad S:=(I-\lambda T_v)^{-1}T_f .
+\end{equation}
+By Theorem~\ref{thm:resolvent}, $(I-\lambda T_v)^{-1}$ is a bounded
+operator with norm $C_{\mathrm{res}}$ on both spaces, and $T_f$ is compact
+(Proposition~\ref{prop:compact2d}), so $S$ is compact.  Statement (i) is
+the Fredholm alternative for $I-\mu S$ with compact $S$
+\cite[Chapter 1]{Atkinson1997}: $I-\mu S$ is injective with closed range
+and finite-dimensional cokernel, invertibility failing exactly when
+$1/\mu\in\sigma(S)$; $\sigma(S)\setminus\{0\}$ is countable with $0$ as
+the only possible accumulation point, since $S$ is compact on an infinite-
+dimensional space.  (ii) follows from \eqref{eq:reduced} by the Neumann
+series: $\norm{u}_{2}\le\norm{f}_{2}+\abs{\mu}\norm{S}\norm{u}_{2}$ and
+$\norm{S}\le C_{\mathrm{res}}\norm{k_2}_{L^2}$.
+\end{proof}
+
+\begin{remark}
+Because the Volterra resolvent exists for \emph{every} $\lambda$
+(Theorem~\ref{thm:resolvent}), the well-posedness of \eqref{eq:fve2d} is
+limited only by the Fredholm part --- exactly as in one dimension
+\cite{CompanionI,CompanionII}.  For the pairs
+$(\lambda,\mu)=(1,\tfrac12)$ used in the numerical experiments, the
+exceptional set is not met.
+\end{remark}
+
+\begin{lemma}[Volterra smoothing and convergence of the resolvent series
+in mixed norms]\label{lem:smoothing2d}
+Let $k\in C^{3}([0,1]^{4})$ and let $T_v$ denote the Volterra part of the
+operator (kernel $k$, weight $\prod_{\ell}(x_\ell-t_\ell)^{\alpha-1}$ on
+the quadrant $t_\ell\le x_\ell$).  Then:
+\begin{enumerate}
+  \item[(i)] \emph{smoothing:} for every $m\ge1$ and every
+  $s\ge0$ with $m\alpha<3$,
+  \[
+    \norm{T_v^{\,m}w}_{H^{s}_{mix}}
+    \;\le\;C_{m,s}\,\norm{w}_{L^{2}(0,1)^{2}} ,
+  \]
+  where $C_{m,s}$ depends on $m$, $s$, $\alpha$, $\norm{k}_{C^{m'}}$
+  with $m'>m$, but \emph{not} on $w$; more precisely
+  $T_v^{\,m}=\bigl(M_k\mathcal{J}_\alpha+R_1\bigr)^{m}$ and each
+  factor $M_k\mathcal{J}_\alpha$ gains $\alpha$ derivatives per
+  variable ($\mathcal{J}_\alpha\colon H^{r}_{mix}\to
+  H^{r+\alpha}_{mix}$ bounded for every $r\ge0$) while $R_1$ gains
+  $\alpha$ in one variable and $\alpha+1$ in the other, and
+  multiplication by $k\in C^{3}$ is bounded on $H^{r}_{mix}$ for
+  $r<3$;
+  \item[(ii)] \emph{quasi-nilpotence on $L^{2}$:} with
+  $K:=\norm{k}_{L^{\infty}}\,\abs{\lambda}\,\Gamma(\alpha)^{-2}$,
+  \[
+    \norm{T_v^{\,n}}_{L^{2}\to L^{2}}
+    \;\le\;\frac{K^{n}}{\Gamma(n\alpha+1)\,\Gamma(n\alpha+2)}\cdot C^{n},
+    \qquad n\ge1,
+  \]
+  for an absolute $C$: the $n$-th iterated kernel is supported on the
+  $2n$-fold simplex $t^{(1)}\le\dots\le t^{(n)}\le x$ coordinatewise and
+  carries $n$ weak singularities, integrated by the Dirichlet recursion
+  \eqref{eq:J-monomial};
+  \item[(iii)] consequently the resolvent series
+  $u^{*}=\sum_{n\ge0}\lambda^{n}T_v^{\,n}v$ converges in
+  $H^{s}_{mix}$ for \emph{every} $s<3$, unconditionally in
+  $\lambda$: for $n$ large enough that $n\alpha\ge s$, (i) with
+  $m=n-\lceil s/\alpha\rceil$ and (ii) give the geometric tail
+  $\norm{\lambda^{n}T_v^{\,n}v}_{H^{s}_{mix}}
+  \le C_{s}\,\abs{\lambda}^{n}\norm{T_v^{\,n-\lceil s/\alpha\rceil}}_{L^{2}\to
+  L^{2}}\,\norm{v}_{L^{2}}\to0$ superexponentially.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The one-dimensional Riemann--Liouville integral satisfies
+$\norm{J^{\alpha}w}_{H^{r+\alpha}(0,1)}\le
+C\,\norm{w}_{H^{r}(0,1)}$ for $r\ge0$ (fractional integration
+theorem; for $r=0$ it is the Schur-type bound
+$\norm{J^{\alpha}}_{L^2\to L^2}\le(\Gamma(\alpha+1)^2
+(2\alpha+1))^{-1/2}\dots\le\Gamma(\alpha)^{-1}/\sqrt{2\alpha+1}$, and
+for $r>0$ it follows by interpolation between the endpoint cases
+$r=0$ and the monomial identity \eqref{eq:J-monomial} on the dense set
+of polynomials, extended by density; equivalently by the commutation
+$J^{\alpha}\partial^{r}=J^{\alpha-r}-$boundary terms on
+$H^{r}$).  Tensoring gives
+$\mathcal{J}_\alpha\colon H^{r}_{mix}\to H^{r+\alpha}_{mix}$ with the
+product norm bound.  Multiplication by $k\in C^{3}$ is bounded on
+$H^{r}_{mix}$ for $r<3$ (Moser--type product estimate, both factors
+regular enough since $r<3\le3$).  The structure
+$T_v=M_k\mathcal{J}_\alpha+R_1$ of Step~1 below is a bounded-operator
+identity on $L^{2}$, and $R_1$ carries the extra factor
+$(t_\ell-x_\ell)$, which produces one additional $\alpha$-power of
+smoothing in the $\ell$-th variable by the monomial recursion
+\eqref{eq:J-monomial} applied to the Taylor remainders.  Composing
+$m$ factors and using that the mixed norm of a product is controlled
+by the product of mixed norms yields (i); the cap $m\alpha<3$ comes
+from the multiplication estimates, $k$ being only $C^{3}$.
+(ii) The $n$-th power of a Volterra quadrature kernel is its
+$n$-fold iterated kernel,
+$k_{(n)}(x,t)=\int_{[t,x]}\dots\int k(x,t^{(n-1)})
+\prod_{j}\bigl((x_{j}-t^{(1)}_{j})\dots\bigr)^{\alpha-1}$ supported on
+the coordinatewise simplex; bounding each kernel by
+$\norm{k}_{\infty}$ and integrating the $2n$ singular factors over the
+simplex by the Dirichlet recursion gives the displayed
+$\Gamma$-denominators, which decay superexponentially in $n$.  (iii)
+split the series at $N:=\lceil s/\alpha\rceil+1$: the finitely many
+low-order terms lie in $H^{s}_{mix}$ by (i); for the tail,
+$\norm{T_v^{\,n}v}_{H^{s}_{mix}}\le
+C_{s}\norm{T_v^{\,n-N}}_{L^{2}\to L^{2}}\,\norm{T_v^{\,N}v}_{L^{2}}$
+by (i), and (ii) makes this a superexponentially decaying sequence.
+\end{proof}
+
+\begin{theorem}[Mixed regularity of the solution]\label{thm:regularity2d}
+Let \eqref{eq:assumption-k} hold and let $u^{*}$ be the (unique) solution
+of \eqref{eq:fve2d}.  Then
+\begin{equation}\label{eq:regularity-decomp}
+  u^{*}(x_1,x_2)\;=\;\varphi(x_1,x_2)\;+\;c\,(x_1x_2)^{\alpha}\;+\;\rho(x_1,x_2),
+\end{equation}
+where
+\[
+  c\;=\;\frac{\lambda\,k(0,0,0,0)\,u^{*}(0,0)}{\Gamma(\alpha+1)^{2}},
+\]
+$\varphi\in C^{1}([0,1]^{2})\cap C^{2}([\epsilon,1]^{2})$ for every
+$\epsilon>0$, and the remainder $\rho$ admits the expansion
+\begin{equation}\label{eq:rho-expansion}
+  \rho\;=\;\sum_{\substack{(a,b)\in\Lambda\\(a,b)\ne(0,0)}}
+  c_{ab}\,x_1^{\alpha+a}x_2^{\alpha+b}\;+\;\tilde\rho,
+\end{equation}
+with $\Lambda\subset\N_0^{2}$, $\abs{a}+\abs{b}\le3$, explicit
+coefficients $c_{ab}$ obtained by the monomial recursion
+\eqref{eq:J-monomial} (for instance
+$c_{10}=-\lambda\,\partial_1k(0,0,0,0)\,u^{*}(0,0)
+\,\Gamma(\alpha+1)\,\Gamma(\alpha+2)^{-1}
+\cdot\Gamma(\alpha+1)^{-2}\Gamma(\alpha+1)$-type expressions; we do not
+need their closed forms, only that they are finite and that the
+corresponding monomials have higher regularity), and
+$\tilde\rho\in C^{1}([0,1]^{2})$.  In particular, $u^{*}$ has
+\emph{mixed} Sobolev regularity: for every $s<\alpha+\tfrac12$,
+$\norm{u^{*}}_{H^{s}\otimes^{mix}H^{s}}<\infty$ where
+\[
+  \norm{w}_{H^{s}_{mix}}^{2}:=
+  \sum_{\abs{\beta_\ell}<s,\ \ell=1,2}
+  \norm{\partial_1^{\beta_1}\partial_2^{\beta_2}w}_{L^{2}}^{2},
+\]
+and $u^{*}-c(x_1x_2)^{\alpha}$ has mixed regularity
+$s<\min\{\alpha+1,\alpha+\tfrac32\}$.
+\end{theorem}
+
+\begin{proof}
+Write $v:=f+\mu T_fu^{*}\in C^{1}([0,1]^{2})$ (since $u^{*},k_2$ are
+continuous and $k_2\in C^3$), so $u^{*}=(I-\lambda T_v)^{-1}v
+=\sum_{n\ge0}\lambda^{n}T_v^{n}v$.  We analyze the singular behavior
+term by term.  The core lemma is the action of
+$\mathcal{J}_\alpha=J^{\alpha}\otimes J^{\alpha}$ on monomials: for
+$a,b>-1$,
+\begin{equation}\label{eq:J-monomial}
+  \mathcal{J}_\alpha\bkt{x_1^{a}x_2^{b}}
+  =\frac{\Gamma(a+1)\,\Gamma(b+1)}
+  {\Gamma(a+\alpha+1)\,\Gamma(b+\alpha+1)}\,
+  x_1^{a+\alpha}x_2^{b+\alpha},
+\end{equation}
+which follows from
+$\int_0^{x}(x-t)^{\alpha-1}t^{a}\dd t=x^{a+\alpha}B(\alpha,a+1)
+=x^{a+\alpha}\Gamma(a+1)\Gamma(\alpha)/\Gamma(a+\alpha+1)$, twice.
+
+\emph{Step 1 (leading singular term of $T_v^{n}v$).}  Split
+$k(x,t)=k(x,x)+\kappa(x,t)$ with
+$\kappa(x,t)=\sum_{\ell=1}^{2}(t_\ell-x_\ell)\,\tilde\kappa_\ell(x,t)$,
+$\tilde\kappa_\ell\in C^{2}([0,1]^{4})$ (a standard Taylor expansion in
+$(t_1,t_2)$ about $(x_1,x_2)$).  Then
+\[
+  T_vw=M_k\,\mathcal{J}_\alpha w
+  +\frac1{\Gamma(\alpha)^2}\sum_{\ell}
+  \int\!\!\int \prod_{\ell'}(x_{\ell'}-t_{\ell'})^{\alpha-1}
+  (t_\ell-x_\ell)\tilde\kappa_\ell(x,t)w(t)\dd t
+  =:M_k\mathcal{J}_\alpha w+R_1w,
+\]
+where $M_kw(x)=k(x,x)\,(\mathcal{J}_\alpha w)(x)$.  For
+$w\in C^{1}$: by \eqref{eq:J-monomial} applied to the Taylor expansion
+$w(t)=w(0,0)+O(\abs{t})$,
+\begin{equation}\label{eq:Jw-lead}
+  (\mathcal{J}_\alpha w)(x)
+  =\frac{w(0,0)}{\Gamma(\alpha+1)^{2}}\,x_1^{\alpha}x_2^{\alpha}
+  +r_w(x),\qquad
+  r_w=\sum_{\ell=1}^{2}O\bkt{x_1^{\alpha}x_2^{\alpha+\min\{1,\cdot\}}}
+  \text{-type monomials of total excess }\ge1,
+\end{equation}
+more precisely $r_w$ is a (convergent) sum of monomials
+$x_1^{\alpha+a}x_2^{\alpha+b}$ with $a+b\ge1$ plus a $C^{1}$ term, by
+termwise application of \eqref{eq:J-monomial} to the second-order Taylor
+polynomial of $w$ and estimation of the remainder (which is
+$O(\abs{t}^{2})$ and maps to $O(x_1^{\alpha}x_2^{\alpha+2}+\dots)$,
+integrable and $C^1$).  Similarly
+$R_1w$ contains only monomials with $a+b\ge1$: the factor
+$(t_\ell-x_\ell)$ contributes an extra power of one variable, since
+$\int_0^{x_\ell}(x_\ell-t_\ell)^{\alpha-1}(t_\ell-x_\ell)t_\ell^{b}\dd t_\ell
+=-x_\ell^{\alpha+b+1}\Gamma(b+1)\Gamma(\alpha+1)/
+\Gamma(b+\alpha+2)$-type identities hold.
+
+\emph{Step 2 (iteration).}  Each $T_v^{n}v$ is thus of the form
+$\varphi_n+\sum_{a+b\ge1\text{ or }a+b=0,\,n=1}c^{(n)}_{ab}
+x_1^{\alpha+a}x_2^{\alpha+b}$: for $n\ge1$, the leading term comes from
+$M_k\mathcal{J}_\alpha(T_v^{n-1}v)$ evaluated through
+\eqref{eq:Jw-lead}; in particular
+\[
+  T_vv\;=\;\frac{k(x,x)\,v(0,0)}{\Gamma(\alpha+1)^{2}}\,
+  x_1^{\alpha}x_2^{\alpha}\;+\;\text{(terms with excess }\ge1\text{)},
+\]
+and every subsequent application of $T_v$ maps
+$x_1^{\alpha+a}x_2^{\alpha+b}$ to
+$x_1^{2\alpha+a}x_2^{2\alpha+b}$-type monomials (excess $\ge2\alpha>0$ in
+each variable) plus smoother terms.  The termwise bookkeeping is
+legitimate because the series converges in $H^{s}_{mix}$ for every
+$s<3$ (Lemma~\ref{lem:smoothing2d}(iii)); extracting the singular
+monomials term by term is then justified by the continuity of the
+coefficient functionals: on the cone
+$x_1,x_2\in(0,\epsilon]$, the scaled functions
+$\epsilon^{-(\alpha+a)}x_1^{\alpha+a}x_2^{\alpha+b}$-projections are
+continuous on $H^{s}_{mix}$ for $s<\alpha+\tfrac12$ by the trace/
+moment argument applied to
+$w\mapsto\int_0^{\epsilon}\!\!\int_0^{\epsilon}
+w(x)x_1^{-(\alpha+a)-1/2+\delta}x_2^{-(\alpha+b)-1/2+\delta}\dd x$
+with $\delta>0$ small, $\alpha+\tfrac12-\delta>s$ being exactly the
+integrability corridor of the monomials in $H^{s}_{mix}$.  Summing the
+contributions: the coefficient of $x_1^{\alpha}x_2^{\alpha}$ in
+$u^{*}=\sum_n\lambda^{n}T_v^{n}v$ receives a contribution only from
+$n=1$ (all $n\ge2$ terms carry excess $\ge\alpha>0$ in at least one
+variable relative to $(\alpha,\alpha)$), whence
+\[
+  c=\frac{\lambda\,k(0,0,0,0)\,v(0,0)}{\Gamma(\alpha+1)^{2}},
+  \qquad v(0,0)=u^{*}(0,0),
+\]
+using $v=u^{*}-\lambda T_vu^{*}$ and evaluating at $x=(0,0)$, where all
+singular monomials $x_1^{\gamma_1}x_2^{\gamma_2}$ with
+$\gamma_\ell\ge\alpha>0$ vanish.
+
+\emph{Step 3 (mixed Sobolev regularity).}  We emphasize that no
+differentiation under the integral sign is performed anywhere in the
+proof: all regularity statements follow from the bounded mapping
+properties of Lemma~\ref{lem:smoothing2d}(i) and the monomial identity
+\eqref{eq:J-monomial}, which are invariant under the manipulations
+used.  A monomial
+$x_1^{\gamma_1}x_2^{\gamma_2}$ with $\gamma_\ell\ge\alpha$ lies in
+$H^{s}(0,1)$ in each variable for every $s<\gamma_\ell+\tfrac12$
+(direct computation of the mixed derivative norms of the monomial; the
+$L^{2}$-norms of $\partial_1^{\beta_1}\partial_2^{\beta_2}
+x_1^{\gamma_1}x_2^{\gamma_2}$ are finite exactly when
+$\beta_\ell<\gamma_\ell+\tfrac12$); the expansion
+\eqref{eq:regularity-decomp}--\eqref{eq:rho-expansion} being a finite
+sum of such monomials plus a $C^{1}$ (indeed smoother) term --- the
+latter handled by Lemma~\ref{lem:smoothing2d}(i) with $m$ large ---
+the stated mixed regularity follows with the least
+exponent $\gamma_\ell=\alpha$ attained by the term
+$c(x_1x_2)^{\alpha}$, i.e.\ $s<\alpha+\tfrac12$ for $u^{*}$ and
+$s<\min\{\alpha+1,\alpha+\tfrac32\}$ for $u^{*}-c(x_1x_2)^{\alpha}$ (the
+monomials in $\rho$ have $\gamma_1\ge\alpha+1$ or
+$\gamma_2\ge\alpha+1$ or $\gamma_\ell\ge2\alpha$).  The regularity of
+the remainder $\rho$ in each variable separately and of its mixed
+derivatives is covered by the same mixed-norm statement, and the
+coefficient $c$ depends on the data through
+$k(0,0,0,0)\,u^{*}(0,0)$ only, as displayed.
+\end{proof}
+
+\section{Best approximation in the tensor-product space}\label{sec:approx}
+
+Let $E_{K,M}(w):=\inf_{q\in\VT}\norm{w-q}_{\Ltwosq}$ and let
+$\Pi_1,\Pi_2$ denote the (element-wise $L^{2}$-orthogonal) projectors of
+$H^{s}(0,1)$-functions onto $V_{K,M}$ in the first and second variable,
+respectively.  The basic decomposition
+\begin{equation}\label{eq:projector-split}
+  w-\Pi_1\Pi_2w\;=\;(w-\Pi_1w)+\Pi_1(w-\Pi_2w),
+  \qquad
+  E_{K,M}(w)\;\le\;\norm{w-\Pi_1w}_{2}+\norm{w-\Pi_2w}_{2},
+\end{equation}
+reduces two-dimensional approximation to one-dimensional approximation of
+the fibres.
+
+\begin{lemma}[Tensor-product Jackson estimate in the mixed
+spaces]\label{lem:tensor-jackson}
+Let $w\in H^{s_1}(0,1;H^{0}(0,1))\cap
+H^{0}(0,1;H^{s_2}(0,1))$ with $s_\ell\ge0$, i.e.\ the $L^{2}$-fibre
+maps $x_1\mapsto w(x_1,\cdot)\in H^{s_2}$ and $x_2\mapsto
+w(\cdot,x_2)\in H^{s_1}$ are bounded in the appropriate Bochner
+norms, and let $\Pi_1,\Pi_2$ be the element-wise $L^{2}$-orthogonal
+projectors onto $V_{K,M}$ in each variable.  Then:
+\begin{enumerate}
+  \item[(i)] \emph{the projector split is exact in the tensor space:}
+  $\Pi_1\Pi_2=\Pi_1\otimes\Pi_2$ is the $L^{2}(\Box)$-orthogonal
+  projector onto $V_{K,M}\otimes V_{K,M}$, it is a contraction, and
+  \[
+    \norm{w-\Pi_1\Pi_2w}_{2}
+    \;\le\;\norm{w-\Pi_1w}_{2}+\norm{w-\Pi_2w}_{2}
+    \;\le\;C\Bigl(2^{-K\min\{M,s_1\}}+2^{-K\min\{M,s_2\}}\Bigr),
+  \]
+  with $C$ independent of $K,M$; no regularity of mixed derivatives
+  beyond the fibre statements is used, and conversely if
+  $w\in H^{s}_{mix}$ (all mixed derivatives up to $s$ in $L^{2}$)
+  then the estimate holds with $s_1=s_2=s$;
+  \item[(ii)] \emph{anisotropic variant:} if the fibre regularities
+  differ, $s_1\ne s_2$, the rate is governed by
+  $\min\{M,s_\ell\}$ per direction and by no coupling between them:
+  the tensor space adapts to the worse direction, and the error is
+  \emph{not} the sum of squares of two independent rates but their
+  sum as displayed;
+  \item[(iii)] \emph{corner versus axis singularities:} if
+  $w=w_{\mathrm{sm}}+c\,x_1^{\beta_1}x_2^{\beta_2}$ with
+  $w_{\mathrm{sm}}$ satisfying (i), then
+  \[
+    \norm{w-\Pi_1\Pi_2w}_{2}
+    \;\le\;C\,2^{-K\min\{M,\ \min_\ell(\beta_\ell+\frac12)\}}
+    +C\,2^{-K\min\{M,s_\ell\}} ,
+  \]
+  and the loss of one half-power relative to the smooth rate occurs
+  \emph{only through the $\delta_M(\beta)$ distance on the first
+  element in each variable}: for an \emph{axis} singularity
+  ($\beta_2=\infty$, i.e.\ $w$ smooth in $x_2$), the rate is
+  $\min\{M,\beta_1+\frac12\}$ with the $x_2$-direction contributing the
+  full $2^{-KM}$; for a \emph{corner} singularity
+  ($\beta_1=\beta_2=\beta$) the rate $\beta+\tfrac12$ is paid in
+  \emph{both} variables --- which is why the graded mesh must satisfy
+  the condition \emph{per variable} to restore the full order.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) On $L^{2}(\Box)=L^{2}(0,1)\otimes L^{2}(0,1)$ the element-wise
+projector in variable $\ell$ is $\Pi_\ell=P\otimes I$ (resp.\
+$I\otimes P$) with $P$ the element-wise $L^{2}$ projector on
+$[0,1]$; tensor products of orthogonal projectors are orthogonal
+projectors, hence contractions, and
+$I-\Pi_1\Pi_2=(I-\Pi_1)+\Pi_1(I-\Pi_2)$ gives the split with
+$\norm{\Pi_1}\le1$.  For the rates: the element-wise Dupont--Scott
+estimate in the Bochner norm
+$L^{2}(0,1;H^{s_2})$ (the projector acts in the $x_1$-variable on
+each $H^{s_2}$-valued fibre, and the element-wise stability and
+approximation constants multiply the fibre norm) gives
+$\norm{w-\Pi_1w}_{L^{2}(H^{s_2}\text{-fibre})}\le
+C\,2^{-K\min\{M,s_1\}}\norm{w}$-fibre-regularity; the same in the
+other direction; adding the two terms as in the split gives the
+displayed bound.  For $w\in H^{s}_{mix}$ both fibre statements hold
+with $s_1=s_2=s$ (each mixed derivative bounds the fibre
+derivatives).  (ii) is contained in the split: the two terms are
+estimated independently.  (iii) the singular monomial factorizes,
+$cx_1^{\beta_1}x_2^{\beta_2}$, and
+$\Pi_1(c\,x_1^{\beta_1}x_2^{\beta_2})=
+(\Pi_1x_1^{\beta_1})\,c\,x_2^{\beta_2}$ (the projector acts on the
+$x_1$-fibre in which $x_2^{\beta_2}$ is a constant); Lemma
+\ref{lem:1d-approx} with $\beta=\beta_1$ bounds the $x_1$-fibre
+error by $\delta_M(\beta_1)h^{\beta_1+1/2}+h^{M+1/2}$, and
+integrating its square in $x_2$ against $x_2^{2\beta_2}$ (finite:
+$\beta_2>-1/2$) gives the $x_1$-contribution
+$\abs{c}[\delta_M(\beta_1)2^{-K(\beta_1+1/2)}+2^{-K(M+1/2)}]$; the
+$x_2$-contribution is identical with the roles exchanged; the
+smoother part is (i).  Combining and using
+$\delta_M(\beta)\le C_\beta M^{-(\beta+1/2)}$ for non-integer
+$\beta$, $=0$ for integer $\beta<M$, yields the displayed rate: the
+worst of the two singular directions decides, an axis singularity
+contributes only through its own variable, and a corner singularity
+contributes through both --- so the graded-mesh recovery condition
+must hold in each variable, as Theorem~\ref{thm:approx-graded}(i)
+assumes.
+\end{proof}
+
+\begin{lemma}[One-dimensional element-wise approximation of power
+singularities]\label{lem:1d-approx}
+Let $0<\beta\le\ 2$ and define
+$\delta_M(\beta):=\operatorname{dist}_{L^{2}(0,1)}
+\bigl(s^{\beta},\mathbb{P}_{M-1}\bigr)$, with the convention
+$\delta_M(\beta)=0$ if $\beta\in\{0,1,\dots,M-1\}$.  Then there is
+$C=C(\beta,M)$ such that for every partition
+$\{\tilde I_j\}_{j=0}^{2^{K}-1}$ of $[0,1]$ into elements of length
+$h_j\le h$:
+\begin{equation}\label{eq:1d-approx}
+  \min_{p\in V_{K,M}}\norm{s^{\beta}-p}_{L^{2}(0,1)}
+  \;\le\;C\bkt{\delta_M(\beta)\,h^{\,\beta+\frac12}+h^{\,M+\frac12}},
+\end{equation}
+and, on the \emph{first} element alone,
+$\operatorname{dist}_{L^{2}(0,h)}(s^{\beta},\mathbb{P}_{M-1})
+=\delta_M(\beta)\,h^{\beta+1/2}$.  Moreover
+$\delta_M(\beta)\le C_\beta\,M^{-(\beta+1/2)}$ for non-integer $\beta$
+\cite[Chapter 12]{DeVoreLorentz1993}, and $\delta_M(\beta)=0$ for
+$\beta\in\{0,\dots,M-1\}$.
+\end{lemma}
+
+\begin{proof}
+On the element $\tilde I_0=[0,h]$, by scaling
+$s=h\sigma$:
+\[
+  \operatorname{dist}_{L^{2}(0,h)}(s^{\beta},\mathbb{P}_{M-1})^{2}
+  =\int_0^{h}\abs{s^{\beta}-p(s)}^{2}\dd s
+  =h^{2\beta+1}\int_0^{1}\abs{\sigma^{\beta}-\tilde p(\sigma)}^{2}
+  \dd\sigma
+  =\delta_M(\beta)^{2}h^{2\beta+1},
+\]
+since $p(s)=h^{\beta}\tilde p(s/h)$ ranges over
+$\mathbb{P}_{M-1}$ iff $\tilde p$ does.  On an element
+$\tilde I_j=[a_j,a_j+h_j]$ with $a_j>0$: $s^\beta\in
+C^{\infty}(\tilde I_j)$ and the classical local estimate
+(Dupont--Scott \cite{DupontScott1980}, or Jackson on the interval)
+gives
+\[
+  \operatorname{dist}_{L^{2}(\tilde I_j)}(s^{\beta},\mathbb{P}_{M-1})
+  \;\le\;C\,h_j^{M}\,\norm{\partial^{M}(s^{\beta})}_{L^{2}(\tilde I_j)}
+  \;\le\;C\,h_j^{M+\frac12}\,a_j^{\,\beta-M},
+\]
+using $\partial^{M}s^{\beta}=C s^{\beta-M}$ for non-integer $\beta$ (for
+integer $\beta<M$ the left side is $0$; for $\beta\ge M$ integer,
+$s^\beta$ is a polynomial of degree $\beta\ge M$ and the estimate holds
+with the same computation, $\partial^Ms^\beta=C s^{\beta-M}$).
+Summing over $j\ge1$ (with $a_j\ge h\,j'$ where $j'$ counts the
+cumulative position; for a general partition
+$a_j\ge c_\gamma\,j\,\min_k h_k$-type control, and in the dyadic case
+$a_j=jh$ exactly):
+\[
+  \sum_{j\ge1}h_j^{2M+1}a_j^{2\beta-2M}
+  \;\le\;C\,h^{2M+1}\sum_{j\ge1}(jh)^{2\beta-2M}
+  \;=\;C\,h^{2\beta+1}\sum_{j\ge1}j^{\,2\beta-2M}
+  \;\le\;C\,h^{2\beta+1},
+\]
+the series converging since $2M-2\beta>1$ for $\beta< M-\tfrac12$; for
+$\beta\ge M-\tfrac12$ the crude bound
+$\sum_j h_j^{2M+1}a_j^{2\beta-2M}\le C h^{2\beta+1}$ follows directly
+from $\sum_j h_j^{2\beta+1}\le h^{2\beta}$ and
+$a_j\ge h$.  (For the graded partition the same argument applies with
+$h_j=\theta((j+1)2^{-K})-\theta(j2^{-K})$; the sum is again
+$\le C h_1^{2\beta+1}$-type and is dominated by the first-element term
+since the graded mesh concentrates mass at $0$; we omit the purely
+technical rearrangement.)  Combining the first element and the rest gives
+\eqref{eq:1d-approx}.
+\end{proof}
+
+\begin{theorem}[Best approximation, uniform mesh]\label{thm:approx-uniform}
+Let $u^{*}$ be as in Theorem~\ref{thm:regularity2d} with
+$c\ne0$.  Then
+\begin{equation}\label{eq:approx-uniform}
+  E_{K,M}(u^{*})
+  \;\le\;C\Bigl[\;2^{-KM}\;+\;\abs{c}\,\delta_M(\alpha)\,
+  2^{-K(\alpha+\frac12)}\;\Bigr],
+\end{equation}
+and in particular
+\begin{equation}\label{eq:rate-uniform}
+  E_{K,M}(u^{*})\;\le\;C\;2^{-K\,\min\{M,\ \alpha+\frac12\}} .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By \eqref{eq:projector-split} (quantified in
+Lemma~\ref{lem:tensor-jackson}(i)) it suffices to estimate
+$\norm{u^{*}-\Pi_1u^{*}}_{2}$; the second term is identical.
+Consider each summand of \eqref{eq:regularity-decomp} separately.
+
+\emph{The singular term $c\,x_1^{\alpha}x_2^{\alpha}$.}  For fixed
+$x_2$, the fibre $x_1\mapsto c\,x_2^{\alpha}x_1^{\alpha}$ is
+$x_2^{\alpha}c$ times the model singularity; Lemma~\ref{lem:1d-approx}
+with $\beta=\alpha$ gives, uniformly in $x_2$,
+\[
+  \min_{p\in V_{K,M}}\norm{x_2^{\alpha}x_1^{\alpha}
+  -p(x_1)x_2^{\alpha}}_{L^{2}_{x_1}(0,1)}
+  \;\le\;x_2^{\alpha}\,C\bkt{\delta_M(\alpha)h^{\alpha+\frac12}
+  +h^{M+\frac12}},
+\]
+and squaring, integrating in $x_2$ (using
+$\int_0^1x_2^{2\alpha}\dd x_2=1/(2\alpha+1)<\infty$):
+\[
+  \norm{x_1^{\alpha}x_2^{\alpha}-q_{1}(x_1)x_2^{\alpha}}_{2}^{2}
+  \;\le\;C^{2}\bkt{\delta_M(\alpha)h^{\alpha+\frac12}
+  +h^{M+\frac12}}^{2},
+\]
+with $q_1:=\Pi_1(x^\alpha)$ the element-wise $L^{2}$ projector (which
+achieves the fibre-wise minimum).  Hence
+$\norm{u^{*}-\Pi_1u^{*}}_{2}$ contribution
+$\le\abs{c}\,C\bkt{\delta_M(\alpha)2^{-K(\alpha+\frac12)}
++2^{-K(M+\frac12)}}$.
+
+\emph{The smooth terms $\varphi,\tilde\rho$.}  Both belong to
+$H^{s}_{mix}$ for $s<\min\{\alpha+1,\alpha+\tfrac32\}$ by
+Theorem~\ref{thm:regularity2d}, and the monomials of
+\eqref{eq:rho-expansion} compose with $\Pi_1$ fibre-wise to contributions
+$\le C\,2^{-K(\alpha+1)}$: their one-dimensional singularity in the
+first variable is $x_1^{\alpha+a}$ with $a\ge1$ (exponent
+$\ge\alpha+1$, rate $\ge\alpha+\tfrac32$), or the monomial is a
+polynomial in that variable; in every case the resulting rate dominates
+$\alpha+\tfrac12$ and $M$-dependent smooth rates are not degraded.
+The standard tensor-product Jackson estimate (element-wise
+Dupont--Scott \cite{DupontScott1980} in each variable, combined by
+\eqref{eq:projector-split}) gives
+$\norm{\varphi-\Pi_1\varphi}_{2}+\norm{\tilde\rho-\Pi_1\tilde\rho}_{2}
+\le C\,2^{-K\,\min\{M,\alpha+1\}}\le C\,2^{-KM}$ for all $M\ge1$.
+Hence all smooth-part contributions are $\le C\,2^{-KM}$.  Adding
+the singular-term contribution proves \eqref{eq:approx-uniform} and
+\eqref{eq:rate-uniform}.
+\end{proof}
+
+\begin{theorem}[Best approximation, graded mesh]\label{thm:approx-graded}
+Let $u^{*}$ be as in Theorem~\ref{thm:regularity2d}, and let
+$\VT^{(\gamma)}:=V^{(\gamma)}_{K,M}\otimes V^{(\gamma)}_{K,M}$ be the
+tensor space built on the $\gamma$-graded partition of each variable
+($\gamma\ge1$, $\theta(s)=s^{\gamma}$).  Then
+\begin{equation}\label{eq:approx-graded}
+  \min_{q\in\VT^{(\gamma)}}\norm{u^{*}-q}_{2}
+  \;\le\;C\Bigl[\;2^{-KM}\;+\;\abs{c}\,\delta_M(\gamma\alpha)\,
+  2^{-K(\gamma\alpha+\frac12)}\;\Bigr],
+\end{equation}
+where $\delta_M(\gamma\alpha)
+=\operatorname{dist}_{L^{2}(0,1)}(s^{\gamma\alpha},
+\mathbb{P}_{M-1})$ vanishes whenever $\gamma\alpha\in
+\{0,1,\dots,M-1\}$.  In particular:
+\begin{enumerate}
+  \item[(i)] if $\gamma\alpha\ge M-\tfrac12$ then
+  $E\le C\,2^{-KM}$: the full order $M$ is restored;
+  \item[(ii)] \emph{exact absorption:} if $\gamma\alpha$ is an integer
+  with $\gamma\alpha\le M-1$ (e.g.\ $\alpha=\tfrac12$, $\gamma=4$, so
+  $\gamma\alpha=2\le M-1$ for $M\ge3$), then the singular term
+  $c\,(x_1x_2)^{\alpha}=c\,\bigl(s_1^{\gamma}s_2^{\gamma}\bigr)^{\alpha}
+  =c\,(s_1s_2)^{\gamma\alpha}$ is a \emph{polynomial in the reference
+  variables}, hence belongs to $\VT^{(\gamma)}$ \emph{exactly}, and
+  \begin{equation}\label{eq:exact-absorption}
+    \min_{q\in\VT^{(\gamma)}}\norm{u^{*}-q}_{2}
+    \;\le\;C\;2^{-KM}
+    \qquad\text{for every }M\ge\gamma\alpha+1 ;
+  \end{equation}
+  the rate is $M$ regardless of the size of $\gamma\alpha$ relative to
+  $M-\tfrac12$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Change variables $x_\ell=\theta(s_\ell)=s_\ell^{\gamma}$.  The mapped
+space is
+$\VT^{(\gamma)}=\{q\circ\theta: q\in\mathbb{P}_{M-1}\otimes
+\mathbb{P}_{M-1}\text{ on the reference elements}\}$ and
+\[
+  \norm{u^{*}-q}_{L^{2}([0,1]^2_{x})}^{2}
+  =\int_0^1\!\!\int_0^1
+  \abs{u^{*}(\theta(s))-q(\theta(s))}^{2}
+  \prod_{\ell}\gamma s_\ell^{\gamma-1}\dd s ,
+\]
+a weighted $L^{2}$-norm on the reference square with the (positive,
+vanishing only at the corner) Jacobian weight
+$\omega(s)=\gamma^{2}(s_1s_2)^{\gamma-1}$.  The composed solution is
+$u^{*}\circ\theta
+=\varphi\circ\theta+c\,(s_1s_2)^{\gamma\alpha}+\rho\circ\theta$.
+For the singular term: $(s_1s_2)^{\gamma\alpha}$ is, by
+Lemma~\ref{lem:1d-approx} applied in each reference variable with
+$\beta=\gamma\alpha$ and the weighted norm (the weight
+$s_\ell^{\gamma-1}$ only reduces the contribution of the first element,
+where $\delta_M$ is attained, so the unweighted estimate applies a
+fortiori), approximated at rate
+$\delta_M(\gamma\alpha)2^{-K(\gamma\alpha+\frac12)}+2^{-K(M+\frac12)}$.
+The smooth terms: $\varphi\circ\theta,\rho\circ\theta$ are in the mixed
+Sobolev class $H^{s}_{mix}$ for $s<\min\{M,\cdot\}$ (the composition
+with the smooth $\theta$ preserves interior smoothness and improves the
+endpoint behavior: monomials $x_1^{\alpha+a}x_2^{\alpha+b}$ compose to
+$(s_1s_2)^{\gamma(\alpha+a)}$ with $\gamma(\alpha+a)\ge
+\gamma(\alpha+1)>\gamma\alpha$), giving $\le C\,2^{-KM}$.  This proves
+\eqref{eq:approx-graded}.  Statements (i) and (ii) are immediate: (i)
+from $\delta_M(\gamma\alpha)=0$ for
+$\gamma\alpha\ge M$ combined with
+$\min\{M,\gamma\alpha+\tfrac12\}=M$; (ii) because
+$(s_1s_2)^{\gamma\alpha}$ with integer $\gamma\alpha\le M-1$ lies in
+$\mathbb{P}_{M-1}\otimes\mathbb{P}_{M-1}$ exactly.
+\end{proof}
+
+\begin{remark}[The rate is $\alpha+\tfrac12$ per refinement level, not
+per dimension]\label{rem:rate-k}
+For the rank-one model singularity $(x_1x_2)^{\alpha}$ the projector
+decomposition \eqref{eq:projector-split} shows the error is governed by
+the \emph{one-dimensional} singularity of each fibre: both
+$\norm{u-\Pi_1u}_{2}$ and $\norm{\Pi_1u-\Pi_1\Pi_2u}_{2}$ are
+$\asymp h^{\alpha+1/2}=2^{-K(\alpha+1/2)}$.  (The product of the two
+one-dimensional errors, $h^{2\alpha+1}$, would only arise for a
+singularity supported at the single corner point; here the singular
+behavior extends along the lines $x_1=0$ and $x_2=0$, which is the
+standard mixed-regularity obstruction \cite{BungartzGriebel1999}.)
+This is exactly what the numerics of Section~\ref{sec:numerics} show
+(Experiment E2: rate $\approx1=\alpha+\tfrac12$ for $M=2,3$).
+\end{remark}

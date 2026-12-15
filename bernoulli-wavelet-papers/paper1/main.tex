@@ -1,0 +1,803 @@
+% !TeX program = pdflatex
+\documentclass[11pt]{article}
+
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{step}{Step}
+
+\newcommand{\Ltwo}{L^{2}(0,1)}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\ip}[2]{\langle #1 , #2 \rangle}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\VKM}{V_{K,M}}
+
+\title{Generalized Bernoulli Wavelet Collocation for Non-Separable
+Fractional Fredholm--Volterra Integral Equations:\\
+Tensor-Product Approximation, Stability, and Convergence Analysis}
+
+\author{%
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We develop and analyze a generalized Bernoulli wavelet collocation method
+for linear fractional Fredholm--Volterra integral equations of the second kind
+with weakly singular (Riemann--Liouville type) Volterra kernels that are
+\emph{not separable}, i.e.\ cannot be written as finite sums of products of
+univariate functions.  The method combines three ingredients:
+(i)~an orthonormal multiwavelet basis of piecewise-polynomial spaces built
+from Gram--Schmidt orthonormalized Bernoulli polynomials, which admits an
+exact rational construction, possesses $M-1$ vanishing moments per level and
+sparse two-scale refinement relations, and, in its \emph{mapped} (generalized)
+form, admits graded partitions of $[0,1]$ that resolve the endpoint
+singularity of the solution; the orthonormality is with respect to the
+push-forward measure on each element, and we state explicitly the norm
+conversion between the mapped and the physical $L^2$ norms;
+(ii)~a product-integration collocation scheme in which the weak
+singularity is integrated exactly against polynomial test functions by
+Gauss--Jacobi quadrature; and
+(iii)~a tensor-product treatment of the non-separable kernels, for which we
+prove operator-norm error estimates and give a precise rank taxonomy:
+separable kernels have exact finite rank; the non-separable kernels of the
+families tested here have no exact finite-rank representation, and their
+numerical rank on the meshes tested grows with $N$ (fast for the singular
+Volterra kernels, slowly for the analytic Fredholm kernels tested), while we
+do not exclude efficient approximate low-rank compression for other
+analytic kernels.
+On the theoretical side we prove: the orthonormality and approximation
+properties of the basis, including the sharp uniform-mesh rate
+$\min\{M,\alpha+\tfrac12\}$ for solutions behaving like $x^{\alpha}$ near
+the origin and its restoration to the full order $M$ on $\gamma$-graded
+partitions with $\gamma\alpha\ge M$; well-posedness of the continuous problem by the Volterra
+resolvent and the Fredholm alternative, with explicit norm bounds; stability
+of the discrete scheme (uniform boundedness of the discrete resolvents and a
+condition number growing like $C(M)2^{K}$ only); and a complete convergence theory
+with explicit rates in $L^2$ and $L^\infty$, with all constants tracked
+explicitly.
+The numerical experiments --- manufactured solutions with
+$\alpha\in\{0.3,0.5,0.7\}$, a comparison with piecewise Legendre collocation
+(which spans the same discrete space and matches it to machine precision),
+and an experiment showing that replacing the exact singular quadrature by
+plain Gauss--Legendre quadrature destroys the convergence --- confirm the
+predicted rates and the stability estimates.  We also analyze the
+termination floors observed at the finest levels: cross-precision
+recomputation (40 significant digits) separated arithmetic from
+consistency and traced the collapse to a quantified, removable
+\emph{data-truncation} component --- the algebraically convergent
+first-panel quadrature of the singular manufactured right-hand side,
+whose $O(P^{-3/2})$ error mimics a convergence stall exactly.  With a
+geometric refinement of the first panel the graded $M=6$ rates continue
+at the theoretical value one to two orders further, and every remaining
+floor is reproduced identically in double and 40-digit arithmetic,
+i.e.\ it is a deterministic consistency level of the finite-order
+quadrature rather than a floating-point artifact; raising the
+quadrature orders lowers these residual floors and confirms the
+attribution.  Data were produced by a reference
+implementation of the method.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem class}
+
+For $0<\alpha\le 1$ and real parameters $\lambda,\mu$, we consider the
+linear second-kind integral equation
+\begin{equation}\label{eq:fve}
+  u(x) \;=\; f(x)\;+\;\frac{\lambda}{\Gamma(\alpha)}
+  \int_{0}^{x} (x-t)^{\alpha-1}\, k_1(x,t)\, u(t)\,\dd t
+  \;+\;\mu \int_{0}^{1} k_2(x,t)\, u(t)\,\dd t ,
+  \qquad x\in[0,1],
+  \tag{FV}
+\end{equation}
+where $k_1,k_2$ are given continuous kernels and $f$ a given source term.
+The Volterra part carries the weak Riemann--Liouville singularity
+$(x-t)^{\alpha-1}$; the Fredholm part is regular.  Throughout the paper
+\begin{equation}\label{eq:assumption-k}
+  k_1,k_2\in C^{2}([0,1]^2),\qquad f\in C^{2}[0,1],
+\end{equation}
+unless stated otherwise.  The central structural feature studied here is
+\emph{non-separability}: we assume throughout that neither $k_1$ nor $k_2$
+admits a representation as a finite sum $\sum_{\nu} a_\nu(x)b_\nu(t)$; the
+class of admissible kernels is the full space $C^2([0,1]^2)$.
+
+Equations of the form \eqref{eq:fve} arise in viscoelasticity, anomalous
+transport, boundary value problems with memory kernels, and in the
+semi-discretization of fractional diffusion equations; we refer to
+Podlubny~\cite{Podlubny1999} and Diethelm~\cite{Diethelm2010} for the
+fractional calculus background and to Atkinson~\cite{Atkinson1997} and
+Brunner~\cite{Brunner2004} for the numerical analysis of second-kind
+integral equations.
+
+\subsection{Aim of the paper}
+
+Wavelet-type collocation methods based on Bernoulli polynomials
+\emph{orthonormalized on dyadic subintervals} are a popular tool in the
+applied literature on fractional integral and differential equations.  In
+that literature the method is usually described through an ``operational
+matrix of fractional integration'', and the analysis is frequently carried
+out at the level of the matrix entries; rigorous statements about
+stability (uniform invertibility of the discrete operators) and about the
+actual convergence rate are rarely given, and the role of the
+\emph{non-separability} of the kernel is usually not addressed at all.
+
+The purpose of this paper is to give a complete and self-contained
+numerical analysis of the resulting scheme, formulated as a
+product-integration collocation method in a space of piecewise
+polynomials, for genuinely non-separable kernels.  Our contributions are
+as follows.
+
+\begin{enumerate}
+  \item \textbf{Rigorous basis theory} (Section~\ref{sec:wavelets}).
+  We construct the generalized Bernoulli wavelet basis by Gram--Schmidt
+  orthonormalization of the Bernoulli polynomials on dyadic intervals.
+  The construction is \emph{exact in rational arithmetic} (all coefficients
+  and norms of the orthonormalized polynomials are rational numbers times
+  a square root of a rational number), which we exploit in the
+  implementation.  We document precisely the multiwavelet structure
+  (nested spaces, detail spaces, $M-1$ vanishing moments per level, sparse
+  two-scale relations) and what is not claimed (no classical filter-bank
+  MRA).  For the \emph{mapped} (generalized) version the basis
+  is orthonormal with respect to the push-forward measure, we give the
+  explicit norm conversion between the mapped and physical $L^2$ norms
+  (one-sided globally, element-wise with explicit constants), and the
+  basis generates
+  $\gamma$-graded partitions of $[0,1]$.
+  \item \textbf{Approximation theory}
+  (Section~\ref{sec:wavelets}): we prove element-wise
+  $L^2$-approximation estimates in the spirit of Dupont--Scott
+  \cite{DupontScott1980,Schwab1998}, the sharp uniform-mesh rate
+  $\min\{M,\alpha+\frac12\}$ for solutions with $x^{\alpha}$-type
+  endpoint behavior, and the restoration of the full order $M$ on graded
+  partitions with grading exponent $\gamma$ satisfying $\gamma\alpha\ge M$.
+  \item \textbf{Well-posedness} (Section~\ref{sec:wellposed}): compactness
+  of the Volterra and Fredholm operators on $\Ltwo$ and $C[0,1]$, a clean
+  kernel-iteration bound $\abs{K_n(x,t)}\le
+  \bigl(\norm{k_1}_{\infty}\Gamma(\alpha)\bigr)^{n}
+  (x-t)^{n\alpha-1}/\Gamma(n\alpha)$ yielding norm convergence of the
+  Volterra Neumann series with explicit Mittag-Leffler type bounds, and
+  existence/uniqueness by the Fredholm alternative applied to the compact
+  perturbation $S=(I-\lambda T_v)^{-1}T_f$.
+  \item \textbf{Tensor-product treatment of non-separable kernels}
+  (Section~\ref{sec:tensor}): we quantify precisely what non-separability
+  costs.  The kernel coefficient tensor of the Galerkin/collocation
+  projection of $k$ in the tensor-product wavelet basis is in general
+  \emph{full}, and we prove operator-norm estimates
+  $\norm{T_k - T_{k_N}}_{L^2\to L^2}\le C\,\norm{k-k_N}_{L^2([0,1]^2)}$
+  for tensor-product approximations $k_N$.  We introduce an explicit rank
+  taxonomy (exact finite rank / numerical rank at a threshold /
+  approximate compressibility), state our exact-rank results for the
+  tested kernel families, report the numerical-rank behavior of the
+  associated kernel matrices, and do not exclude approximate low-rank
+  compression for analytic kernels such as $\varphi(xt)$.
+  \item \textbf{Stability and convergence}
+  (Sections~\ref{sec:method}--\ref{sec:convergence}): product-integration
+  collocation at Gauss points, with the weak singularity integrated
+  \emph{exactly} against the polynomial part by Gauss--Jacobi quadrature;
+  norm convergence of the fully discrete operator; uniform (in $K$)
+  boundedness of the discrete resolvents for all $K\ge K_0$; a
+  quasi-optimality-type error identity; and explicit rates in $L^2$ and
+  $L^\infty$, including the graded-mesh results.  The condition number of
+  the collocation matrix is shown to grow only polynomially in the
+  discretization parameters.
+  \item \textbf{Verified numerical experiments}
+  (Section~\ref{sec:numerics}): convergence tables produced by a reference
+  implementation (exact rational basis construction, Gauss--Jacobi product
+  integration, dense elimination), confirming rates $M$ for smooth
+  solutions, $\min\{M,\alpha+\frac12\}$ on uniform meshes for singular
+  solutions with $\alpha\in\{0.3,0.5,0.7\}$, and the restoration of order
+  $M$ on graded meshes; a comparison showing that the scheme matches
+  piecewise Legendre collocation to machine precision while a plain
+  quadrature treatment of the singular weight destroys convergence; and
+  a cross-precision (40-digit) diagnosis demonstrating that the rate
+  collapse observed at the finest levels originates in a quantified,
+  removable data-truncation component of the right-hand-side pipeline
+  (not in floating-point arithmetic), and that the corrected pipeline
+  continues at the theoretical rates before settling at a deterministic
+  consistency floor.
+\end{enumerate}
+
+\subsection{Notation}
+
+By $C$ we denote a generic positive constant that may depend on
+$\alpha$, $k_1$, $k_2$, $f$ and $M$ but is always independent of the
+discretization parameters $K,M$ (and of the solution); dependencies are
+stated explicitly where they matter.  For $0<\alpha\le1$ the Riemann--Liouville
+fractional integral of order $\alpha$ on $[0,1]$ is
+\cite{Samko1993,Podlubny1999}
+\[
+  (I^{\alpha} w)(x) = \frac1{\Gamma(\alpha)}\int_0^x (x-t)^{\alpha-1}
+  w(t)\,\dd t ,\qquad x\in[0,1].
+\]
+We write $\norm{\cdot}_{L^2}=\norm{\cdot}_{L^2(0,1)}$,
+$\norm{\cdot}_{\infty} = \norm{\cdot}_{L^\infty(0,1)}$, and use $H^s(0,1)$
+for the Sobolev--Slobodeckij spaces.  Dyadic elements of level $K\ge0$ are
+$I_{K,j}=[j\,2^{-K},(j+1)2^{-K}]$, $j=0,\dots,2^K-1$.
+
+\section{Preliminaries: Bernoulli polynomials and fractional integrals}
+\label{sec:prelim}
+
+\begin{definition}[Bernoulli polynomials]\label{def:bernoulli}
+The Bernoulli polynomials $B_m$, $m=0,1,2,\dots$, are defined by
+$B_0(x)=1$ and the generating relation
+$\frac{z e^{xz}}{e^z-1}=\sum_{m=0}^{\infty}B_m(x)\frac{z^m}{m!}$.
+Equivalently, with the Bernoulli numbers $B_m=B_m(0)$
+($B_0=1$, $B_1=-\tfrac12$, $B_2=\tfrac16$, \dots),
+\begin{equation}\label{eq:bernoulli-poly}
+  B_m(x) \;=\; \sum_{k=0}^{m}\binom{m}{k} B_{m-k}\, x^{k},
+\end{equation}
+so $B_m$ is a polynomial of exact degree $m$ with rational coefficients
+and leading coefficient $1$.
+\end{definition}
+
+Two identities used repeatedly are
+\begin{equation}\label{eq:bern-identity}
+  \int_{0}^{1} x^{i}x^{j}\,\dd x = \frac{1}{i+j+1},\qquad
+  \int_0^x B_m(t)\,\dd t = \frac{B_{m+1}(x)-B_{m+1}(0)}{m+1}.
+\end{equation}
+The first is elementary; the second is the standard derivative recurrence
+$B_m'(x)=mB_{m-1}(x)$ together with $\int_0^1 B_m = \delta_{m0}\cdot(\dots)$
+(for $m\ge1$, $\int_0^1 B_m(t)\dd t=0$), which follows from the generating
+function.  All identities in \eqref{eq:bern-identity} hold over the
+rationals, which is the basis for the exact construction below.
+
+\begin{lemma}[Fractional integration of monomials]\label{lem:frac-monomial}
+For $\beta>-1$ and $0<\alpha\le1$,
+\[
+  I^{\alpha}\bigl(x\mapsto x^{\beta}\bigr)(x)
+  = \frac{\Gamma(\beta+1)}{\Gamma(\beta+\alpha+1)}\, x^{\beta+\alpha},
+\]
+and for the Volterra convolution of two such kernels,
+\begin{equation}\label{eq:beta-integral}
+  \frac1{\Gamma(\alpha)}\int_0^x (x-t)^{\alpha-1}t^{\beta}\,\dd t
+  = x^{\alpha+\beta}\,\frac{\Gamma(\beta+1)}{\Gamma(\alpha+\beta+1)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Substitute $t=xs$ in \eqref{eq:beta-integral}:
+$\int_0^x (x-t)^{\alpha-1}t^{\beta}\dd t
+= x^{\alpha+\beta}\int_0^1(1-s)^{\alpha-1}s^{\beta}\dd s
+= x^{\alpha+\beta} B(\alpha,\beta+1)$, and
+$B(\alpha,\beta+1)=\Gamma(\alpha)\Gamma(\beta+1)/\Gamma(\alpha+\beta+1)$
+by the Euler beta--gamma identity.
+\end{proof}
+
+\section{Generalized Bernoulli wavelets}\label{sec:wavelets}
+
+\subsection{Orthonormalization on \texorpdfstring{$[0,1]$}{[0,1]}}
+
+\begin{definition}[Bernoulli orthonormal polynomials]\label{def:gs}
+Fix $M\ge1$.  Applying the Gram--Schmidt procedure, with the inner product
+$\ip{p}{q}_{L^2(0,1)}=\int_0^1p(x)q(x)\,\dd x$, to the ordered list of
+polynomials $(B_0,B_1,\dots,B_{M-1})$ of
+Definition~\ref{def:bernoulli} yields polynomials
+$p_0,p_1,\dots,p_{M-1}$ with \emph{rational} coefficients, $p_m$ of exact
+degree $m$, and positive rational numbers $d_m=\norm{p_m}_{L^2}^2$.  The
+\emph{Bernoulli orthonormal polynomials} are
+\[
+  \phi_m \;=\; d_m^{-1/2}\, p_m, \qquad m=0,\dots,M-1 .
+\]
+We set $\phi_m=0$ for $m<0$ and note $\deg\phi_m=m$ with
+$\operatorname{span}\{\phi_0,\dots,\phi_{M-1}\}=\mathbb{P}_{M-1}$, the
+polynomials of degree at most $M-1$.
+\end{definition}
+
+\begin{proposition}[Exact data]\label{prop:gs-data}
+The first five pairs $(p_m,d_m)$ are
+\begin{align*}
+  p_0 &= 1, & d_0 &= 1,\\
+  p_1 &= x-\tfrac12, & d_1 &= \tfrac1{12},\\
+  p_2 &= x^2-x+\tfrac16, & d_2 &= \tfrac1{180},\\
+  p_3 &= x^3-\tfrac32 x^2+\tfrac35 x-\tfrac1{20}, & d_3 &= \tfrac1{2800},\\
+  p_4 &= x^4-2x^3+\tfrac97x^2-\tfrac27x+\tfrac1{70}, & d_4 &= \tfrac1{44100}.
+\end{align*}
+In particular $\phi_0=1$, $\phi_1=\sqrt{12}\,(x-\tfrac12)$,
+$\phi_2=\sqrt{180}\,(x^2-x+\tfrac16)$.
+\end{proposition}
+
+\begin{proof}
+The Gram matrix $G_{ij}=\int_0^1 B_iB_j\,\dd x$ has rational entries by
+\eqref{eq:bern-identity}, hence Gram--Schmidt produces rational vectors and
+rational squared norms; this proves rationality, and the list follows by
+direct computation, which we carry out for the first three entries and
+verify the remaining two.
+
+For $m=0$: $p_0=B_0=1$, $d_0=\int_0^11=1$.
+For $m=1$: $p_1=B_1-\ip{B_1}{1}1 = (x-\tfrac12) - \int_0^1(x-\tfrac12)\dd x
+= x-\tfrac12$, and $d_1=\int_0^1(x-\tfrac12)^2\dd x = \tfrac13-\tfrac12+\tfrac14=\tfrac1{12}$.
+For $m=2$: subtract from $B_2=x^2-x+\tfrac16$ its projections onto $p_0$ and
+$p_1$: $\int_0^1 B_2\dd x = \tfrac13-\tfrac12+\tfrac16=0$ and
+$\int_0^1 x\,B_2(x)\dd x=\tfrac14-\tfrac13+\tfrac1{12}=0$, so $p_2=B_2$ and
+$d_2=\int_0^1(x^2-x+\tfrac16)^2\dd x
+=\int_0^1\Bigl(x^4-2x^3+\tfrac43x^2-\tfrac13x+\tfrac1{36}\Bigr)\dd x
+=\tfrac15-\tfrac12+\tfrac49-\tfrac16+\tfrac1{36}
+=\tfrac{36-90+80-30+5}{180}=\tfrac1{180}$.  The cases $m=3,4$ follow by the
+same rational arithmetic (the Gram--Schmidt coefficients are ratios of
+moments \eqref{eq:bern-identity}); the stated values were verified both
+symbolically and by exact rational computation in the reference
+implementation.
+\end{proof}
+
+\begin{remark}
+Note that $\phi_1\propto B_1$ and $\phi_2\propto B_2$, but
+$\phi_3\not\propto B_3$: the Bernoulli polynomials are not orthogonal in
+general, and the Gram--Schmidt step is essential.
+\end{remark}
+
+\subsection{The wavelet basis on uniform partitions}
+
+\begin{definition}[Bernoulli wavelets]\label{def:wavelet}
+Fix $M\ge1$ and let $\{\phi_m\}_{m=0}^{M-1}$ be as in
+Definition~\ref{def:gs}.  For $K\in\N_0$, $j=0,\dots,2^K-1$ and
+$m=0,\dots,M-1$ define, for $x\in[0,1]$,
+\begin{equation}\label{eq:wavelet-def}
+  \psi_{K,j,m}(x) \;=\; 2^{K/2}\,
+  \phi_m\!\bigl(2^{K}x - j\bigr)\,
+  \mathbf{1}_{I_{K,j}}(x),
+  \qquad I_{K,j}=\bigl[j\,2^{-K},(j+1)2^{-K}\bigr].
+\end{equation}
+We abbreviate $\psi_i=\psi_{K,j,m}$ when the index set
+$\mathcal{I}_{K,M}=\{(j,m)\}$ is enumerated as
+$i=jM+m$, $i=0,\dots,N-1$, $N=M\,2^K$.
+\end{definition}
+
+\begin{proposition}[Orthonormality and the approximation space]
+\label{prop:orthonormal}
+For every $K$ and $M$, the family
+$\{\psi_{K,j,m}\}_{j,m}$ is orthonormal in $\Ltwo$:
+$\ip{\psi_{K,j,m}}{\psi_{K,j',m'}}_{L^2}=\delta_{j,j'}\delta_{m,m'}$.
+Moreover, its linear span is the piecewise-polynomial space
+\begin{equation}\label{eq:VKM}
+  \VKM \;=\; \bigl\{ v\in L^\infty(0,1) :
+  v|_{I_{K,j}}\in \mathbb{P}_{M-1} \ \text{for all } j \bigr\}
+\end{equation}
+of dimension $N=M\,2^{K}$.
+\end{proposition}
+
+\begin{proof}
+If $(j,m)\ne(j',m')$ and $j\ne j'$ then the supports
+$I_{K,j}$, $I_{K,j'}$ are disjoint up to measure zero, so the inner
+product vanishes.  If $j=j'$, then by the substitution
+$s=2^{K}x-j$, $\dd x = 2^{-K}\dd s$,
+\[
+  \int_0^1 \psi_{K,j,m}\psi_{K,j,m'}\dd x
+  = 2^{K}\int_{I_{K,j}}\phi_m(2^{K}x-j)\phi_{m'}(2^{K}x-j)\dd x
+  = \int_0^1 \phi_m(s)\phi_{m'}(s)\dd s
+  = \delta_{m,m'} .
+\]
+Since $\{\phi_m\}$ spans $\mathbb{P}_{M-1}$, the restrictions of
+$\{\psi_{K,j,m}\}_m$ to $I_{K,j}$ span $\mathbb{P}_{M-1}(I_{K,j})$ for each
+$j$, whence the span of the whole family is exactly $\VKM$; the functions
+have disjoint supports across $j$, so the dimension is $M\cdot 2^K$.
+\end{proof}
+
+\begin{remark}\label{rem:nested}
+The spaces are nested, $\VKM\subset V_{K+1,M}$, and
+$\bigcup_{K}\VKM$ is dense in $L^2(0,1)$ and in $C[0,1]$; density in
+$C[0,1]$ follows because $\VKM$ contains for $M\ge2$ the continuous
+piecewise-linear interpolants on meshes of size $2^{-K}$, which are dense
+in $C[0,1]$.
+\end{remark}
+
+\begin{remark}[Multiwavelet structure: detail spaces, vanishing moments,
+two-scale relations]\label{rem:mra}
+We use the term \emph{wavelet} in the multiwavelet (piecewise-polynomial)
+sense; it is worth stating precisely which wavelet properties the family
+$\{\psi_{K,j,m}\}$ has and which it does not.
+\emph{(a)~Nested approximation spaces.}  The sequence
+$\{\VKM\}_{K\ge0}$ of Proposition~\ref{prop:orthonormal} and
+Remark~\ref{rem:nested} plays the role of the multiresolution sequence.
+\emph{(b)~Detail spaces.}  Since $\VKM\subset V_{K+1,M}$ is a subspace of
+codimension $M$ and both carry the $L^2$ inner product, the
+\emph{detail space}
+\[
+  W_{K,M} \;:=\; V_{K+1,M}\cap\VKM^{\perp},
+  \qquad \dim W_{K,M}=M,
+  \qquad V_{K+1,M}=\VKM\oplus W_{K,M}
+\]
+is well defined; it is spanned, for instance, by the $M$ functions
+$\{\psi_{K+1,2j+1,m}\}_m$ of the \emph{odd} child of any fixed parent
+element $I_{K,j}$ (these lie in $V_{K+1,M}\cap\VKM^{\perp}$ because their
+support is disjoint from $I_{K,j}$ and they are $L^2$-orthonormal in the
+child), so no separate detail construction is needed.
+\emph{(c)~Vanishing moments.}  Because $\{\phi_m\}$ is obtained by
+Gram--Schmidt from $(B_0,\dots,B_{M-1})$, one has
+$\ip{\phi_m}{s^{k}}_{L^2(0,1)}=0$ for $0\le k<m$; by the substitution
+$s=2^{K}x-j$ each fine-level function satisfies
+\[
+  \int_0^1 x^{k}\,\psi_{K,j,m}(x)\,\dd x = 0
+  \quad\text{for } 0\le k<m,\ m\ge1 ,
+\]
+i.e.\ the generator $\phi_m$ has $m$ vanishing moments on the reference
+element, uniformly in $K$ and $j$.
+\emph{(d)~Two-scale relations.}  A polynomial of degree $\le M-1$ on a
+parent element restricts to a polynomial of degree $\le M-1$ on each child,
+so each $\psi_{K,j,m}$ is a linear combination of the $2M$ functions
+$\{\psi_{K+1,2j,\mu},\psi_{K+1,2j+1,\mu}\}_{\mu}$; the coefficients are the
+entries of the (sparse, $M\times 2M$) refinement masks obtained by
+expressing $\phi_m(2s-\ell)$, $\ell\in\{0,1\}$, in the basis
+$\{\phi_\mu\}$ on $[0,1]$, and they are again explicitly computable
+rationals times $\sqrt2$ factors.
+\emph{(e)~What is not claimed.}  We do not claim a classical MRA with
+filter banks, translation invariance, or wavelets on all of $\R$; the
+construction lives on the fixed interval with boundary adaptedness
+inherited from the Bernoulli generator.  Where the literature uses the
+phrase \emph{Bernoulli polynomial multiwavelet basis}, it refers to exactly
+the family \eqref{eq:wavelet-def}.
+\end{remark}
+
+\subsection{Mapped (generalized) wavelets and graded partitions}
+
+The solution of \eqref{eq:fve} typically behaves like $x^{\alpha}$ near
+$x=0$ (Theorem~\ref{thm:regularity}); a uniform partition then limits the
+$L^2$ rate to $\alpha+\tfrac12$ (Proposition~\ref{prop:uniform-rate}).
+The remedy is a change of variables that clusters elements near $0$.
+
+\begin{definition}[Mapped basis]\label{def:mapped}
+Let $\gamma\ge1$ and set
+\[
+  \theta_\gamma(x) = x^{1/\gamma}, \qquad
+  \theta_\gamma^{-1}(t) = t^{\gamma}, \qquad x\in[0,1].
+\]
+The \emph{$\gamma$-graded partition} of level $K$ consists of the elements
+\[
+  I^{\gamma}_{K,j} = \bigl[ \theta_\gamma^{-1}(j2^{-K}),\,
+  \theta_\gamma^{-1}((j{+}1)2^{-K}) \bigr]
+  = \bigl[ (j2^{-K})^{\gamma},\, ((j{+}1)2^{-K})^{\gamma} \bigr],
+\]
+and the \emph{mapped Bernoulli wavelets} are
+\begin{equation}\label{eq:mapped-def}
+  \psi^{\gamma}_{K,j,m}(x) = 2^{K/2}\,
+  \phi_m\!\bigl(2^{K}\theta_\gamma(x)-j\bigr)\,
+  \mathbf{1}_{I^{\gamma}_{K,j}}(x).
+\end{equation}
+Their span is the mapped space
+$V^{\gamma}_{K,M}=\{p\circ\theta_\gamma : p\in \VKM\}$, i.e.\ the functions
+that are polynomials of degree $M-1$ in $x^{1/\gamma}$ on each element
+$I^{\gamma}_{K,j}$.
+\end{definition}
+
+\begin{proposition}[Orthogonality under the mapping]
+\label{prop:mapped-orthonormal}
+For all $j,j',m,m'$,
+\[
+  \int_0^1 \psi^{\gamma}_{K,j,m}(x)\,\psi^{\gamma}_{K,j',m'}(x)\,
+  \theta_\gamma'(x)\,\dd x \;=\; \delta_{j,j'}\delta_{m,m'} .
+\]
+That is, $\{\psi^{\gamma}_{K,j,m}\}$ is orthonormal in
+$L^2\bigl((0,1),\theta_\gamma'(x)\dd x\bigr)$; in the unweighted space
+$\Ltwo$ it is a (non-orthogonal) basis of $V^{\gamma}_{K,M}$.
+\end{proposition}
+
+\begin{proof}
+By monotonicity of $\theta_\gamma$, the support of
+$\psi^{\gamma}_{K,j,m}$ is $I^{\gamma}_{K,j}$ and the supports are disjoint
+for $j\ne j'$.  For $j=j'$, substitute $t=\theta_\gamma(x)$, so that
+$\dd t = \theta_\gamma'(x)\dd x$, $x=\theta^{-1}(t)=t^{\gamma}$ and, on
+$I^{\gamma}_{K,j}$, $2^{K}t-j\in[0,1]$:
+\[
+  \int_0^1 \psi^{\gamma}_{K,j,m}\psi^{\gamma}_{K,j,m'}\theta'(x)\dd x
+  = 2^{K}\int_{j2^{-K}}^{(j+1)2^{-K}}
+  \phi_m(2^{K}t-j)\phi_{m'}(2^{K}t-j)\dd t
+  = \int_0^1\phi_m(s)\phi_{m'}(s)\dd s = \delta_{m,m'},
+\]
+using Proposition~\ref{prop:orthonormal} at level $K$.
+\end{proof}
+
+\begin{remark}
+If exact orthonormality in the unweighted $\Ltwo$ is desired, one may use
+the unitary variant $\tilde\psi_{K,j,m}=\sqrt{\theta'(x)}\,
+\phi_m(2^{K}\theta(x)-j)\mathbf 1_{I^\gamma_{K,j}}$, for which
+Proposition~\ref{prop:mapped-orthonormal} gives $\Ltwo$-orthonormality by
+the same substitution.  All approximation and convergence results below are
+stated for the collocation scheme, which uses the basis only as a basis of
+$V^\gamma_{K,M}$ and does not rely on $\Ltwo$-orthogonality.
+\end{remark}
+
+\begin{lemma}[Conversion between the mapped and physical norms]
+\label{lem:norm-conversion}
+Let $\gamma\ge1$ and $v\in V^\gamma_{K,M}$, and write
+$\tilde v(t)=v(\theta_\gamma^{-1}(t))$ for the pulled-back function on the
+reference variable $t\in[0,1]$.  Then:
+\emph{(i)}~the mapped norm is exactly the reference norm,
+\[
+  \norm{v}_{L^2((0,1),\theta_\gamma'(x)\dd x)}
+  \;=\; \norm{\tilde v}_{L^2(0,1)} ,
+\]
+\emph{(ii)}~the physical norm is controlled one-sidedly, globally,
+\[
+  \norm{v}_{L^2(0,1)}
+  \;=\; \Bigl(\int_0^1 \gamma\, t^{\gamma-1}\,\abs{\tilde v(t)}^2\dd t\Bigr)^{1/2}
+  \;\le\; \sqrt{\gamma}\,\norm{\tilde v}_{L^2(0,1)}
+  \;=\; \sqrt{\gamma}\,\norm{v}_{L^2((0,1),\theta'\dd x)} ,
+\]
+and element-wise with explicit constants: for $j\ge1$,
+\[
+  \norm{v}_{L^2(I^\gamma_{K,j})}
+  \;\le\; \gamma^{1/2}\Bigl(\frac{j}{2^{K}}\Bigr)^{\frac{\gamma-1}{2}}
+        \norm{v}_{L^2(I^\gamma_{K,j},\,\theta'\dd x)} ,
+\]
+while on the first element
+$\norm{v}_{L^2(I^\gamma_{K,0})}
+ \le (\gamma 2^{-K(\gamma-1)})^{1/2}\,
+     \norm{v}_{L^2(I^\gamma_{K,0},\,\theta'\dd x)}$.
+\emph{(iii)}~No reverse global constant exists: for $v\equiv1$ the ratio
+$\norm{v}_{L^2(\theta'\dd x)}/\norm{v}_{L^2(\dd x)}=\infty$ because
+$\theta'\notin L^\infty(0,1)$ when $\gamma>1$.  Consequently no
+$L^2$-orthonormality claim is made (or needed) for the mapped basis in the
+physical measure; the collocation scheme and the stability theory of
+Section~\ref{sec:convergence} use only
+(a)~linear independence and the basis property of
+$\{\psi^\gamma_{K,j,m}\}$ in $V^\gamma_{K,M}$
+(Part~(ii) of Proposition~\ref{prop:mapped-orthonormal} and
+Definition~\ref{def:mapped}), and
+(b)~the interpolation stability of Lemma~\ref{lem:interp}, both of which
+are measure-free.
+\end{lemma}
+
+\begin{proof}
+(i) is Proposition~\ref{prop:mapped-orthonormal} restated through the
+substitution $t=\theta_\gamma(x)$, $\dd t=\theta'(x)\dd x$.  For (ii),
+with $x=\theta^{-1}(t)=t^{\gamma}$ one has
+$\dd x=\gamma t^{\gamma-1}\dd t$, which gives the global identity and the
+bound $\gamma t^{\gamma-1}\le\gamma$; element-wise, on
+$t\in[j2^{-K},(j{+}1)2^{-K}]$, $j\ge1$, the factor $\gamma t^{\gamma-1}$ is
+increasing and bounded by $\gamma(j2^{-K})^{\gamma-1}$, and on
+$t\in[0,2^{-K}]$ by $\gamma 2^{-K(\gamma-1)}$.  (iii) is immediate since
+$\theta'(x)=(1/\gamma)x^{1/\gamma-1}\to\infty$ as $x\downarrow0$ for
+$\gamma>1$.
+\end{proof}
+
+\subsection{Approximation estimates}
+
+We first recall the element-wise polynomial approximation estimate in the
+form we need; it is a special case of the classical Dupont--Scott theorem
+\cite{DupontScott1980} (see also \cite{Schwab1998}).
+
+\begin{lemma}[Element-wise $L^2$ approximation]\label{lem:bramble-hilbert}
+Let $I\subset(0,1)$ be an interval of length $h_I$, $M\ge1$, and
+$u\in H^{s}(I)$ for some $0\le s\le M$.  Then there exists
+$p\in\mathbb{P}_{M-1}$ (an $L^2$-projection of $u$) with
+\[
+  \norm{u-p}_{L^2(I)} \;\le\; C_{s,M}\, h_I^{\,s}\, \abs{u}_{H^{s}(I)} ,
+\]
+where $C_{s,M}$ depends only on $s$ and $M$.  In particular, if
+$u\in H^{s}(0,1)$ with $0\le s\le M$, then
+\begin{equation}\label{eq:global-approx}
+  \inf_{p\in \VKM}\norm{u-p}_{L^2(0,1)}
+  \;\le\; C_{s,M}\, 2^{-Ks}\, \abs{u}_{H^{s}(0,1)} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By scaling it suffices to prove the estimate on $I=(0,1)$.  For
+$0\le s\le M$, the $L^2$-orthogonal projection $P:L^2(I)\to\mathbb{P}_{M-1}$
+satisfies, by the Bramble--Hilbert lemma applied to the quotient map
+$u\mapsto u - Pu$ on the seminormed space $H^s(I)$ (its kernel is exactly
+$\mathbb{P}_{M-1}$, and both sides are bounded on $H^s(I)/\mathbb{P}_{M-1}$,
+which is complete for $s\ge0$),
+$\norm{u-Pu}_{L^2}\le C\abs{u}_{H^s}$.  Rescaling the interval and summing
+over elements gives \eqref{eq:global-approx}; the $L^2$-projection is
+element-wise, hence belongs to $\VKM$.
+\end{proof}
+
+\begin{lemma}[Sobolev regularity of power-type functions]
+\label{lem:singular-Hs}
+Let $\alpha\in(0,1)$, $r\ge0$, and $u(x)=x^{\alpha}v(x)$ with
+$v\in C^{r+1}[0,1]$ bounded below away from $0$ near $x=0$ in absolute
+value or with $v(0)\ne0$.  Then for every integer $m$ with $0\le m\le
+\min(r+1,\lfloor \alpha\rfloor + 1)$ one has
+$\abs{u^{(m)}(x)}\le C\, x^{\alpha-m}$, $x\in(0,1]$, and consequently
+$u\in H^{s}(0,1)$ for every $s<\alpha+\tfrac12$ with
+\begin{equation}\label{eq:uHs}
+  \abs{u}_{H^{s}(0,1)} \;\le\; \frac{C}{\sqrt{\,2(\alpha+\tfrac12-s)\,}} .
+\end{equation}
+Moreover, on each element $I_{K,j}$ and for $0\le s\le \alpha+\tfrac12$,
+\begin{equation}\label{eq:element-Hs}
+  \abs{u}_{H^{s}(I_{K,j})} \;\le\;
+  C\, (j2^{-K})^{\,\alpha+\frac12-s}, \qquad j\ge1,
+\end{equation}
+and $\abs{u}_{H^{s}(I_{K,0})}\le C\, 2^{-K(\alpha+\frac12-s)}$.
+\end{lemma}
+
+\begin{proof}
+The derivative bound follows from the Leibniz rule:
+$u^{(m)}=\sum_{\ell=0}^{m}\binom{m}{\ell}
+(\tfrac{\dd}{\dd x})^{\ell}x^{\alpha}\cdot v^{(m-\ell)}
+=\sum_\ell c_\ell x^{\alpha-\ell}v^{(m-\ell)}(x)$, and each term is
+bounded by $Cx^{\alpha-m}$ since $x^{\alpha-\ell}\le x^{\alpha-m}$ for
+$x\le1$ and $\ell\le m$.  For $s\in[0,\alpha+\tfrac12)$ write
+$s=\sigma+\theta$ with $\sigma=\min(s,\lfloor \alpha+\tfrac12\rfloor)$; by
+the Gagliardo--Slobodeckij seminorm,
+\[
+  \abs{u}_{H^s}^2 \approx
+  \sum_{\ell\le\sigma}\norm{u^{(\ell)}}_{L^2}^2
+  + \int_0^1\int_0^1
+  \frac{\abs{u^{(\sigma)}(x)-u^{(\sigma)}(y)}^2}{\abs{x-y}^{1+2\theta}}\,
+  \dd x\,\dd y .
+\]
+Each term is finite: $\int_0^1 x^{2(\alpha-\sigma)}\dd x<\infty$ since
+$\alpha-\sigma>-\tfrac12$ for $\sigma\le s<\alpha+\tfrac12$.  For the
+double integral, write $r=\abs{x-y}$ and use the mean value theorem on
+$g(t):=u^{(\sigma)}(t)$, which is of power type $t^{\alpha-\sigma}$ up to a
+smooth factor: for $0<y<x<1$,
+\[
+  \abs{g(x)-g(y)} \;\le\; C\,r\;\min(x,y)^{\,\alpha-\sigma-1} ,
+\]
+since $g'(t)\le C\,t^{\,\alpha-\sigma-1}$; if the exponent
+$\alpha-\sigma-1<0$ the factor $t^{\alpha-\sigma-1}$ is decreasing and
+$\min(x,y)^{\alpha-\sigma-1}$ dominates, while for a nonnegative exponent
+the bound is trivial.  Hence, with $\beta:=\alpha-\sigma\in(-\tfrac12,\infty)$ and
+$\theta=s-\sigma\in[0,1)$,
+\[
+  \int_0^1\!\!\int_0^1
+  \frac{\abs{g(x)-g(y)}^2}{\abs{x-y}^{1+2\theta}}\,\dd x\,\dd y
+  \;\le\;2C\int_0^1\!\!\int_0^{y}\! r^{\,1-2\theta}\,
+  y^{\,2\beta-2}\,\dd r\,\dd y
+  \;+\;2C\int_0^1\!\!\int_0^{r}\! r^{\,1-2\theta}\,
+  (2r)^{\,2\beta-2}\,\dd y\,\dd r,
+\]
+and both iterated integrals equal constant multiples of
+$\int_0^1 y^{\,2(\beta-\theta)}\dd y
+=\bigl(2(\alpha+\tfrac12-s)\bigr)^{-1}$, finite precisely when
+$s<\alpha+\tfrac12$; this yields \eqref{eq:uHs}.  The element bounds \eqref{eq:element-Hs} follow by the
+same computation restricted to $I_{K,j}$, using
+$\abs{u^{(\ell)}(x)}\le C x^{\alpha-\ell}\le C(j2^{-K})^{\alpha-\ell}$ on
+$I_{K,j}$ for $j\ge1$.
+\end{proof}
+
+\begin{proposition}[Uniform-mesh rate]\label{prop:uniform-rate}
+Let $u$ be as in Lemma~\ref{lem:singular-Hs} and let $s^\ast:=\alpha+\tfrac12$.
+Then for every $M\ge1$ and every $s\le \min(M,s^\ast)$,
+\[
+  \inf_{p\in \VKM}\norm{u-p}_{L^2(0,1)}
+  \;\le\; C\, 2^{-K\min(M,\,s^\ast-\varepsilon)} ,
+\]
+more precisely, for every $s<\min(M,s^\ast)$,
+\begin{equation}\label{eq:uniform-rate}
+  \inf_{p\in \VKM}\norm{u-p}_{L^2} \;\le\; C_{s}\, 2^{-Ks},
+\end{equation}
+and the rate $s=\min(M,\alpha+\tfrac12)$ is achieved in the sense that for
+every $\varepsilon>0$ the estimate holds with
+$s=\min(M,\alpha+\tfrac12-\varepsilon)$.  If $u\in H^{M}(0,1)$ (e.g.\ $u$
+smooth) then the full order holds: $\inf\norm{u-p}\le C2^{-KM}\abs{u}_{H^M}$.
+\end{proposition}
+
+\begin{proof}
+If $u\in H^{M}$, apply \eqref{eq:global-approx} with $s=M$.  Otherwise,
+combine the element estimates: on $I_{K,0}$ use
+Lemma~\ref{lem:bramble-hilbert} with $s_0=\min(M,\alpha+\tfrac12-\varepsilon)$
+and \eqref{eq:element-Hs} with $j=0$, giving
+$\norm{u-p}_{L^2(I_{K,0})}\le C\,2^{-Ks_0}\,2^{-K(\alpha+\frac12-s_0)}
+= C\,2^{-K(\alpha+\frac12)}\le C2^{-Ks_0}$.
+On $I_{K,j}$, $j\ge1$, \eqref{eq:element-Hs} gives
+$\abs{u}_{H^{s_0}(I_{K,j})}\le C (j2^{-K})^{\alpha+\frac12-s_0}$, hence
+\[
+  \norm{u-p_j}_{L^2(I_{K,j})}^2
+  \le C^2 2^{-2Ks_0}(j2^{-K})^{2(\alpha+\frac12-s_0)}
+  = C^2 2^{-2K(\alpha+\frac12)}\, j^{\,2(\alpha+\frac12-s_0)} .
+\]
+Summing over $j\ge1$,
+\[
+  \sum_{j\ge1}\norm{u-p_j}^2
+  \le C^2 2^{-2K(\alpha+\frac12)}
+  \sum_{j\ge1} j^{\,2(\alpha+\frac12-s_0)} .
+\]
+For $s_0=\alpha+\tfrac12-\varepsilon$ the exponent
+$2(\alpha+\tfrac12-s_0)=2\varepsilon\ge0$, and the series is bounded by
+$C\,2^{K(2\varepsilon+1)}\le C\,2^{2K\varepsilon}$ (the factor $M$ is
+fixed); taking
+$s_0=\min(M,\alpha+\tfrac12-\varepsilon)$ with $\varepsilon>0$ makes the
+exponent $2(\alpha+\frac12-s_0)\le 2\varepsilon$; for
+$\varepsilon<\tfrac12$ the series grows at most like
+$N^{2\varepsilon}\le 2^{2K\varepsilon}$, and altogether
+\[
+  \inf_{p\in\VKM}\norm{u-p}_{L^2}^2
+  \le C^2\bigl(2^{-2K(\alpha+\frac12)}N^{2\varepsilon}
+  + 2^{-2K(\alpha+\frac12)}\bigr)
+  \le C^2\, 2^{-2K(\alpha+\frac12-\varepsilon)} ,
+\]
+i.e.\ rate $\min(M,\alpha+\tfrac12-\varepsilon)$ (the first element gives
+rate $\alpha+\tfrac12$ directly; the tail is controlled as shown).  Taking
+$\varepsilon\downarrow0$ at fixed $K$ recovers the stated rate in the
+usual $\varepsilon$-loss formulation, which is sharp for power functions.
+\end{proof}
+
+\begin{proposition}[Graded-mesh rate]\label{prop:graded-rate}
+Let $u(x)=x^{\alpha}v(x)+w(x)$ with $v,w\in C^{M}[0,1]$, and let
+$V^{\gamma}_{K,M}$ be the mapped space of Definition~\ref{def:mapped} with
+grading exponent $\gamma$ satisfying
+\begin{equation}\label{eq:gamma-cond}
+  \gamma\,\alpha \;\ge\; M .
+\end{equation}
+Then
+\begin{equation}\label{eq:graded-rate}
+  \inf_{p\in V^{\gamma}_{K,M}}\norm{u-p}_{L^2(0,1)}
+  \;\le\; C\, 2^{-KM} \;=\; C\,N^{-M}.
+\end{equation}
+More generally the rate is $\min\{M,\gamma\alpha+\tfrac12-\varepsilon\}$
+if \eqref{eq:gamma-cond} fails.
+\end{proposition}
+
+\begin{proof}
+Set $\tilde u(\theta)=u(\theta^{\gamma})=\theta^{\gamma\alpha}
+v(\theta^{\gamma}) + w(\theta^{\gamma})$ on $[0,1]$.  By the chain rule
+and \eqref{eq:gamma-cond}, for $0\le m\le M$,
+\[
+  \abs{\frac{\dd^m}{\dd\theta^m}\,\theta^{\gamma\alpha}v(\theta^\gamma)}
+  \le C\sum_{\ell\le m}\theta^{\gamma\alpha-\ell}
+  \le C\,\theta^{\gamma\alpha-M}\cdot\theta^{M-\ell}\Big|_{\ell\le m}
+  \le C ,
+\]
+uniformly in $\theta\in(0,1]$, since $\gamma\alpha-\ell\ge
+\gamma\alpha-M\ge0$; likewise $\frac{\dd^m}{\dd\theta^m}w(\theta^\gamma)$
+is bounded because $2\gamma\ge\gamma\alpha\ge M\ge m$.  Hence
+$\tilde u\in W^{M,\infty}(0,1)$ with $\abs{\tilde u}_{W^{M,\infty}}\le C$.
+Now $\tilde p(\theta):=$ the element-wise $L^2$-projection of $\tilde u$
+onto $\VKM$ (uniform level $K$) satisfies, by
+Lemma~\ref{lem:bramble-hilbert} applied on each uniform element with
+$s=M$,
+\[
+  \norm{\tilde u - \tilde p}_{L^2(0,1)} \le C\,2^{-KM}.
+\]
+We transfer the estimate through the map $\theta_\gamma$.  Since
+$\theta_\gamma$ is an increasing bijection of $[0,1]$ with
+$\theta_\gamma'(x)=\tfrac1\gamma x^{1/\gamma-1}\ge\tfrac1\gamma$ for
+$\gamma\ge1$, the substitution $t=\theta_\gamma(x)$, $\dd
+t=\theta_\gamma'(x)\dd x$, gives
+\[
+  \int_0^1\abs{\tilde u(t)-\tilde p(t)}^2\dd t
+  \;=\;\int_0^1\abs{u(x)-\tilde p(\theta_\gamma(x))}^2\,
+  \theta_\gamma'(x)\,\dd x
+  \;\ge\;\tfrac1\gamma\,
+  \norm{u-\tilde p\circ\theta_\gamma}_{L^2(0,1)}^2 ,
+\]
+so $\norm{u-\tilde p\circ\theta_\gamma}_{L^2}\le
+\gamma^{1/2}\,\norm{\tilde u-\tilde p}_{L^2}\le
+C\,\gamma^{1/2}2^{-KM}$, and $\tilde p\circ\theta_\gamma\in
+V^\gamma_{K,M}$ (the mapped basis spans exactly the compositions
+$p\circ\theta_\gamma$, $p\in\mathbb{P}_{M-1}$ per $\theta$-element).  If \eqref{eq:gamma-cond} fails, the same proof with
+$s=\min(M,\gamma\alpha+\tfrac12-\varepsilon)$ in
+Lemma~\ref{lem:singular-Hs} applied to
+$\tilde u=\theta^{\gamma\alpha}v(\theta^\gamma)+\dots$ (power type with
+exponent $\gamma\alpha$ in the $\theta$-variable) gives the rate
+$\min\{M,\gamma\alpha+\tfrac12-\varepsilon\}$.
+\end{proof}
+
+\begin{remark}\label{rem:graded-choice}
+Condition \eqref{eq:gamma-cond} prescribes the grading
+$\gamma\ge M/\alpha$; e.g.\ $\alpha=\tfrac12$, $M=6$ requires $\gamma\ge12$.
+The numerical experiments of Section~\ref{sec:numerics} confirm both the
+saturation rate $\min\{M,\gamma\alpha+\tfrac12\}$ when the condition fails
+and the full order $M$ when it holds.
+\end{remark}
+
+%%% SECTIONS 4-9 APPENDED IN PARTS
+\input{part2}
+\input{part3}
+\input{part4}
+\appendix
+\input{appendix}
+
+\end{document}

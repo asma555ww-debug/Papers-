@@ -1,0 +1,17 @@
+import { gsBernoulli, Basis } from './lib.mjs';
+import { collocate, evalSol, errors, applyT, condEst1 } from './solver.mjs';
+const alpha = 0.5, lam = 1, mu = -0.5;
+const uStar = (x) => Math.exp(x) * Math.cos(2 * x) + x * x * x;
+const k1 = (x, t) => Math.exp(0.5 * x * t) * Math.cos(x + t) / (2 + x + t);
+const k2 = (x, t) => 1 / (3 + x * x + t * t) + 0.5 * Math.sin(x * t);
+const f = (x) => applyT(uStar, x, alpha, lam, mu, k1, k2, 2048, 12, 24);
+const M = 5, K = 6, gs = gsBernoulli(M);
+let t0 = Date.now();
+const bas = new Basis(K, M, gs);
+const sol = collocate({ K, M, gs, alpha, lam, mu, k1, k2, f, basis: bas, nGL: 24, nGJ: 24 });
+console.log('assemble+solve', Date.now() - t0, 'ms, N =', bas.n);
+t0 = Date.now();
+const err = errors(sol, uStar);
+console.log('errors', Date.now() - t0, 'ms, L2 =', err.l2.toExponential(2));
+t0 = Date.now();
+console.log('cond', condEst1(sol.A).toExponential(2), Date.now() - t0, 'ms');

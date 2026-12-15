@@ -6,7 +6,7 @@ Everything below goes into the corresponding field when you create the paperback
 
 - `Theory-of-Ordinary-Differential-Equations_KDP-Manuscript.docx` — fully formatted English edition (A5 page, 5.83 × 8.27 in, justified text, tightened spacing, title page + copyright page, all 6,574 equations intact, **Table of Contents with real page numbers baked in**).
 - `Theory-of-Ordinary-Differential-Equations_BOOK-215pages.pdf` — **recommended for the paperback upload**: 215 rendered pages, TOC page numbers exactly match the printed pages.
-- `cover/paperback-cover-wraparound-KDP.pdf` — full wraparound cover, exactly 12.390 × 8.520 in (spine 0.484 in for 215 pages on white paper, 0.125 in bleed on all sides). Upload as the print cover PDF.
+- `cover/paperback-cover-wraparound-KDP.pdf` — full wraparound cover, exactly 12.394 × 8.520 in (spine 0.484 in for 215 pages on white paper, 0.125 in bleed on all sides). Upload as the print cover PDF.
 - `cover/ebook-cover-1600x2560.jpg` — front cover for the Kindle eBook (1600 × 2560 px, JPEG).
 - `cover/cover-preview.png` — quick visual preview of the wraparound.
 

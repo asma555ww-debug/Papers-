@@ -1,0 +1,25 @@
+,,(double),rate,(40-digit),rate
+"Smooth,  (E1): double vs. 40-digit"
+5,160,,5.00,,5.00
+6,320,,4.02,,4.02
+7,640,,0.70,,0.70
+"Pre-fix, , : stall reproduced in 40-digit"
+5,192,,4.61,,–
+6,384,,0.10,,0.42
+"Pre-fix, , : stall reproduced in 40-digit"
+5,192,,5.34,,–
+6,384,,0.25,,0.74
+"Corrected, , : double vs. 40-digit"
+5,192,,6.07,,6.07
+6,384,,2.85,,2.85
+7,768,,-0.03,,-0.03
+"Corrected, , : double vs. 40-digit"
+5,192,,6.17,,–
+6,384,,2.71,,2.71
+7,768,,-0.05,,-0.05
+"Corrected, , : order  (double) vs. order  (40-digit)"
+5,192,,6.07,,–
+6,384,,2.85,,3.70
+"Smooth, : order  (double) vs. order  (40-digit)"
+6,320,,4.02,,–
+7,640,,0.70,,5.00

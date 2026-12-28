@@ -1,0 +1,34 @@
+[
+  {
+    "matrix": "Fredholm part, separable smooth kernel",
+    "N": 256,
+    "sigma2_over_sigma1": 1.19601560223503e-15,
+    "sigma32_over_sigma1": 7.691198713456303e-17,
+    "sigma_last_over_sigma1": 1.418020627983208e-114,
+    "numerical_rank_at_1e-13": 1
+  },
+  {
+    "matrix": "Fredholm part, non-separable smooth kernel",
+    "N": 256,
+    "sigma2_over_sigma1": 0.08013101237379211,
+    "sigma32_over_sigma1": 2.8411626954192945e-11,
+    "sigma_last_over_sigma1": 4.3444083247977607e-23,
+    "numerical_rank_at_1e-13": 41
+  },
+  {
+    "matrix": "Singular Volterra part, separable kernel",
+    "N": 256,
+    "sigma2_over_sigma1": 0.4896052153612603,
+    "sigma32_over_sigma1": 0.1361935729614139,
+    "sigma_last_over_sigma1": 0.012840038654731987,
+    "numerical_rank_at_1e-13": 256
+  },
+  {
+    "matrix": "Singular Volterra part, non-separable kernel",
+    "N": 256,
+    "sigma2_over_sigma1": 0.5893954723119911,
+    "sigma32_over_sigma1": 0.15923277787741624,
+    "sigma_last_over_sigma1": 0.0062502534317938965,
+    "numerical_rank_at_1e-13": 256
+  }
+]

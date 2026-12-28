@@ -1,0 +1,6 @@
+Starting vector,iterations,total halvings,final,converged
+(cold start),5,0,,yes
+,9,5,,yes
+,40 (cap),353,,no
+pseudo-random in,40 (cap),289,,no
+,40 (cap),182,,no

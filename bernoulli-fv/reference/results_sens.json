@@ -1,0 +1,236 @@
+[
+  {
+    "mesh": "uniform",
+    "M": 2,
+    "K": 1,
+    "N": 16,
+    "kappa_inf": 20.599811652422083,
+    "kappa_row_equilibrated": 17.582882980093054,
+    "perturbation_amplification": [
+      0.4668714946719803,
+      0.48211708140593484,
+      0.4363743502554406
+    ]
+  },
+  {
+    "mesh": "uniform",
+    "M": 2,
+    "K": 2,
+    "N": 64,
+    "kappa_inf": 41.75351888516884,
+    "kappa_row_equilibrated": 31.98860671792842,
+    "perturbation_amplification": [
+      0.7322056872853165,
+      0.5133257814593281,
+      0.6369949297513944
+    ]
+  },
+  {
+    "mesh": "uniform",
+    "M": 2,
+    "K": 3,
+    "N": 256,
+    "kappa_inf": 61.861804075573616,
+    "kappa_row_equilibrated": 44.863538757878004,
+    "perturbation_amplification": [
+      0.44291777041185865,
+      0.6075952376840931,
+      0.6175132598988358
+    ]
+  },
+  {
+    "mesh": "uniform",
+    "M": 3,
+    "K": 1,
+    "N": 36,
+    "kappa_inf": 50.628852919372974,
+    "kappa_row_equilibrated": 34.206931835791885,
+    "perturbation_amplification": [
+      0.5230343319086543,
+      0.338929818962264,
+      0.782287553135077
+    ]
+  },
+  {
+    "mesh": "uniform",
+    "M": 3,
+    "K": 2,
+    "N": 144,
+    "kappa_inf": 91.3864198986383,
+    "kappa_row_equilibrated": 58.49528920931335,
+    "perturbation_amplification": [
+      0.5215339887674558,
+      0.4466330528672928,
+      0.45585217637584496
+    ]
+  },
+  {
+    "mesh": "uniform",
+    "M": 3,
+    "K": 3,
+    "N": 576,
+    "kappa_inf": 127.7570242163477,
+    "kappa_row_equilibrated": 79.4585420653001,
+    "perturbation_amplification": [
+      0.3824682194567598,
+      0.4759613114654473,
+      0.4040600438245468
+    ]
+  },
+  {
+    "mesh": "uniform",
+    "M": 4,
+    "K": 1,
+    "N": 64,
+    "kappa_inf": 101.80096993576957,
+    "kappa_row_equilibrated": 62.70158071868176,
+    "perturbation_amplification": [
+      0.4133090714862226,
+      0.27661125366779826,
+      0.5816937582186125
+    ]
+  },
+  {
+    "mesh": "uniform",
+    "M": 4,
+    "K": 2,
+    "N": 256,
+    "kappa_inf": 173.86156971987484,
+    "kappa_row_equilibrated": 106.39426883696615,
+    "perturbation_amplification": [
+      0.2884486591015821,
+      0.3787683023009111,
+      0.42051290795354596
+    ]
+  },
+  {
+    "mesh": "uniform",
+    "M": 4,
+    "K": 3,
+    "N": 1024,
+    "kappa_inf": 236.8890531431345,
+    "kappa_row_equilibrated": 144.8376509861345,
+    "perturbation_amplification": [
+      0.3315192098138011,
+      0.36897265623933584,
+      0.39760032803778533
+    ]
+  },
+  {
+    "mesh": "graded_gamma4",
+    "M": 2,
+    "K": 1,
+    "N": 16,
+    "kappa_inf": 37.863909397062116,
+    "kappa_row_equilibrated": 21.56195770066286,
+    "perturbation_amplification": [
+      2.21710409303018,
+      2.821322901738916,
+      3.9697569718507335
+    ]
+  },
+  {
+    "mesh": "graded_gamma4",
+    "M": 2,
+    "K": 2,
+    "N": 64,
+    "kappa_inf": 37.775657253295236,
+    "kappa_row_equilibrated": 21.310444475061487,
+    "perturbation_amplification": [
+      0.73860133106922,
+      0.8026034540897805,
+      0.5161487992975501
+    ]
+  },
+  {
+    "mesh": "graded_gamma4",
+    "M": 2,
+    "K": 3,
+    "N": 256,
+    "kappa_inf": 37.587694426960724,
+    "kappa_row_equilibrated": 21.181382741990614,
+    "perturbation_amplification": [
+      0.6638517637764147,
+      0.9800860943060541,
+      0.9619660826880259
+    ]
+  },
+  {
+    "mesh": "graded_gamma4",
+    "M": 3,
+    "K": 1,
+    "N": 36,
+    "kappa_inf": 1774.968773236304,
+    "kappa_row_equilibrated": 823.3327037804422,
+    "perturbation_amplification": [
+      41.3216050484452,
+      5.2949841735860375,
+      16.50891598234565
+    ]
+  },
+  {
+    "mesh": "graded_gamma4",
+    "M": 3,
+    "K": 2,
+    "N": 144,
+    "kappa_inf": 1776.960437914263,
+    "kappa_row_equilibrated": 815.4259386136331,
+    "perturbation_amplification": [
+      12.282221744375672,
+      4.536761920473696,
+      9.756673693232102
+    ]
+  },
+  {
+    "mesh": "graded_gamma4",
+    "M": 3,
+    "K": 3,
+    "N": 576,
+    "kappa_inf": 1774.037928043816,
+    "kappa_row_equilibrated": 811.9283438680008,
+    "perturbation_amplification": [
+      7.108838490960479,
+      4.115766639623907,
+      4.099969487093218
+    ]
+  },
+  {
+    "mesh": "graded_gamma4",
+    "M": 4,
+    "K": 1,
+    "N": 64,
+    "kappa_inf": 90212.74934270786,
+    "kappa_row_equilibrated": 33984.82557523557,
+    "perturbation_amplification": [
+      214.17552506239284,
+      605.7015032809641,
+      242.20179903722465
+    ]
+  },
+  {
+    "mesh": "graded_gamma4",
+    "M": 4,
+    "K": 2,
+    "N": 256,
+    "kappa_inf": 90273.1052661606,
+    "kappa_row_equilibrated": 33810.94489406766,
+    "perturbation_amplification": [
+      16.11786695059744,
+      341.87920904638776,
+      121.00757301636284
+    ]
+  },
+  {
+    "mesh": "graded_gamma4",
+    "M": 4,
+    "K": 3,
+    "N": 1024,
+    "kappa_inf": 90208.05448683066,
+    "kappa_row_equilibrated": 33732.592551636786,
+    "perturbation_amplification": [
+      152.30131789810136,
+      227.89170932850794,
+      269.3396957339371
+    ]
+  }
+]

@@ -1,29 +1,494 @@
 {
-  "data_generating_process": "y_t = 0.4 y_{t-1} + 0.6 tanh(2 y_{t-1}) + N(0, 0.5^2); synthetic",
-  "split": {
-    "train": 3000,
-    "calibration": 1000,
-    "test": 1497
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.6.0",
+    "pandas": "3.1.2"
   },
-  "test_mse": {
-    "Linear AR (ridge)": 0.28053521369256507,
-    "Quadratic NARX (ridge)": 0.2818166278424319,
-    "MLP (1 hidden layer)": 0.26046939521627693
+  "data": {
+    "Buffalo": {
+      "file": "awnd_raw.csv",
+      "station_rows_used": 5000,
+      "start": "2011-04-25",
+      "end": "2024-12-31",
+      "missing_daily_values": 0,
+      "days_in_window": 5000,
+      "missing_fraction": 0.0,
+      "max_consecutive_missing_days": 0,
+      "included": true,
+      "units": "mph",
+      "exclusion_reason": null
+    },
+    "Boston": {
+      "file": "awnd_USW00014739.csv",
+      "station_rows_used": 5000,
+      "start": "2011-04-25",
+      "end": "2024-12-31",
+      "missing_daily_values": 0,
+      "days_in_window": 5000,
+      "missing_fraction": 0.0,
+      "max_consecutive_missing_days": 0,
+      "included": true,
+      "units": "mph",
+      "exclusion_reason": null
+    },
+    "New York": {
+      "file": "awnd_USW00094728.csv",
+      "station_rows_used": 5000,
+      "start": "2011-04-25",
+      "end": "2024-12-31",
+      "missing_daily_values": 230,
+      "days_in_window": 5000,
+      "missing_fraction": 0.046,
+      "max_consecutive_missing_days": 149,
+      "included": false,
+      "units": "mph",
+      "exclusion_reason": "longest missing gap 149 days > 7; excluded"
+    }
   },
-  "conformal": {
-    "nominal_coverage": 0.9,
-    "empirical_coverage": 0.8770875083500334,
-    "quantile_q": 0.8126588246387563,
-    "average_interval_width": 1.6253176492775125
+  "forecast_indexing": "at origin t: x_t=(y_t,...,y_{t-L+1}), target y_{t+H}",
+  "main_results": {
+    "Buffalo_H1": {
+      "point_metrics": {
+        "Linear AR": {
+          "MSE": 2.5846551962217537,
+          "MAE": 1.2709829374488018,
+          "RMSE": 1.6076862866311181
+        },
+        "Quadratic NARX": {
+          "MSE": 2.5936408698330604,
+          "MAE": 1.2723113552091758,
+          "RMSE": 1.6104784599096817
+        },
+        "MLP": {
+          "MSE": 2.6079838080823685,
+          "MAE": 1.2730192314878837,
+          "RMSE": 1.6149253258532943
+        },
+        "Persistence": {
+          "MSE": 3.6746318607764388,
+          "MAE": 1.4491298527443106,
+          "RMSE": 1.916932930693309
+        }
+      },
+      "conformal_global": {
+        "coverage": 0.9009370816599732,
+        "coverage_ci95_wilson": [
+          0.8774184703349456,
+          0.9203529903832671
+        ],
+        "mean_width": 5.106253441646315,
+        "mean_interval_score": 6.756541543290965,
+        "q_mean": 2.5531267208231574,
+        "method": "global split-conformal"
+      },
+      "conformal_rolling": {
+        "coverage": 0.8982597054886211,
+        "coverage_ci95_wilson": [
+          0.8745025904117572,
+          0.917941514976117
+        ],
+        "mean_width": 5.065836150033485,
+        "mean_interval_score": 6.769352867378416,
+        "q_mean": 2.532918075016743,
+        "method": "rolling conformal (W=365)"
+      },
+      "test_samples": 747
+    },
+    "Buffalo_H7": {
+      "point_metrics": {
+        "Linear AR": {
+          "MSE": 3.048443860621195,
+          "MAE": 1.3791419570940362,
+          "RMSE": 1.7459793414073361
+        },
+        "Quadratic NARX": {
+          "MSE": 3.062321106969561,
+          "MAE": 1.3782879140597057,
+          "RMSE": 1.749948886959148
+        },
+        "MLP": {
+          "MSE": 3.0685565983742413,
+          "MAE": 1.378864121301917,
+          "RMSE": 1.751729601957517
+        },
+        "Persistence": {
+          "MSE": 5.354493927125507,
+          "MAE": 1.7951417004048584,
+          "RMSE": 2.313977944390462
+        }
+      },
+      "conformal_global": {
+        "coverage": 0.9014844804318488,
+        "coverage_ci95_wilson": [
+          0.8779117829903683,
+          0.9209157798095612
+        ],
+        "mean_width": 5.385897763211851,
+        "mean_interval_score": 7.168822985732534,
+        "q_mean": 2.6929488816059255,
+        "method": "global split-conformal"
+      },
+      "conformal_rolling": {
+        "coverage": 0.902834008097166,
+        "coverage_ci95_wilson": [
+          0.8793842527860581,
+          0.9221284446787451
+        ],
+        "mean_width": 5.49646395271158,
+        "mean_interval_score": 7.208722392157675,
+        "q_mean": 2.74823197635579,
+        "method": "rolling conformal (W=365)"
+      },
+      "test_samples": 741
+    },
+    "Buffalo_H30": {
+      "point_metrics": {
+        "Linear AR": {
+          "MSE": 2.8597964510717397,
+          "MAE": 1.355311377365668,
+          "RMSE": 1.691093270955727
+        },
+        "Quadratic NARX": {
+          "MSE": 2.869841972668158,
+          "MAE": 1.3553602538364347,
+          "RMSE": 1.6940607936754095
+        },
+        "MLP": {
+          "MSE": 2.8863371909298525,
+          "MAE": 1.3630002618680785,
+          "RMSE": 1.698922361654544
+        },
+        "Persistence": {
+          "MSE": 5.263286908077994,
+          "MAE": 1.809192200557103,
+          "RMSE": 2.2941854563391324
+        }
+      },
+      "conformal_global": {
+        "coverage": 0.903899721448468,
+        "coverage_ci95_wilson": [
+          0.8801420628536829,
+          0.9233583172851176
+        ],
+        "mean_width": 5.375473449244438,
+        "mean_interval_score": 6.792951117636902,
+        "q_mean": 2.687736724622219,
+        "method": "global split-conformal"
+      },
+      "conformal_rolling": {
+        "coverage": 0.9052924791086351,
+        "coverage_ci95_wilson": [
+          0.8816659010382442,
+          0.9246051700665523
+        ],
+        "mean_width": 5.450323260622546,
+        "mean_interval_score": 6.793582987786686,
+        "q_mean": 2.725161630311273,
+        "method": "rolling conformal (W=365)"
+      },
+      "test_samples": 718
+    },
+    "Boston_H1": {
+      "point_metrics": {
+        "Linear AR": {
+          "MSE": 2.194786223225614,
+          "MAE": 1.1312806016054482,
+          "RMSE": 1.4814810910793341
+        },
+        "Quadratic NARX": {
+          "MSE": 2.1804598506127584,
+          "MAE": 1.122042727374878,
+          "RMSE": 1.4766380228792562
+        },
+        "MLP": {
+          "MSE": 2.193593221101065,
+          "MAE": 1.1272257353925101,
+          "RMSE": 1.4810783980266085
+        },
+        "Persistence": {
+          "MSE": 3.1964926372155285,
+          "MAE": 1.3322623828647926,
+          "RMSE": 1.787873775526541
+        }
+      },
+      "conformal_global": {
+        "coverage": 0.9156626506024096,
+        "coverage_ci95_wilson": [
+          0.893545110771693,
+          0.9335268042633822
+        ],
+        "mean_width": 4.635402536174106,
+        "mean_interval_score": 6.460350024355753,
+        "q_mean": 2.317701268087053,
+        "method": "global split-conformal"
+      },
+      "conformal_rolling": {
+        "coverage": 0.9022757697456493,
+        "coverage_ci95_wilson": [
+          0.8788781691954364,
+          0.9215569691879457
+        ],
+        "mean_width": 4.458806895481692,
+        "mean_interval_score": 6.484935755679661,
+        "q_mean": 2.229403447740846,
+        "method": "rolling conformal (W=365)"
+      },
+      "test_samples": 747
+    },
+    "Boston_H7": {
+      "point_metrics": {
+        "Linear AR": {
+          "MSE": 2.45213415591745,
+          "MAE": 1.1992943212667582,
+          "RMSE": 1.5659291669540645
+        },
+        "Quadratic NARX": {
+          "MSE": 2.4436448300996543,
+          "MAE": 1.1987947936461094,
+          "RMSE": 1.5632161814987888
+        },
+        "MLP": {
+          "MSE": 2.5102443790313407,
+          "MAE": 1.222233664146058,
+          "RMSE": 1.5843750752367132
+        },
+        "Persistence": {
+          "MSE": 4.580026990553306,
+          "MAE": 1.6118758434547908,
+          "RMSE": 2.1400997618226367
+        }
+      },
+      "conformal_global": {
+        "coverage": 0.9271255060728745,
+        "coverage_ci95_wilson": [
+          0.9061257396014099,
+          0.9437193818311201
+        ],
+        "mean_width": 5.207624895147547,
+        "mean_interval_score": 6.919150104890459,
+        "q_mean": 2.6038124475737736,
+        "method": "global split-conformal"
+      },
+      "conformal_rolling": {
+        "coverage": 0.902834008097166,
+        "coverage_ci95_wilson": [
+          0.8793842527860581,
+          0.9221284446787451
+        ],
+        "mean_width": 4.803580138836908,
+        "mean_interval_score": 6.866062624306438,
+        "q_mean": 2.401790069418454,
+        "method": "rolling conformal (W=365)"
+      },
+      "test_samples": 741
+    },
+    "Boston_H30": {
+      "point_metrics": {
+        "Linear AR": {
+          "MSE": 2.408411896278479,
+          "MAE": 1.2027479703112323,
+          "RMSE": 1.5519058915663924
+        },
+        "Quadratic NARX": {
+          "MSE": 2.4035360083659136,
+          "MAE": 1.1996299505818895,
+          "RMSE": 1.550334160226728
+        },
+        "MLP": {
+          "MSE": 2.4240515824956557,
+          "MAE": 1.2075617607237474,
+          "RMSE": 1.5569366019512985
+        },
+        "Persistence": {
+          "MSE": 4.487409470752089,
+          "MAE": 1.590807799442897,
+          "RMSE": 2.1183506486774304
+        }
+      },
+      "conformal_global": {
+        "coverage": 0.9192200557103064,
+        "coverage_ci95_wilson": [
+          0.896985087680629,
+          0.9369928930841259
+        ],
+        "mean_width": 5.099520249389285,
+        "mean_interval_score": 6.769796925776955,
+        "q_mean": 2.5497601246946426,
+        "method": "global split-conformal"
+      },
+      "conformal_rolling": {
+        "coverage": 0.903899721448468,
+        "coverage_ci95_wilson": [
+          0.8801420628536829,
+          0.9233583172851176
+        ],
+        "mean_width": 4.87024658051389,
+        "mean_interval_score": 6.777521673876147,
+        "q_mean": 2.435123290256945,
+        "method": "rolling conformal (W=365)"
+      },
+      "test_samples": 718
+    }
   },
-  "shapley_test_point_1": [
-    0.3296123843882811,
-    0.08025804587361429,
-    0.017939412927696508
+  "buffalo_H1_multi_seed": [
+    {
+      "seed": 1,
+      "MSE": 2.614408905491394,
+      "MAE": 1.274471822017241,
+      "RMSE": 1.6169133883703832
+    },
+    {
+      "seed": 2,
+      "MSE": 2.5956320052857014,
+      "MAE": 1.2604470950351367,
+      "RMSE": 1.6110965226471383
+    },
+    {
+      "seed": 3,
+      "MSE": 2.565806123114361,
+      "MAE": 1.2513876757513307,
+      "RMSE": 1.6018133858581534
+    },
+    {
+      "seed": 4,
+      "MSE": 2.617431528244442,
+      "MAE": 1.273943367006167,
+      "RMSE": 1.617847807503673
+    },
+    {
+      "seed": 5,
+      "MSE": 2.648309323473152,
+      "MAE": 1.288758817227541,
+      "RMSE": 1.6273626895910918
+    }
   ],
-  "mean_abs_shapley_50_points": [
-    0.5442659397654119,
-    0.06184639742425945,
-    0.03341601777136852
-  ]
+  "buffalo_H1_multi_seed_summary": {
+    "MSE_mean": 2.6083175771218103,
+    "MSE_std": 0.027157524251074174
+  },
+  "buffalo_H1_block_bootstrap": {
+    "mean_abs_error_difference_MLP_minus_linear": 0.0020362940390817865,
+    "block_bootstrap_ci95": [
+      -0.01339323623621418,
+      0.013324307558765906
+    ],
+    "block_length": 30,
+    "replicates": 1000
+  },
+  "lag_sensitivity": [
+    {
+      "lags": 2,
+      "Linear AR_MSE": 2.602331576123325,
+      "MLP_MSE": 2.5964815823573923
+    },
+    {
+      "lags": 3,
+      "Linear AR_MSE": 2.5846551962217537,
+      "MLP_MSE": 2.6079838080823685
+    },
+    {
+      "lags": 5,
+      "Linear AR_MSE": 2.5664552254552224,
+      "MLP_MSE": 2.637866214130246
+    }
+  ],
+  "coverage_level_sensitivity": [
+    {
+      "alpha": 0.05,
+      "nominal_coverage": 0.95,
+      "empirical_coverage": 0.9477911646586346,
+      "coverage_ci95_wilson": [
+        0.9294245233695505,
+        0.9615756556295886
+      ],
+      "mean_width": 6.003781611681903
+    },
+    {
+      "alpha": 0.1,
+      "nominal_coverage": 0.9,
+      "empirical_coverage": 0.8982597054886211,
+      "coverage_ci95_wilson": [
+        0.8745025904117572,
+        0.917941514976117
+      ],
+      "mean_width": 5.065836150033486
+    },
+    {
+      "alpha": 0.2,
+      "nominal_coverage": 0.8,
+      "empirical_coverage": 0.8085676037483266,
+      "coverage_ci95_wilson": [
+        0.7788030655688756,
+        0.8351746362526538
+      ],
+      "mean_width": 4.047996535993445
+    }
+  ],
+  "shapley": {
+    "test_point_1": [
+      0.25666720854635483,
+      -0.024878378003623386,
+      -0.043654542404860636
+    ],
+    "mean_abs_50_points": [
+      0.309727630770653,
+      0.04874522439926762,
+      0.06172321779809689
+    ],
+    "background_stability": [
+      {
+        "background_size": 50,
+        "mean_abs_shapley": [
+          0.3003031464565029,
+          0.06435556345805837,
+          0.06725418910519919
+        ]
+      },
+      {
+        "background_size": 200,
+        "mean_abs_shapley": [
+          0.3256953581515153,
+          0.06024756043659264,
+          0.07155604781007932
+        ]
+      }
+    ],
+    "by_station_H1": {
+      "Buffalo": [
+        0.3256953581515153,
+        0.06024756043659264,
+        0.07155604781007932
+      ],
+      "Boston": [
+        0.3866326861226515,
+        0.0695851970773071,
+        0.08158474038879016
+      ]
+    },
+    "lag_spearman_correlation": [
+      [
+        0.9999999999999999,
+        0.32765316510518405,
+        0.08218628490694498
+      ],
+      [
+        0.3276531651051841,
+        1.0,
+        0.32813809728837207
+      ],
+      [
+        0.08218628490694498,
+        0.328138097288372,
+        1.0
+      ]
+    ],
+    "definition": "interventional, background dataset, exact coalition enumeration for the MLP"
+  },
+  "regime_shift_synthetic": {
+    "description": "synthetic series; noise sigma changes from 0.5 to 1.0 inside the test period",
+    "global_coverage_pre_shift": 0.9401197604790419,
+    "global_coverage_post_shift": 0.6275,
+    "rolling_coverage_pre_shift": 0.8622754491017964,
+    "rolling_coverage_post_shift": 0.78
+  }
 }

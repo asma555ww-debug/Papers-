@@ -1,43 +1,53 @@
-# Three New Complete Papers (2026)
+# Three Complete Papers — Revised Edition
 
-This folder contains three complete English manuscripts, each with a Word file (`.docx`, equations in OMML and embedded figures), a Markdown source, a LaTeX source (`.tex`), Python code that generates **all** numerical results and figures, and a `results.json` file.
-
-Existing files elsewhere in the repository are unchanged.
+This folder contains three complete English manuscripts after a detailed scientific review. Each paper includes a Word file (`.docx`, OMML equations, embedded figures and tables), Markdown and LaTeX sources, Python code that generates **all** numerical results and figures, and a `results.json` file. Existing files elsewhere in the repository are unchanged.
 
 ## 1) `paper1-xai-forecasting/`
 **Explainable Artificial Intelligence and Advanced Mathematical Modeling for Nonlinear Time Series Forecasting under Uncertainty**
 
-- `paper1.docx` — Word manuscript (19 references).
-- `code/xai_forecasting.py` — generates a synthetic nonlinear autoregressive series, trains linear/polynomial/MLP forecasters, builds split-conformal intervals, and computes exact Shapley values.
-- `figs/xai_forecasting.png`, `results.json`.
-
-**Data note:** the numerical study uses a *synthetic* process `y_t = 0.4 y_{t-1} + 0.6 tanh(2 y_{t-1}) + N(0, 0.5^2)` to illustrate the methodology with real computations. Replace it with real data for publication experiments.
+- `paper1.docx` — revised Word manuscript (21 references).
+- Real data: NOAA/GHCN-Daily daily wind speed (AWND, mph), 5000 days from 2011-04-25 to 2024-12-31 for Buffalo (USW00014733) and Boston (USW00014739), using the existing `windpaper/data/` CSV files.
+- **Data-quality rule:** New York (USW00094728) was excluded because its longest consecutive missing gap is 149 days. Stations are included only if missing fraction ≤ 5% and longest gap ≤ 7 days.
+- Forecast indexing: at origin `t`, features `(y_t,...,y_{t-L+1})`, target `y_{t+H}`, with `H = 1, 7, 30` days and time-ordered 70/15/15 splits built inside each split.
+- Models: persistence, linear AR ridge, quadratic NARX ridge, and a one-hidden-layer tanh MLP.
+- Uncertainty: global split-conformal versus rolling-window conformal intervals, Wilson coverage intervals, and interval scores.
+- Explainability: exact interventional Shapley values for the MLP, including background-size and cross-station stability.
+- Additional studies: multi-seed MLP uncertainty, moving-block bootstrap, lag and coverage-level sensitivity, and a clearly labelled synthetic regime-shift stress test.
+- `code/xai_forecasting.py`, `figs/xai_forecasting.png`, `figs/xai_diagnostics.png`, `results.json`.
 
 ## 2) `paper2-robust-optimization/`
-**Robust Stochastic Optimization and Mathematical Decision Models for Economic Systems under Uncertainty**
+**Robust Stochastic Optimization and Mathematical Decision Models for Economic Systems under Uncertainty: A Production–Inventory Study**
 
-- `paper2.docx` — Word manuscript (19 references).
-- `code/robust_vs_stochastic.py` — solves nominal, SAA (2000 scenarios), and robust linear programs for a four-product production/inventory decision problem and evaluates them on 20,000 independent Monte-Carlo demands.
-- `figs/robust_vs_saa.png`, `results.json`.
+- `paper2.docx` — revised Word manuscript (19 references).
+- Five exact LP policies: nominal, SAA, box-robust, DRO with marginal mean+support ambiguity sets (closed-form chord result with proof), and 95% CVaR.
+- Common evaluation on 20,000 independent Monte-Carlo demands with confidence intervals, plus numerical audits of capacity and objective consistency.
+- Additional studies: SAA convergence over scenario counts and seeds, capacity and penalty sensitivity, Gaussian-copula correlated demands, and scaling tests.
+- Demand parameters are illustrative and are not estimated from economic data.
+- `code/robust_vs_stochastic.py`, `figs/robust_vs_saa.png`, `figs/sensitivity_saa.png`, `results.json`.
 
 ## 3) `paper3-heat-composites/`
 **Advanced Mathematical Modeling and Numerical Simulation of Heat Transfer in Composite Materials**
 
-- `paper3.docx` — Word manuscript (18 references).
-- `code/heat_composites.py` — solves three benchmark heat-transfer problems (steady composite wall with interfacial resistances and heat generation, transient slab, 2D circular inclusion) and compares with analytical solutions.
-- `figs/steady_wall.png`, `figs/transient_slab.png`, `figs/inclusion_2d.png`, `results.json`.
+- `paper3.docx` — revised Word manuscript (18 references).
+- Derived finite-volume scheme with contact resistance and Crank–Nicolson scheme, with interface conditions and stability discussion.
+- Benchmarks: steady three-layer wall with interfacial resistances and heat generation, transient slab, and 2D circular inclusion.
+- Reports observed convergence orders, steady energy-balance residual, runtimes, interface-resistance sensitivity, inclusion radius/conductivity-ratio sensitivity, and Monte-Carlo parameter uncertainty.
+- Phases are isotropic with constant scalar properties; parameters are illustrative benchmark values. PINN and lattice Boltzmann methods are literature only.
+- `code/heat_composites.py`, `figs/steady_wall.png`, `figs/transient_slab.png`, `figs/inclusion_2d.png`, `figs/sensitivity_interface.png`, `figs/sensitivity_inclusion.png`, `results.json`.
 
 ## Reproduction
 
+Environment used: Python 3.12.16, numpy 2.6.0, scipy 1.18.1, matplotlib 3.11.2, pandas 3.1.2.
+
 ```bash
-pip install numpy scipy matplotlib
+pip install numpy scipy matplotlib pandas
 cd paper1-xai-forecasting/code && python3 xai_forecasting.py
 cd ../../paper2-robust-optimization/code && python3 robust_vs_stochastic.py
 cd ../../paper3-heat-composites/code && python3 heat_composites.py
 ```
 
-Each script rewrites its `results.json` and figures. Every number quoted in the manuscripts comes from these files.
+Each script rewrites its `results.json` and figures. Paper 1 reads the existing NOAA CSV files from `windpaper/data/`; no external data are downloaded.
 
-## Reference policy
+## Reference and claim policy
 
-References are 2020–2026 wherever possible and include DOI/URL links. Some publisher pages block automated reading; those entries were confirmed through publisher/index listings and should be double-checked by the author before submission. No reference was invented.
+References are 2020–2026 wherever possible and include DOI/URL links. Some publisher pages block automated reading; those entries were confirmed through publisher/index listings and should be double-checked by the author before submission. The manuscripts explicitly separate implemented methods from literature-only methods, state their limitations, and avoid claiming results that the included computations do not support.

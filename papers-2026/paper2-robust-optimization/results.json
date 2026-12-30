@@ -1,4 +1,8 @@
 {
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.6.0"
+  },
   "data": {
     "c": [
       3.0,
@@ -30,57 +34,464 @@
       40.0,
       30.0,
       25.0
+    ],
+    "demand_mean": [
+      32.5,
+      27.5,
+      21.0,
+      16.5
+    ],
+    "demand_model": "independent uniform marginals"
+  },
+  "policies": {
+    "Nominal": [
+      32.5,
+      27.5,
+      21.0,
+      16.5
+    ],
+    "SAA": [
+      32.540041925884175,
+      28.40792388556438,
+      21.100608196803986,
+      17.951425991747453
+    ],
+    "Robust": [
+      35.0,
+      40.0,
+      0.0,
+      25.0
+    ],
+    "DRO": [
+      23.0,
+      40.0,
+      12.0,
+      25.0
+    ],
+    "CVaR95": [
+      35.2205516097031,
+      30.998855114043394,
+      14.510765022233604,
+      19.269828254019902
     ]
   },
   "lp_objectives": {
     "nominal": 332.0,
     "saa": 428.7411233329534,
-    "robust": 730.0
-  },
-  "worst_case_cost_at_dmax": {
-    "Nominal (mean demand)": 806.5,
-    "SAA (2000 scenarios)": 783.8384063359973,
-    "Robust (box worst case)": 730.0
+    "robust": 730.0,
+    "dro": 522.75,
+    "cvar95": 593.1783163548985,
+    "cvar_eta": 206.4726729952328
   },
   "monte_carlo_evaluation": {
-    "Nominal (mean demand)": {
-      "production_x": [
-        32.5,
-        27.5,
-        21.0,
-        16.5
-      ],
+    "Nominal": {
+      "production_sum": 97.5,
+      "capacity_slack": 2.5,
       "expected_total_cost": 437.8541805045341,
+      "expected_cost_se": 0.5979871947354727,
+      "expected_cost_ci95": [
+        436.6821256028526,
+        439.0262354062156
+      ],
       "p95_total_cost": 588.0953355533429,
-      "max_total_cost": 762.0484286661505,
-      "shortage_probability": 0.94175,
-      "expected_unmet_demand": 10.704180678908125
-    },
-    "SAA (2000 scenarios)": {
-      "production_x": [
-        32.540041925884175,
-        28.40792388556438,
-        21.100608196803986,
-        17.951425991747453
+      "p95_ci95_bootstrap": [
+        585.0788627736583,
+        590.9388655998466
       ],
+      "max_total_cost_sample": 762.0484286661505,
+      "cvar95_out_of_sample": 626.8839308692536,
+      "shortage_probability_any_product": 0.94175,
+      "shortage_probability_ci95": [
+        0.9384183058579536,
+        0.9449120240522773
+      ],
+      "shortage_probability_per_product": [
+        0.50945,
+        0.49885,
+        0.49875,
+        0.50535
+      ],
+      "expected_unmet_demand": 10.704180678908125,
+      "worst_case_cost_at_hi": 806.5
+    },
+    "SAA": {
+      "production_sum": 100.0,
+      "capacity_slack": 0.0,
       "expected_total_cost": 430.8161043673977,
-      "p95_total_cost": 570.9736906556487,
-      "max_total_cost": 739.3868350021478,
-      "shortage_probability": 0.925,
-      "expected_unmet_demand": 9.525290237919364
-    },
-    "Robust (box worst case)": {
-      "production_x": [
-        35.0,
-        40.0,
-        0.0,
-        25.0
+      "expected_cost_se": 0.5525952695045832,
+      "expected_cost_ci95": [
+        429.73301763916874,
+        431.8991910956267
       ],
+      "p95_total_cost": 570.9736906556487,
+      "p95_ci95_bootstrap": [
+        566.6024525184819,
+        575.421171782971
+      ],
+      "max_total_cost_sample": 739.3868350021478,
+      "cvar95_out_of_sample": 607.2891599586187,
+      "shortage_probability_any_product": 0.925,
+      "shortage_probability_ci95": [
+        0.9212674020182363,
+        0.9285693613362587
+      ],
+      "shortage_probability_per_product": [
+        0.5081,
+        0.46305,
+        0.49415,
+        0.4191
+      ],
+      "expected_unmet_demand": 9.525290237919364,
+      "worst_case_cost_at_hi": 783.8384063359973
+    },
+    "Robust": {
+      "production_sum": 100.0,
+      "capacity_slack": 0.0,
       "expected_total_cost": 538.3832316550456,
+      "expected_cost_se": 0.3913233043221815,
+      "expected_cost_ci95": [
+        537.6162379785742,
+        539.150225331517
+      ],
       "p95_total_cost": 637.2673082573189,
-      "max_total_cost": 714.6182385628532,
-      "shortage_probability": 1.0,
-      "expected_unmet_demand": 23.04042419245809
+      "p95_ci95_bootstrap": [
+        634.9102698188826,
+        639.3708277585389
+      ],
+      "max_total_cost_sample": 714.6182385628532,
+      "cvar95_out_of_sample": 658.4938884133414,
+      "shortage_probability_any_product": 1.0,
+      "shortage_probability_ci95": [
+        0.9998079568876411,
+        1.0
+      ],
+      "shortage_probability_per_product": [
+        0.4068,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "expected_unmet_demand": 23.04042419245809,
+      "worst_case_cost_at_hi": 730.0
+    },
+    "DRO": {
+      "production_sum": 100.0,
+      "capacity_slack": 0.0,
+      "expected_total_cost": 512.3287190213651,
+      "expected_cost_se": 0.5793377250507733,
+      "expected_cost_ci95": [
+        511.19321708026564,
+        513.4642209624647
+      ],
+      "p95_total_cost": 649.2673082573189,
+      "p95_ci95_bootstrap": [
+        644.9238148518355,
+        651.8366665029184
+      ],
+      "max_total_cost_sample": 726.6182385628532,
+      "cvar95_out_of_sample": 670.4938884133414,
+      "shortage_probability_any_product": 1.0,
+      "shortage_probability_ci95": [
+        0.9998079568876411,
+        1.0
+      ],
+      "shortage_probability_per_product": [
+        0.88295,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "expected_unmet_demand": 18.812145010938046,
+      "worst_case_cost_at_hi": 742.0
+    },
+    "CVaR95": {
+      "production_sum": 99.99999999999999,
+      "capacity_slack": 1.4210854715202004e-14,
+      "expected_total_cost": 442.2590362816427,
+      "expected_cost_se": 0.4958498453107075,
+      "expected_cost_ci95": [
+        441.2871705848337,
+        443.2309019784517
+      ],
+      "p95_total_cost": 566.140074559217,
+      "p95_ci95_bootstrap": [
+        562.585392479752,
+        569.4518909890938
+      ],
+      "max_total_cost_sample": 726.250853812281,
+      "cvar95_out_of_sample": 599.1704946055725,
+      "shortage_probability_any_product": 0.9652,
+      "shortage_probability_ci95": [
+        0.9625693017154172,
+        0.967652021372844
+      ],
+      "shortage_probability_per_product": [
+        0.3985,
+        0.3569,
+        0.8609,
+        0.33885
+      ],
+      "expected_unmet_demand": 11.213520800127423,
+      "worst_case_cost_at_hi": 770.7024251461305
     }
-  }
+  },
+  "audits": {
+    "robust_objective_matches_worst_case": 0.0,
+    "dro_objective_direct_difference": 0.0,
+    "cvar_objective_direct_difference": 2.2737367544323206e-13,
+    "all_production_sums_within_capacity": true
+  },
+  "saa_convergence": [
+    {
+      "S": 100,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "out_of_sample_expected_cost_mean": 429.6546928717659,
+      "out_of_sample_expected_cost_std": 0.4686730596323905,
+      "mean_runtime_s": 0.006834424666597745
+    },
+    {
+      "S": 500,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "out_of_sample_expected_cost_mean": 429.10230625437725,
+      "out_of_sample_expected_cost_std": 0.16505266380323053,
+      "mean_runtime_s": 0.05447338699999212
+    },
+    {
+      "S": 1000,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "out_of_sample_expected_cost_mean": 429.0625758262233,
+      "out_of_sample_expected_cost_std": 0.03835920321748915,
+      "mean_runtime_s": 0.1271859983332888
+    },
+    {
+      "S": 2000,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "out_of_sample_expected_cost_mean": 429.0216046432649,
+      "out_of_sample_expected_cost_std": 0.029826829549942847,
+      "mean_runtime_s": 0.42239225966674593
+    },
+    {
+      "S": 5000,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "out_of_sample_expected_cost_mean": 428.9917560162581,
+      "out_of_sample_expected_cost_std": 0.01824590509824018,
+      "mean_runtime_s": 2.39469898300005
+    }
+  ],
+  "capacity_sensitivity": [
+    {
+      "B": 80.0,
+      "Nominal": {
+        "expected_cost": 525.015698590771,
+        "worst_case_at_hi": 911.5,
+        "production_sum": 80.0
+      },
+      "SAA": {
+        "expected_cost": 499.04803871564667,
+        "worst_case_at_hi": 932.5402767408593,
+        "production_sum": 80.0
+      },
+      "Robust": {
+        "expected_cost": 637.3804998795069,
+        "worst_case_at_hi": 870.0,
+        "production_sum": 80.0
+      },
+      "DRO": {
+        "expected_cost": 547.8957913657767,
+        "worst_case_at_hi": 899.0,
+        "production_sum": 80.0
+      }
+    },
+    {
+      "B": 100.0,
+      "Nominal": {
+        "expected_cost": 436.29036924682305,
+        "worst_case_at_hi": 806.5,
+        "production_sum": 97.5
+      },
+      "SAA": {
+        "expected_cost": 429.6316665557216,
+        "worst_case_at_hi": 784.2851291798529,
+        "production_sum": 100.0
+      },
+      "Robust": {
+        "expected_cost": 537.9322253033878,
+        "worst_case_at_hi": 730.0,
+        "production_sum": 100.0
+      },
+      "DRO": {
+        "expected_cost": 511.06136885005867,
+        "worst_case_at_hi": 742.0,
+        "production_sum": 100.0
+      }
+    },
+    {
+      "B": 120.0,
+      "Nominal": {
+        "expected_cost": 436.29036924682305,
+        "worst_case_at_hi": 806.5,
+        "production_sum": 97.5
+      },
+      "SAA": {
+        "expected_cost": 403.8738452074193,
+        "worst_case_at_hi": 635.6193444817391,
+        "production_sum": 120.0
+      },
+      "Robust": {
+        "expected_cost": 479.5400161079307,
+        "worst_case_at_hi": 600.0,
+        "production_sum": 120.0
+      },
+      "DRO": {
+        "expected_cost": 464.28282410706413,
+        "worst_case_at_hi": 602.0,
+        "production_sum": 120.0
+      }
+    },
+    {
+      "B": 140.0,
+      "Nominal": {
+        "expected_cost": 436.29036924682305,
+        "worst_case_at_hi": 806.5,
+        "production_sum": 97.5
+      },
+      "SAA": {
+        "expected_cost": 403.7492776420159,
+        "worst_case_at_hi": 628.8268846284761,
+        "production_sum": 120.92703320678197
+      },
+      "Robust": {
+        "expected_cost": 424.22405656011597,
+        "worst_case_at_hi": 480.0,
+        "production_sum": 140.0
+      },
+      "DRO": {
+        "expected_cost": 424.22405656011597,
+        "worst_case_at_hi": 480.0,
+        "production_sum": 140.0
+      }
+    }
+  ],
+  "penalty_sensitivity": [
+    {
+      "penalty_scale": 0.8,
+      "SAA": {
+        "expected_cost": 408.84468638184023,
+        "worst_case_at_hi": 697.4410792177649
+      },
+      "Robust": {
+        "expected_cost": 500.219298915994,
+        "worst_case_at_hi": 662.0
+      }
+    },
+    {
+      "penalty_scale": 1.0,
+      "SAA": {
+        "expected_cost": 429.6316665557216,
+        "worst_case_at_hi": 784.2851291798529
+      },
+      "Robust": {
+        "expected_cost": 537.9322253033878,
+        "worst_case_at_hi": 730.0
+      }
+    },
+    {
+      "penalty_scale": 1.2,
+      "SAA": {
+        "expected_cost": 450.1812133662017,
+        "worst_case_at_hi": 870.6135007718289
+      },
+      "Robust": {
+        "expected_cost": 575.6451516907815,
+        "worst_case_at_hi": 798.0
+      }
+    }
+  ],
+  "correlation_experiment": {
+    "rho": 0.3,
+    "results": {
+      "SAA_independent": {
+        "expected_cost_under_correlation": 429.2181703783732,
+        "p95_under_correlation": 628.0930562664719,
+        "shortage_probability_any": 0.8352
+      },
+      "SAA_correlated": {
+        "expected_cost_under_correlation": 429.21212500279944,
+        "p95_under_correlation": 627.5435056419826,
+        "shortage_probability_any": 0.8361
+      },
+      "DRO": {
+        "expected_cost_under_correlation": 510.4035463573074,
+        "p95_under_correlation": 674.5267352359613,
+        "shortage_probability_any": 1.0
+      },
+      "Robust": {
+        "expected_cost_under_correlation": 537.3292621110766,
+        "p95_under_correlation": 662.5267352359613,
+        "shortage_probability_any": 1.0
+      }
+    }
+  },
+  "scaling": [
+    {
+      "products": 4,
+      "scenarios": 500,
+      "saa_runtime_s": 0.04957217099990885,
+      "robust_runtime_s": 0.0017556309999235964,
+      "saa_production_sum": 105.44486141474121,
+      "capacity": 105.44486141474123
+    },
+    {
+      "products": 8,
+      "scenarios": 500,
+      "saa_runtime_s": 0.10481119300015962,
+      "robust_runtime_s": 0.0016904080000585964,
+      "saa_production_sum": 153.51803940875288,
+      "capacity": 153.51803940875288
+    },
+    {
+      "products": 16,
+      "scenarios": 500,
+      "saa_runtime_s": 0.34258073000000877,
+      "robust_runtime_s": 0.0021719970000049216,
+      "saa_production_sum": 351.8223995645337,
+      "capacity": 351.8223995645337
+    },
+    {
+      "products": 32,
+      "scenarios": 500,
+      "saa_runtime_s": 1.3334039660001054,
+      "robust_runtime_s": 0.002862010999933773,
+      "saa_production_sum": 661.6889840012062,
+      "capacity": 661.6889840012062
+    },
+    {
+      "products": 64,
+      "scenarios": 500,
+      "saa_runtime_s": 4.8132931130001,
+      "robust_runtime_s": 0.003211321999970096,
+      "saa_production_sum": 1433.601178158104,
+      "capacity": 1433.6011781581044
+    }
+  ]
 }

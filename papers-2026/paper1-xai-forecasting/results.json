@@ -1,0 +1,29 @@
+{
+  "data_generating_process": "y_t = 0.4 y_{t-1} + 0.6 tanh(2 y_{t-1}) + N(0, 0.5^2); synthetic",
+  "split": {
+    "train": 3000,
+    "calibration": 1000,
+    "test": 1497
+  },
+  "test_mse": {
+    "Linear AR (ridge)": 0.28053521369256507,
+    "Quadratic NARX (ridge)": 0.2818166278424319,
+    "MLP (1 hidden layer)": 0.26046939521627693
+  },
+  "conformal": {
+    "nominal_coverage": 0.9,
+    "empirical_coverage": 0.8770875083500334,
+    "quantile_q": 0.8126588246387563,
+    "average_interval_width": 1.6253176492775125
+  },
+  "shapley_test_point_1": [
+    0.3296123843882811,
+    0.08025804587361429,
+    0.017939412927696508
+  ],
+  "mean_abs_shapley_50_points": [
+    0.5442659397654119,
+    0.06184639742425945,
+    0.03341601777136852
+  ]
+}

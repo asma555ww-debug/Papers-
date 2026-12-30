@@ -1,0 +1,86 @@
+{
+  "data": {
+    "c": [
+      3.0,
+      4.0,
+      2.0,
+      5.0
+    ],
+    "p": [
+      10.0,
+      12.0,
+      8.0,
+      15.0
+    ],
+    "s": [
+      1.0,
+      1.5,
+      0.8,
+      2.0
+    ],
+    "capacity": 100.0,
+    "demand_lo": [
+      20.0,
+      15.0,
+      12.0,
+      8.0
+    ],
+    "demand_hi": [
+      45.0,
+      40.0,
+      30.0,
+      25.0
+    ]
+  },
+  "lp_objectives": {
+    "nominal": 332.0,
+    "saa": 428.7411233329534,
+    "robust": 730.0
+  },
+  "worst_case_cost_at_dmax": {
+    "Nominal (mean demand)": 806.5,
+    "SAA (2000 scenarios)": 783.8384063359973,
+    "Robust (box worst case)": 730.0
+  },
+  "monte_carlo_evaluation": {
+    "Nominal (mean demand)": {
+      "production_x": [
+        32.5,
+        27.5,
+        21.0,
+        16.5
+      ],
+      "expected_total_cost": 437.8541805045341,
+      "p95_total_cost": 588.0953355533429,
+      "max_total_cost": 762.0484286661505,
+      "shortage_probability": 0.94175,
+      "expected_unmet_demand": 10.704180678908125
+    },
+    "SAA (2000 scenarios)": {
+      "production_x": [
+        32.540041925884175,
+        28.40792388556438,
+        21.100608196803986,
+        17.951425991747453
+      ],
+      "expected_total_cost": 430.8161043673977,
+      "p95_total_cost": 570.9736906556487,
+      "max_total_cost": 739.3868350021478,
+      "shortage_probability": 0.925,
+      "expected_unmet_demand": 9.525290237919364
+    },
+    "Robust (box worst case)": {
+      "production_x": [
+        35.0,
+        40.0,
+        0.0,
+        25.0
+      ],
+      "expected_total_cost": 538.3832316550456,
+      "p95_total_cost": 637.2673082573189,
+      "max_total_cost": 714.6182385628532,
+      "shortage_probability": 1.0,
+      "expected_unmet_demand": 23.04042419245809
+    }
+  }
+}

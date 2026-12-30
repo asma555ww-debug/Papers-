@@ -1,6 +1,6 @@
 # Three Complete Papers — Revised Edition
 
-This folder contains three complete English manuscripts after a detailed scientific review. Each paper includes a Word file (`.docx`, OMML equations, embedded figures and tables), Markdown and LaTeX sources, Python code that generates **all** numerical results and figures, and a `results.json` file. Existing files elsewhere in the repository are unchanged.
+This folder contains three complete English manuscripts after a detailed scientific review. The final original contributions are summarized in `ORIGINAL_CONTRIBUTIONS.md` and in a dedicated **Original Contributions** section of each manuscript. Each paper includes a Word file (`.docx`, OMML equations, embedded figures and tables), Markdown and LaTeX sources, Python code that generates **all** numerical results and figures, and a `results.json` file. Existing files elsewhere in the repository are unchanged.
 
 ## 1) `paper1-xai-forecasting/`
 **Explainable Artificial Intelligence and Advanced Mathematical Modeling for Nonlinear Time Series Forecasting under Uncertainty**

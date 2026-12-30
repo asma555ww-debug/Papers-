@@ -424,7 +424,29 @@ robustness while preserving the dilute Maxwell--Garnett limitation.
 \emph{Supplementary Figure S2. (a) P1 FEM temperature field; (b)
 fine-grid FDM/FEM/Maxwell--Garnett comparison.}
 
-\section{4. Limitations}\label{limitations}
+\subsection{4. Original Contributions}\label{original-contributions}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  A verification and sensitivity framework for interfacial-resistance
+  heat conduction: a derived finite-volume scheme with contact
+  resistance, observed convergence orders, an exact steady
+  energy-balance check, and a time-only versus joint space--time
+  refinement analysis showing non-monotone large-\(r\) Crank--Nicolson
+  behavior and the spatial error floor.
+\item
+  Sensitivity and uncertainty studies for interfacial resistance,
+  inclusion radius/volume fraction, conductivity ratio, and Monte-Carlo
+  parameter uncertainty.
+\item
+  An independent P1 finite-element check with homogeneous validation and
+  fine-grid FDM/FEM/Maxwell--Garnett comparison, explicitly delimiting
+  the dilute validity of Maxwell--Garnett.
+\end{enumerate}
+
+\section{5. Limitations}\label{limitations}
 
 The phases are isotropic with constant scalar properties; anisotropy and
 temperature-dependent conductivity are out of scope. Parameters are
@@ -444,7 +466,7 @@ Runtimes are machine-specific; the exact environment is recorded in
 references were verified through publisher/index listings and require
 manual checking before journal submission.
 
-\section{5. Conclusions}\label{conclusions}
+\section{6. Conclusions}\label{conclusions}
 
 The derived finite-volume and Crank--Nicolson schemes reproduce
 analytical references with observed second-order convergence, and the

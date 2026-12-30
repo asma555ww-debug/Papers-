@@ -376,7 +376,34 @@ interpretation. No single scalar
 ``accuracy--calibration--explainability'' criterion is claimed; the
 evaluation protocol reports each dimension separately.
 
-\section{6. Limitations}\label{limitations}
+\subsection{6. Original Contributions}\label{original-contributions}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  A leakage-free, time-ordered, multi-horizon evaluation protocol for
+  real daily time series that jointly reports point accuracy
+  (MSE/MAE/RMSE), conformal interval calibration with Wilson confidence
+  intervals and interval scores, and exact MLP Shapley attribution.
+\item
+  A rolling-window conformal evaluation algorithm with an explicit
+  no-leakage ordering rule: the interval at origin \(i\) is formed using
+  only calibration residuals and residuals from earlier test origins;
+  the current residual is appended only after evaluation. Real seasonal
+  regime analysis is reported across three NOAA stations with
+  quality-controlled data windows.
+\item
+  Exact interventional Shapley attribution for the deployed MLP itself
+  (not a surrogate), including background-size stability, cross-station
+  comparison, and lag-correlation caveats.
+\item
+  A reproducible regime-shift stress test (explicitly labelled
+  synthetic) together with real seasonal coverage analysis to delimit
+  claims about temporal dependence and distribution shift.
+\end{enumerate}
+
+\section{7. Limitations}\label{limitations}
 
 The study is univariate and uses three stations with different window
 lengths: 5000 days for Buffalo and Boston and 1000 days for New York;
@@ -388,7 +415,7 @@ experiment is performed. Some bibliographic entries were verified
 through publisher/index listings and should be checked manually before
 submission to a journal.
 
-\section{7. Conclusions}\label{conclusions}
+\section{8. Conclusions}\label{conclusions}
 
 On real daily wind-speed data, persistence is clearly worse than trained
 models, while linear AR and MLP are statistically comparable. Rolling

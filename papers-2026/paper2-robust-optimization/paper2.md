@@ -115,11 +115,17 @@ Scaling tests with 500 SAA scenarios give runtimes of 0.0496 s (4 products), 0.1
 
 *Figure 2. (a) Expected cost versus capacity; (b) SAA out-of-sample expected cost versus scenario count, with seed standard deviations.*
 
-# 5. Limitations
+## 5. Original Contributions
+
+1. An exact chord-based DRO formulation for a multi-product production–inventory decision model with marginal mean-and-support ambiguity sets, including a complete proof, equality conditions, and the observation that no independence assumption is required for separable recourse.
+2. A common out-of-sample evaluation framework comparing nominal, SAA, box-robust, DRO, and CVaR policies using shared Monte-Carlo scenarios, confidence intervals, and numerical audits of capacity feasibility and objective consistency.
+3. SAA convergence, capacity/penalty sensitivity, Gaussian-copula correlation, and scaling studies, together with the structural finding that chance-constrained service policies are non-binding or infeasible at the tested capacity \(B=100\).
+
+# 6. Limitations
 
 The demand model uses illustrative independent uniform marginals, with only a copula sensitivity check; it is not estimated from real economic data. The study uses four products. A chance-constrained service policy was analyzed but is **non-binding or infeasible at \(B=100\)**: SAA already saturates capacity, so aggregate production lower bounds do not change the solution, while higher per-product service quantiles exceed capacity. Therefore no chance-constrained policy is claimed; a meaningful service constraint requires increasing capacity or changing the objective. Chance constraints are discussed in the literature [9]. Wasserstein DRO is also future work. CVaR is evaluated only at 95%. Sensitivity studies cover capacity, penalties, correlation, and scaling, but not all parameters jointly. Runtimes are machine-specific; the exact environment is recorded in `papers-2026/README.md` and `requirements.txt`. Some references were verified through publisher/index listings and require manual checking before journal submission.
 
-# 6. Conclusions
+# 7. Conclusions
 
 In this production–inventory instance, SAA minimizes expected cost, the box-robust policy minimizes worst-case cost, DRO gives an intermediate distributionally robust compromise, and CVaR gives the lowest 95th-percentile cost. The exact robust/DRO reductions and numerical audits make these comparisons reproducible. The results do not imply a universally best policy: the choice depends on whether expected cost, tail risk, worst-case cost, or service level is prioritized.
 

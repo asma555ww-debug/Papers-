@@ -126,11 +126,18 @@ Real seasonal coverage varies substantially: winter is under-covered and summer 
 
 The exact split-conformal guarantee requires exchangeability and therefore does not apply unchanged to dependent time series [6,7]. Rolling conformal is used as a heuristic, and adaptive conformal methods provide a motivation for distribution-shift-aware calibration [21]. Wilson intervals quantify sampling uncertainty only. Shapley values satisfy standard axioms [16,17], but correlated lags limit causal interpretation. No single scalar “accuracy–calibration–explainability” criterion is claimed; the evaluation protocol reports each dimension separately.
 
-# 6. Limitations
+## 6. Original Contributions
+
+1. A leakage-free, time-ordered, multi-horizon evaluation protocol for real daily time series that jointly reports point accuracy (MSE/MAE/RMSE), conformal interval calibration with Wilson confidence intervals and interval scores, and exact MLP Shapley attribution.
+2. A rolling-window conformal evaluation algorithm with an explicit no-leakage ordering rule: the interval at origin \(i\) is formed using only calibration residuals and residuals from earlier test origins; the current residual is appended only after evaluation. Real seasonal regime analysis is reported across three NOAA stations with quality-controlled data windows.
+3. Exact interventional Shapley attribution for the deployed MLP itself (not a surrogate), including background-size stability, cross-station comparison, and lag-correlation caveats.
+4. A reproducible regime-shift stress test (explicitly labelled synthetic) together with real seasonal coverage analysis to delimit claims about temporal dependence and distribution shift.
+
+# 7. Limitations
 
 The study is univariate and uses three stations with different window lengths: 5000 days for Buffalo and Boston and 1000 days for New York; New York has smaller test samples and wider intervals. Models are direct multi-horizon forecasters, and the MLP is not uniformly better than linear AR. Rolling conformal intervals are heuristic under dependence, and the regime-shift test is synthetic. No downstream decision experiment is performed. Some bibliographic entries were verified through publisher/index listings and should be checked manually before submission to a journal.
 
-# 7. Conclusions
+# 8. Conclusions
 
 On real daily wind-speed data, persistence is clearly worse than trained models, while linear AR and MLP are statistically comparable. Rolling conformal intervals achieve coverage near the nominal level with explicit uncertainty intervals, and the regime-shift stress test shows why global calibration can fail under distribution shift. Exact MLP Shapley attribution identifies lag 1 as dominant but remains sensitive to background choice and lag correlation.
 

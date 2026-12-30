@@ -341,7 +341,30 @@ by HiGHS, so there is no heuristic optimality gap.
 \emph{Figure 2. (a) Expected cost versus capacity; (b) SAA out-of-sample
 expected cost versus scenario count, with seed standard deviations.}
 
-\section{5. Limitations}\label{limitations}
+\subsection{5. Original Contributions}\label{original-contributions}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  An exact chord-based DRO formulation for a multi-product
+  production--inventory decision model with marginal mean-and-support
+  ambiguity sets, including a complete proof, equality conditions, and
+  the observation that no independence assumption is required for
+  separable recourse.
+\item
+  A common out-of-sample evaluation framework comparing nominal, SAA,
+  box-robust, DRO, and CVaR policies using shared Monte-Carlo scenarios,
+  confidence intervals, and numerical audits of capacity feasibility and
+  objective consistency.
+\item
+  SAA convergence, capacity/penalty sensitivity, Gaussian-copula
+  correlation, and scaling studies, together with the structural finding
+  that chance-constrained service policies are non-binding or infeasible
+  at the tested capacity \(B=100\).
+\end{enumerate}
+
+\section{6. Limitations}\label{limitations}
 
 The demand model uses illustrative independent uniform marginals, with
 only a copula sensitivity check; it is not estimated from real economic
@@ -360,7 +383,7 @@ the exact environment is recorded in \texttt{papers-2026/README.md} and
 publisher/index listings and require manual checking before journal
 submission.
 
-\section{6. Conclusions}\label{conclusions}
+\section{7. Conclusions}\label{conclusions}
 
 In this production--inventory instance, SAA minimizes expected cost, the
 box-robust policy minimizes worst-case cost, DRO gives an intermediate

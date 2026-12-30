@@ -158,11 +158,17 @@ At \(n=257\), FDM and FEM differ by about 0.089%, supporting numerical robustnes
 
 *Supplementary Figure S2. (a) P1 FEM temperature field; (b) fine-grid FDM/FEM/Maxwell–Garnett comparison.*
 
-# 4. Limitations
+## 4. Original Contributions
+
+1. A verification and sensitivity framework for interfacial-resistance heat conduction: a derived finite-volume scheme with contact resistance, observed convergence orders, an exact steady energy-balance check, and a time-only versus joint space–time refinement analysis showing non-monotone large-\(r\) Crank–Nicolson behavior and the spatial error floor.
+2. Sensitivity and uncertainty studies for interfacial resistance, inclusion radius/volume fraction, conductivity ratio, and Monte-Carlo parameter uncertainty.
+3. An independent P1 finite-element check with homogeneous validation and fine-grid FDM/FEM/Maxwell–Garnett comparison, explicitly delimiting the dilute validity of Maxwell–Garnett.
+
+# 5. Limitations
 
 The phases are isotropic with constant scalar properties; anisotropy and temperature-dependent conductivity are out of scope. Parameters are illustrative benchmark values, not properties of a specific industrial composite. Maxwell–Garnett comparisons are restricted to the tested dilute range and do not generalize to high volume fractions or strong inclusion interactions. The circular inclusion has a staircase grid error, and the independent P1 FEM check uses centroid-based triangle geometry with the same dilute benchmark, so it is numerical verification rather than experimental validation. PINN and lattice Boltzmann methods are literature only. The energy balance is verified for the steady wall; a full transient energy budget is not claimed. The time-only refinement is non-monotone and does not establish a clean temporal order; joint space–time refinement is required for the observed second-order rate. Runtimes are machine-specific; the exact environment is recorded in `papers-2026/README.md` and `requirements.txt`. Some references were verified through publisher/index listings and require manual checking before journal submission.
 
-# 5. Conclusions
+# 6. Conclusions
 
 The derived finite-volume and Crank–Nicolson schemes reproduce analytical references with observed second-order convergence, and the steady wall satisfies its energy balance to near machine precision. Sensitivity and uncertainty studies quantify how interface resistance, inclusion geometry, and parameter uncertainty affect the results. These conclusions are restricted to the tested benchmarks and parameter ranges.
 

@@ -143,9 +143,9 @@ def evaluate(x, D, prob, bootstrap_rng):
     mean = float(total.mean())
     se = float(total.std(ddof=1) / np.sqrt(N))
     p95 = float(np.percentile(total, 95))
-    # bootstrap CI for the 95th percentile
+    # Bootstrap percentile CI for the 95th percentile (1000 replicates).
     boots = []
-    for _ in range(100):
+    for _ in range(1000):
         idx = bootstrap_rng.integers(0, N, N)
         boots.append(np.percentile(total[idx], 95))
     short_any = (D > x).any(axis=1)
@@ -159,7 +159,7 @@ def evaluate(x, D, prob, bootstrap_rng):
         "expected_cost_se": se,
         "expected_cost_ci95": [mean - 1.96 * se, mean + 1.96 * se],
         "p95_total_cost": p95,
-        "p95_ci95_bootstrap": [float(np.min(boots)), float(np.max(boots))],
+        "p95_ci95_bootstrap": [float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))],
         "max_total_cost_sample": float(total.max()),
         "cvar95_out_of_sample": float(tail.mean()),
         "shortage_probability_any_product": float(short_any.mean()),

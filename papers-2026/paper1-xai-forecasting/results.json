@@ -369,11 +369,11 @@
   "buffalo_H1_block_bootstrap": {
     "mean_abs_error_difference_MLP_minus_linear": 0.0020362940390817865,
     "block_bootstrap_ci95": [
-      -0.01339323623621418,
-      0.013324307558765906
+      -0.014215882482859312,
+      0.013114121248774502
     ],
     "block_length": 30,
-    "replicates": 1000
+    "replicates": 5000
   },
   "lag_sensitivity": [
     {
@@ -490,5 +490,83 @@
     "global_coverage_post_shift": 0.6275,
     "rolling_coverage_pre_shift": 0.8622754491017964,
     "rolling_coverage_post_shift": 0.78
+  },
+  "seasonal_regime_real_data": {
+    "Buffalo": {
+      "winter_DJF": {
+        "global": {
+          "coverage": 0.8527918781725888,
+          "ci95_wilson": [
+            0.7965790786384923,
+            0.895508616341034
+          ],
+          "n": 197
+        },
+        "rolling": {
+          "coverage": 0.8527918781725888,
+          "ci95_wilson": [
+            0.7965790786384923,
+            0.895508616341034
+          ],
+          "n": 197
+        }
+      },
+      "summer_JJA": {
+        "global": {
+          "coverage": 0.9456521739130435,
+          "ci95_wilson": [
+            0.9028609730271813,
+            0.9702150655074138
+          ],
+          "n": 184
+        },
+        "rolling": {
+          "coverage": 0.9347826086956522,
+          "ci95_wilson": [
+            0.8894784132894649,
+            0.9623030877198964
+          ],
+          "n": 184
+        }
+      }
+    },
+    "Boston": {
+      "winter_DJF": {
+        "global": {
+          "coverage": 0.8426395939086294,
+          "ci95_wilson": [
+            0.7852996832415645,
+            0.8868718190766803
+          ],
+          "n": 197
+        },
+        "rolling": {
+          "coverage": 0.8121827411167513,
+          "ci95_wilson": [
+            0.7518662342274497,
+            0.8605566901069511
+          ],
+          "n": 197
+        }
+      },
+      "summer_JJA": {
+        "global": {
+          "coverage": 0.9836956521739131,
+          "ci95_wilson": [
+            0.9531669982400931,
+            0.9944399216328211
+          ],
+          "n": 184
+        },
+        "rolling": {
+          "coverage": 0.9782608695652174,
+          "ci95_wilson": [
+            0.9454451415281334,
+            0.9915145095821637
+          ],
+          "n": 184
+        }
+      }
+    }
   }
 }

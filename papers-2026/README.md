@@ -37,10 +37,10 @@ This folder contains three complete English manuscripts after a detailed scienti
 
 ## Reproduction
 
-Environment used: Python 3.12.16, numpy 2.6.0, scipy 1.18.1, matplotlib 3.11.2, pandas 3.1.2.
+Environment used: Python 3.12.16, numpy 2.6.0, scipy 1.18.1, matplotlib 3.11.2, pandas 3.1.2, pypandoc_binary 1.17 (Pandoc 3.9), python-docx 1.2.0. Hardware/OS: Intel Xeon Platinum 8581C @ 2.30GHz, Linux 6.18.62 x86_64. Exact package versions are in `requirements.txt`; runtimes are machine-specific.
 
 ```bash
-pip install numpy scipy matplotlib pandas
+pip install -r requirements.txt
 cd paper1-xai-forecasting/code && python3 xai_forecasting.py
 cd ../../paper2-robust-optimization/code && python3 robust_vs_stochastic.py
 cd ../../paper3-heat-composites/code && python3 heat_composites.py

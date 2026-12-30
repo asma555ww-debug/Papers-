@@ -32,10 +32,13 @@ solved analytically or numerically {[}1,2,11{]}. The research gap
 addressed here is the \textbf{verifiable relationship between
 interfacial resistance, discretization, and effective conductivity}: how
 numerical errors, interface modeling, and parameter uncertainty affect
-the results. The contributions are a derived finite-volume scheme with
-contact resistance, observed convergence-order and energy-balance
-checks, sensitivity and uncertainty studies, and explicit scope
-limitations. Related methods---FFT homogenization {[}4,12,15,18{]},
+the results. The contributions are a \textbf{verification and
+sensitivity framework} for interface-resistance modeling: a derived
+finite-volume scheme with contact resistance, observed convergence-order
+and energy-balance checks, sensitivity and uncertainty studies, and
+explicit scope limitations. The numerical schemes themselves are known;
+the contribution is the verified, reproducible analysis, not a new
+discretization. Related methods---FFT homogenization {[}4,12,15,18{]},
 finite-element and multiscale models {[}2,11,17{]}, lattice Boltzmann
 models {[}7,16{]}, and physics-informed neural networks
 {[}3,9,10,13{]}---are reviewed as literature; only finite-volume and
@@ -84,12 +87,24 @@ interface,
 
 \[G_f=\left(\frac{dx}{2k^-}+R+\frac{dx}{2k^+}\right)^{-1}.\]
 
-Boundary faces use \(G=2k/dx\). This yields a tridiagonal linear system.
+For aligned interfaces (\(N\) divisible by 4), each interface face has
+half-cell distances \(dx/2\) on both sides, so no partial cells occur;
+the contact resistance \(R\) is added in series between the two
+half-cell resistances. Boundary faces use \(G=2k/dx\). This yields a
+tridiagonal linear system.
 
 \subsection{2.3 Transient scheme and two-dimensional
 inclusion}\label{transient-scheme-and-two-dimensional-inclusion}
 
-Crank--Nicolson uses \(r=\alpha\Delta t/dx^2\) and amplification factor
+The initial condition is \(T(x,0)=T_i\) for \(0<x<L\), with
+\(T(0,t)=T(L,t)=0\). With Dirichlet boundaries eliminated, the
+Crank--Nicolson system is
+
+\[\left(I-\frac r2D\right)T^{n+1}=\left(I+\frac r2D\right)T^n,\]
+
+where \(D\) is the standard second-difference matrix (diagonal \(-2\),
+off-diagonal \(1\)) and \(r=\alpha\Delta t/dx^2\). The amplification
+factor is
 
 \[g(\kappa)=\frac{1-2r\sin^2(\kappa/2)}{1+2r\sin^2(\kappa/2)},\]
 
@@ -97,13 +112,21 @@ so \(|g|\le1\) for all \(r\ge0\): the scheme is unconditionally stable
 and second-order in space and time. Large \(r\) weakly damps
 high-frequency modes, so accuracy is assessed at the final time rather
 than assumed from stability alone. The analytical slab solution uses
-\(T(x,t)=\sum_{n\ \mathrm{odd}}\frac{4T_i}{n\pi}\sin(n\pi x/L)e^{-\alpha(n\pi/L)^2t}\).
+\(T(x,t)=\sum_{n\ \mathrm{odd}}\frac{4T_i}{n\pi}\sin(n\pi x/L)e^{-\alpha(n\pi/L)^2t}\),
+with coefficients
+\(B_n=\frac2L\int_0^L T_i\sin(n\pi x/L)dx=4T_i/(n\pi)\) for odd \(n\)
+and \(0\) for even \(n\).
 
 For the 2D inclusion, the left boundary is \(T=0\), the right boundary
 \(T=1\), and top/bottom boundaries are adiabatic. The circular inclusion
 is represented by a nodal material mask (a staircase approximation). The
 effective conductivity is computed from the average flux through the
-left boundary. The 2D Maxwell--Garnett estimate is
+left boundary:
+
+\[k_{\mathrm{eff}}=\frac{L}{\Delta T}\frac1n\sum_{j=1}^n k_{1/2,j}\frac{T_{1,j}-T_{0,j}}{dx},\]
+
+with \(L=1\), \(\Delta T=1\), left \(T=0\), right \(T=1\), and adiabatic
+top/bottom boundaries. The 2D Maxwell--Garnett estimate is
 
 \[k_{\mathrm{eff}}^{MG}=k_m\frac{(k_i+k_m)+f(k_i-k_m)}{(k_i+k_m)-f(k_i-k_m)},\]
 
@@ -210,6 +233,61 @@ Runtime (s)
 \emph{Figure 2. (a) Series solution versus Crank--Nicolson profiles; (b)
 space--time refinement.}
 
+\subsubsection{\texorpdfstring{Time-only refinement (fixed
+\(N=400\))}{Time-only refinement (fixed N=400)}}\label{time-only-refinement-fixed-n400}
+
+At fixed spatial resolution \(N=400\), varying only the time step gives:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Steps
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+250
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+500
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+1000
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+2000
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+4000
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(r=\alpha\Delta t/dx^2\) & 64.3204 & 32.1602 & 16.0801 & 8.0401 &
+4.0200 \\
+Max abs. error (°C) & 0.106744 & 0.0000191 & 0.00000876 & 0.00000617 &
+0.00000552 \\
+\end{longtable}
+}
+
+The behavior is \textbf{non-monotone}: at \(r=64.32\), large-\(r\) CN
+oscillations produce a large error; as \(r\) decreases, the error
+approaches the spatial-discretization floor
+(\(\approx5.5\times10^{-6}\)°C). A clean second-order temporal rate is
+therefore seen only when space and time are refined together, not from
+time-only refinement.
+
+\begin{figure}
+\centering
+\pandocbounded{\includegraphics[keepaspectratio,alt={Time-only refinement}]{figs/transient_time_refinement.png}}
+\caption{Time-only refinement}
+\end{figure}
+
+\emph{Supplementary Figure S1. Time-only refinement at fixed \(N=400\);
+non-monotone because of large-\(r\) CN oscillations and the spatial
+error floor.}
+
 \subsection{3.3 Two-dimensional
 inclusion}\label{two-dimensional-inclusion}
 
@@ -310,8 +388,13 @@ inclusion interactions. The circular inclusion has a staircase grid
 error, and no independent finite-element reference solution is included.
 PINN and lattice Boltzmann methods are literature only. The energy
 balance is verified for the steady wall; a full transient energy budget
-is not claimed. Some references were verified through publisher/index
-listings and require manual checking before journal submission.
+is not claimed. The time-only refinement is non-monotone and does not
+establish a clean temporal order; joint space--time refinement is
+required for the observed second-order rate. Runtimes are
+machine-specific; the exact environment is recorded in
+\texttt{papers-2026/README.md} and \texttt{requirements.txt}. Some
+references were verified through publisher/index listings and require
+manual checking before journal submission.
 
 \section{5. Conclusions}\label{conclusions}
 

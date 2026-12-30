@@ -309,6 +309,35 @@ results["transient_slab"] = {
     "runtimes_s": trunt,
 }
 
+# Time-only refinement at fixed spatial resolution N=400.
+time_steps = [250, 500, 1000, 2000, 4000]
+time_errors, time_runtimes, time_r = [], [], []
+for ns in time_steps:
+    _, T_fixed, _, runtime_fixed, r_fixed = transient_solve(400, ns, [])
+    x_fixed = np.linspace(Ls / 401, Ls - Ls / 401, 400)
+    time_errors.append(float(np.max(np.abs(T_fixed - T_series(x_fixed, t_final)))))
+    time_runtimes.append(runtime_fixed)
+    time_r.append(r_fixed)
+time_orders = observed_orders(time_errors)
+results["transient_slab"]["time_only_refinement"] = {
+    "N": 400,
+    "steps": time_steps,
+    "r_alpha_dt_dx2": time_r,
+    "max_abs_error_degC": time_errors,
+    "observed_orders": time_orders,
+    "runtimes_s": time_runtimes,
+    "note": "Non-monotone at fixed N: large-r CN oscillations and spatial error floor; not a clean temporal order.",
+}
+fig, ax = plt.subplots(figsize=(5.5, 4.2))
+ax.loglog(time_steps, time_errors, "bo-", label="Max abs. error")
+ax.set_xlabel("Time steps (fixed N=400)")
+ax.set_ylabel("Max abs. error at t_final (°C)")
+ax.set_title("Time-only refinement at fixed N=400 (non-monotone)")
+ax.legend()
+fig.tight_layout()
+fig.savefig(os.path.join(FIGS, "transient_time_refinement.png"), dpi=300)
+plt.close(fig)
+
 # ---------------------------------------------------------------------------
 # 3. 2D square with circular inclusion: effective conductivity
 # ---------------------------------------------------------------------------

@@ -36,11 +36,11 @@ The total cost is \(c^{\top}x+\sum_j(p_ju_j-s_jv_j)\). All costs are in common c
 
 For fixed \(x\), the recourse \(q_j(x,\xi)\) is piecewise linear in \(\xi\) with slope \(s_j\) below \(x_j\) and slope \(p_j\) above \(x_j\). Since \(p_j\ge s_j\ge0\), \(q_j\) is nondecreasing and convex in \(\xi\). Therefore the box worst case is attained at the upper corner \(\xi^{\max}\).
 
-For the DRO ambiguity set, convexity implies that \(q_j\) lies below its chord on \([\xi_j^{\min},\xi_j^{\max}]\). Hence, for any distribution with mean \(\mu_j\),
+For the DRO ambiguity set, the chord bound is proved as follows: (i) \(q_j\) is convex in \(\xi\) because its slopes satisfy \(s_j\le p_j\); (ii) a convex function lies below its chord on \([\xi_j^{\min},\xi_j^{\max}]\); (iii) taking expectations preserves the inequality; (iv) the two-point distribution with weights \(w_{\min}=(\xi_j^{\max}-\mu_j)/(\xi_j^{\max}-\xi_j^{\min})\) and \(w_{\max}=(\mu_j-\xi_j^{\min})/(\xi_j^{\max}-\xi_j^{\min})\) has mean \(\mu_j\) and attains the chord value; and (v) equality holds iff the distribution is supported on the endpoints or \(q_j\) is linear on the interval. Therefore, for any distribution with mean \(\mu_j\),
 
-$$\mathbb{E}[q_j(x,\xi)]\le \frac{\xi_j^{\max}-\mu_j}{\xi_j^{\max}-\xi_j^{\min}}q_j(x,\xi_j^{\min})+\frac{\mu_j-\xi_j^{\min}}{\xi_j^{\max}-\xi_j^{\min}}q_j(x,\xi_j^{\max}),$$
+$$\mathbb{E}[q_j(x,\xi)]\le \frac{\xi_j^{\max}-\mu_j}{\xi_j^{\max}-\xi_j^{\min}}q_j(x,\xi_j^{\min})+\frac{\mu_j-\xi_j^{\min}}{\xi_j^{\max}-\xi_j^{\min}}q_j(x,\xi_j^{\max}).$$
 
-and the two-point distribution at the endpoints attains equality. Because the recourse is separable across products and the ambiguity constraints are marginal, the DRO objective is exactly the corresponding weighted-endpoint linear program. This argument does not require independence between products.
+The ambiguity set is a **product of marginal sets**: it imposes no joint coupling constraints. Because the recourse is separable across products, the worst-case expectation equals the sum of the marginal worst cases, and any coupling of the endpoint distributions attains it. Therefore independence between products is not required for the DRO objective, and the DRO objective is exactly the corresponding weighted-endpoint linear program.
 
 # 3. Numerical Study
 
@@ -64,15 +64,15 @@ Each policy is evaluated on the same 20,000 independent Monte-Carlo demand scena
 
 | Policy | Expected cost (95% CI) | 95th pct. (bootstrap CI) | Out-of-sample CVaR95 | Worst case at \(\xi^{\max}\) | Shortage prob. (95% CI) |
 |---|---|---|---|---|---|
-| Nominal | 437.854 [436.682, 439.026] | 588.095 [585.079, 590.939] | 626.884 | 806.500 | 0.9418 [0.9384, 0.9449] |
-| SAA | **430.816** [429.733, 431.899] | **570.974** [566.602, 575.421] | 607.289 | 783.838 | **0.9250** [0.9213, 0.9286] |
-| Robust | 538.383 [537.616, 539.150] | 637.267 [634.910, 639.371] | 658.494 | **730.000** | 1.0000 [0.9998, 1.0000] |
-| DRO | 512.329 [511.193, 513.464] | 649.267 [644.924, 651.837] | 670.494 | 742.000 | 1.0000 [0.9998, 1.0000] |
-| CVaR95 | 442.259 [441.287, 443.231] | **566.140** [562.585, 569.452] | **599.170** | 770.702 | 0.9652 [0.9626, 0.9677] |
+| Nominal | 437.854 [436.682, 439.026] | 588.095 [584.981, 590.686] | 626.884 | 806.500 | 0.9418 [0.9384, 0.9449] |
+| SAA | **430.816** [429.733, 431.899] | **570.974** [567.897, 573.885] | 607.289 | 783.838 | **0.9250** [0.9213, 0.9286] |
+| Robust | 538.383 [537.616, 539.150] | 637.267 [635.353, 639.410] | 658.494 | **730.000** | 1.0000 [0.9998, 1.0000] |
+| DRO | 512.329 [511.193, 513.464] | 649.267 [647.498, 651.279] | 670.494 | 742.000 | 1.0000 [0.9998, 1.0000] |
+| CVaR95 | 442.259 [441.287, 443.231] | **566.140** [563.202, 568.242] | **599.170** | 770.702 | 0.9652 [0.9626, 0.9677] |
 
-*Table 2. Common Monte-Carlo evaluation. Expected-cost intervals are normal approximations; percentile intervals use 100 bootstrap replicates; shortage intervals use Wilson scores.*
+*Table 2. Common Monte-Carlo evaluation. Expected-cost intervals are normal approximations; percentile intervals use **1000 bootstrap replicates** with the 2.5/97.5 percentile method; shortage intervals use Wilson scores.*
 
-The robust and DRO policies have shortage probability 1 because product 3 is produced at or below its demand lower bound; this is a consequence of optimizing worst-case cost, not a service-level objective. The largest cost in a finite Monte-Carlo sample need not equal the theoretical worst case: the simultaneous upper-demand corner has probability zero under continuous uniform marginals. Numerical audits confirm that all production sums are within capacity, the robust LP objective equals the worst-case cost at \(\xi^{\max}\) exactly, the DRO objective matches direct weighted-endpoint evaluation exactly, and the CVaR objective matches direct evaluation to \(2.3\times10^{-13}\).
+The robust and DRO policies have shortage probability 1 because product 3 is produced at or below its demand lower bound. Per-product shortage probabilities are Robust = (0.4068, 0, 1, 0) and DRO = (0.8830, 0, 1, 0); product 3 is always short, so the any-product event equals 1. This is a consequence of optimizing worst-case cost, **not** a service-level objective; no chance-constrained or service-level guarantee is claimed. The largest cost in a finite Monte-Carlo sample need not equal the theoretical worst case: the simultaneous upper-demand corner has probability zero under continuous uniform marginals. Numerical audits confirm that all production sums are within capacity, the robust LP objective equals the worst-case cost at \(\xi^{\max}\) exactly, the DRO objective matches direct weighted-endpoint evaluation exactly, and the CVaR objective matches direct evaluation to \(2.3\times10^{-13}\).
 
 ![Optimal decisions and cost distributions](figs/robust_vs_saa.png)
 
@@ -107,7 +107,7 @@ At \(B=140\), robust and DRO coincide because capacity is sufficient to produce 
 
 ## 4.3 Correlated demand and scaling
 
-With a Gaussian copula (\(\rho=0.3\)), independent-SAA and correlated-SAA expected costs are 429.218 and 429.212, and shortage probabilities are 0.8352 and 0.8361, respectively. DRO and robust policies have expected costs 510.404 and 537.329 under the correlated evaluation. The DRO objective is unchanged by dependence because the recourse is separable and the ambiguity sets are marginal.
+For the Gaussian copula, the equicorrelation matrix \(\Sigma\) has diagonal 1 and off-diagonal \(\rho=0.3\); its eigenvalues are \(1-\rho>0\) and \(1+(n-1)\rho>0\), so \(\Sigma\) is positive definite. Samples are generated by \(Z=Lz\) with \(L=\mathrm{chol}(\Sigma)\), \(z\sim\mathcal{N}(0,I)\), \(U=\Phi(Z)\), and \(\xi=\xi^{\min}+U(\xi^{\max}-\xi^{\min})\). With \(\rho=0.3\), independent-SAA and correlated-SAA expected costs are 429.218 and 429.212, and shortage probabilities are 0.8352 and 0.8361, respectively. DRO and robust policies have expected costs 510.404 and 537.329 under the correlated evaluation. The DRO objective is unchanged by dependence because the recourse is separable and the ambiguity sets are marginal.
 
 Scaling tests with 500 SAA scenarios give runtimes of 0.0496 s (4 products), 0.1048 s (8), 0.3426 s (16), 1.3334 s (32), and 4.8133 s (64); robust LPs take about 0.002–0.003 s. All LPs are solved exactly by HiGHS, so there is no heuristic optimality gap.
 
@@ -117,7 +117,7 @@ Scaling tests with 500 SAA scenarios give runtimes of 0.0496 s (4 products), 0.1
 
 # 5. Limitations
 
-The demand model uses illustrative independent uniform marginals, with only a copula sensitivity check; it is not estimated from real economic data. The study uses four products and does not implement a chance-constrained policy, although chance constraints are discussed in the literature [9]. CVaR is evaluated only at 95%. Sensitivity studies cover capacity, penalties, correlation, and scaling, but not all parameters jointly. Some references were verified through publisher/index listings and require manual checking before journal submission.
+The demand model uses illustrative independent uniform marginals, with only a copula sensitivity check; it is not estimated from real economic data. The study uses four products and does not implement a chance-constrained policy, although chance constraints are discussed in the literature [9]. Wasserstein DRO and chance-constrained policies are not implemented and are future work. CVaR is evaluated only at 95%. Sensitivity studies cover capacity, penalties, correlation, and scaling, but not all parameters jointly. Runtimes are machine-specific; the exact environment is recorded in `papers-2026/README.md` and `requirements.txt`. Some references were verified through publisher/index listings and require manual checking before journal submission.
 
 # 6. Conclusions
 

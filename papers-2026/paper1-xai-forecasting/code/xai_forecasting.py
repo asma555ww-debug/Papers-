@@ -243,7 +243,7 @@ def shapley_mlp(model, x0, background):
     return phi
 
 
-def block_bootstrap_diff(e_mlp, e_lin, block=30, B=1000, seed=123):
+def block_bootstrap_diff(e_mlp, e_lin, block=30, B=5000, seed=123):
     diff = e_mlp - e_lin
     N = len(diff)
     rng = np.random.default_rng(seed)
@@ -321,6 +321,46 @@ for station, (dates, y) in series.items():
             "X_tr_raw": X_tr, "Y_tr_raw": Y_tr, "mlp": mlp,
             "pred_cal": pred_cal, "Y_cal": Y_cal, "xm": xm, "xs": xs, "ym": ym, "ys": ys,
         }
+
+# ---------------------------------------------------------------------------
+# Real seasonal regime evaluation for H=1 (Buffalo and Boston)
+# ---------------------------------------------------------------------------
+seasonal_results = {}
+for station in ("Buffalo", "Boston"):
+    if station not in series:
+        continue
+    key = f"{station}_H1"
+    c = main_cache[key]
+    dates, _ = series[station]
+    n = len(dates)
+    n_tr, n_cal = int(0.70 * n), int(0.15 * n)
+    origin_idx = n_tr + n_cal + c["idx_te"]
+    target_dates = dates[origin_idx + 1]  # H = 1
+    months = target_dates.month
+    masks = {
+        "winter_DJF": np.isin(months, [12, 1, 2]),
+        "summer_JJA": np.isin(months, [6, 7, 8]),
+    }
+    q_global = conformal_q(np.abs(c["Y_cal"] - c["pred_cal"]), 0.10)
+    pred = c["pred_mlp"]
+    ytrue = c["Y_te"]
+
+    def seasonal_cov(mask, lower, upper):
+        if mask.sum() == 0:
+            return None
+        covered = (ytrue >= lower) & (ytrue <= upper)
+        k = int(covered[mask].sum())
+        nm = int(mask.sum())
+        return {"coverage": float(covered[mask].mean()),
+                "ci95_wilson": wilson_ci(k, nm), "n": nm}
+
+    seasonal_results[station] = {
+        season: {
+            "global": seasonal_cov(mask, pred - q_global, pred + q_global),
+            "rolling": seasonal_cov(mask, c["lower"], c["upper"]),
+        }
+        for season, mask in masks.items()
+    }
 
 # ---------------------------------------------------------------------------
 # Buffalo H=1 additional studies
@@ -556,6 +596,7 @@ results = {
         "definition": "interventional, background dataset, exact coalition enumeration for the MLP",
     },
     "regime_shift_synthetic": regime_shift,
+    "seasonal_regime_real_data": seasonal_results,
 }
 with open(os.path.join(HERE, "..", "results.json"), "w") as fh:
     json.dump(results, fh, indent=2)

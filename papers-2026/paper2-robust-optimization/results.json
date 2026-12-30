@@ -251,7 +251,7 @@
       ],
       "out_of_sample_expected_cost_mean": 429.6546928717659,
       "out_of_sample_expected_cost_std": 0.4686730596323905,
-      "mean_runtime_s": 0.007185575333248077
+      "mean_runtime_s": 0.0067936030000055325
     },
     {
       "S": 500,
@@ -262,7 +262,7 @@
       ],
       "out_of_sample_expected_cost_mean": 429.10230625437725,
       "out_of_sample_expected_cost_std": 0.16505266380323053,
-      "mean_runtime_s": 0.05949861333328954
+      "mean_runtime_s": 0.05672835366658546
     },
     {
       "S": 1000,
@@ -273,7 +273,7 @@
       ],
       "out_of_sample_expected_cost_mean": 429.0625758262233,
       "out_of_sample_expected_cost_std": 0.03835920321748915,
-      "mean_runtime_s": 0.12766703699996165
+      "mean_runtime_s": 0.13459817399992366
     },
     {
       "S": 2000,
@@ -284,7 +284,7 @@
       ],
       "out_of_sample_expected_cost_mean": 429.0216046432649,
       "out_of_sample_expected_cost_std": 0.029826829549942847,
-      "mean_runtime_s": 0.413622943666572
+      "mean_runtime_s": 0.42762786099986744
     },
     {
       "S": 5000,
@@ -295,7 +295,7 @@
       ],
       "out_of_sample_expected_cost_mean": 428.9917560162581,
       "out_of_sample_expected_cost_std": 0.01824590509824018,
-      "mean_runtime_s": 2.3636273166666797
+      "mean_runtime_s": 2.3364378483333894
     }
   ],
   "capacity_sensitivity": [
@@ -456,40 +456,40 @@
     {
       "products": 4,
       "scenarios": 500,
-      "saa_runtime_s": 0.05014259099971241,
-      "robust_runtime_s": 0.0016774959999565908,
+      "saa_runtime_s": 0.05169414100009817,
+      "robust_runtime_s": 0.001700321000043914,
       "saa_production_sum": 105.44486141474121,
       "capacity": 105.44486141474123
     },
     {
       "products": 8,
       "scenarios": 500,
-      "saa_runtime_s": 0.10553835400014577,
-      "robust_runtime_s": 0.0017345829996884277,
+      "saa_runtime_s": 0.10508853700002874,
+      "robust_runtime_s": 0.00172141900020506,
       "saa_production_sum": 153.51803940875288,
       "capacity": 153.51803940875288
     },
     {
       "products": 16,
       "scenarios": 500,
-      "saa_runtime_s": 0.33345500999985234,
-      "robust_runtime_s": 0.0019370230002095923,
+      "saa_runtime_s": 0.38507148500002586,
+      "robust_runtime_s": 0.0019343939998179849,
       "saa_production_sum": 351.8223995645337,
       "capacity": 351.8223995645337
     },
     {
       "products": 32,
       "scenarios": 500,
-      "saa_runtime_s": 1.2699988869999288,
-      "robust_runtime_s": 0.0028530540002975613,
+      "saa_runtime_s": 1.2754309840001952,
+      "robust_runtime_s": 0.0029639330000463815,
       "saa_production_sum": 661.6889840012062,
       "capacity": 661.6889840012062
     },
     {
       "products": 64,
       "scenarios": 500,
-      "saa_runtime_s": 4.9470908430002964,
-      "robust_runtime_s": 0.003296425999906205,
+      "saa_runtime_s": 4.78671810700007,
+      "robust_runtime_s": 0.003423484999984794,
       "saa_production_sum": 1433.601178158104,
       "capacity": 1433.6011781581044
     }

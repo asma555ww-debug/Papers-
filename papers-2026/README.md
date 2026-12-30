@@ -6,8 +6,8 @@ This folder contains three complete English manuscripts after a detailed scienti
 **Explainable Artificial Intelligence and Advanced Mathematical Modeling for Nonlinear Time Series Forecasting under Uncertainty**
 
 - `paper1.docx` — revised Word manuscript (21 references).
-- Real data: NOAA/GHCN-Daily daily wind speed (AWND, mph), 5000 days from 2011-04-25 to 2024-12-31 for Buffalo (USW00014733) and Boston (USW00014739), using the existing `windpaper/data/` CSV files.
-- **Data-quality rule:** New York (USW00094728) was excluded because its longest consecutive missing gap is 149 days. Stations are included only if missing fraction ≤ 5% and longest gap ≤ 7 days.
+- Real data: NOAA/GHCN-Daily daily wind speed (AWND, mph), using the existing `windpaper/data/` CSV files. Buffalo and Boston use 5000 complete days (2011-04-25 to 2024-12-31); New York uses the longest qualifying recent window of 1000 days (2022-04-07 to 2024-12-31) with 5 isolated missing values (max gap 2 days) interpolated.
+- **Data-quality rule:** select the longest recent window with missing fraction ≤ 5% and longest gap ≤ 7 days, trying 5000/4000/3000/2000/1500/1000-day windows; stations with no qualifying window are excluded.
 - Forecast indexing: at origin `t`, features `(y_t,...,y_{t-L+1})`, target `y_{t+H}`, with `H = 1, 7, 30` days and time-ordered 70/15/15 splits built inside each split.
 - Models: persistence, linear AR ridge, quadratic NARX ridge, and a one-hidden-layer tanh MLP.
 - Uncertainty: global split-conformal versus rolling-window conformal intervals, Wilson coverage intervals, and interval scores.
@@ -33,7 +33,7 @@ This folder contains three complete English manuscripts after a detailed scienti
 - Benchmarks: steady three-layer wall with interfacial resistances and heat generation, transient slab, and 2D circular inclusion.
 - Reports observed convergence orders, steady energy-balance residual, runtimes, interface-resistance sensitivity, inclusion radius/conductivity-ratio sensitivity, and Monte-Carlo parameter uncertainty.
 - Phases are isotropic with constant scalar properties; parameters are illustrative benchmark values. PINN and lattice Boltzmann methods are literature only.
-- `code/heat_composites.py`, `figs/steady_wall.png`, `figs/transient_slab.png`, `figs/inclusion_2d.png`, `figs/sensitivity_interface.png`, `figs/sensitivity_inclusion.png`, `results.json`.
+- `code/heat_composites.py`, `code/fem_inclusion.py` (independent P1 FEM check), `figs/steady_wall.png`, `figs/transient_slab.png`, `figs/transient_time_refinement.png`, `figs/inclusion_2d.png`, `figs/sensitivity_interface.png`, `figs/sensitivity_inclusion.png`, `figs/fem_inclusion.png`, `results.json`, `fem_results.json`.
 
 ## Reproduction
 
@@ -44,6 +44,7 @@ pip install -r requirements.txt
 cd paper1-xai-forecasting/code && python3 xai_forecasting.py
 cd ../../paper2-robust-optimization/code && python3 robust_vs_stochastic.py
 cd ../../paper3-heat-composites/code && python3 heat_composites.py
+cd ../../paper3-heat-composites/code && python3 fem_inclusion.py
 ```
 
 Each script rewrites its `results.json` and figures. Paper 1 reads the existing NOAA CSV files from `windpaper/data/`; no external data are downloaded.

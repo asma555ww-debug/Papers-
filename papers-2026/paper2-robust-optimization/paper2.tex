@@ -345,13 +345,17 @@ expected cost versus scenario count, with seed standard deviations.}
 
 The demand model uses illustrative independent uniform marginals, with
 only a copula sensitivity check; it is not estimated from real economic
-data. The study uses four products and does not implement a
-chance-constrained policy, although chance constraints are discussed in
-the literature {[}9{]}. Wasserstein DRO and chance-constrained policies
-are not implemented and are future work. CVaR is evaluated only at 95\%.
-Sensitivity studies cover capacity, penalties, correlation, and scaling,
-but not all parameters jointly. Runtimes are machine-specific; the exact
-environment is recorded in \texttt{papers-2026/README.md} and
+data. The study uses four products. A chance-constrained service policy
+was analyzed but is \textbf{non-binding or infeasible at \(B=100\)}: SAA
+already saturates capacity, so aggregate production lower bounds do not
+change the solution, while higher per-product service quantiles exceed
+capacity. Therefore no chance-constrained policy is claimed; a
+meaningful service constraint requires increasing capacity or changing
+the objective. Chance constraints are discussed in the literature
+{[}9{]}. Wasserstein DRO is also future work. CVaR is evaluated only at
+95\%. Sensitivity studies cover capacity, penalties, correlation, and
+scaling, but not all parameters jointly. Runtimes are machine-specific;
+the exact environment is recorded in \texttt{papers-2026/README.md} and
 \texttt{requirements.txt}. Some references were verified through
 publisher/index listings and require manual checking before journal
 submission.

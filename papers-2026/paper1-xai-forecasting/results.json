@@ -10,6 +10,7 @@
       "station_rows_used": 5000,
       "start": "2011-04-25",
       "end": "2024-12-31",
+      "window_days_used": 5000,
       "missing_daily_values": 0,
       "days_in_window": 5000,
       "missing_fraction": 0.0,
@@ -23,6 +24,7 @@
       "station_rows_used": 5000,
       "start": "2011-04-25",
       "end": "2024-12-31",
+      "window_days_used": 5000,
       "missing_daily_values": 0,
       "days_in_window": 5000,
       "missing_fraction": 0.0,
@@ -33,16 +35,17 @@
     },
     "New York": {
       "file": "awnd_USW00094728.csv",
-      "station_rows_used": 5000,
-      "start": "2011-04-25",
+      "station_rows_used": 1000,
+      "start": "2022-04-07",
       "end": "2024-12-31",
-      "missing_daily_values": 230,
-      "days_in_window": 5000,
-      "missing_fraction": 0.046,
-      "max_consecutive_missing_days": 149,
-      "included": false,
+      "window_days_used": 1000,
+      "missing_daily_values": 5,
+      "days_in_window": 1000,
+      "missing_fraction": 0.005,
+      "max_consecutive_missing_days": 2,
+      "included": true,
       "units": "mph",
-      "exclusion_reason": "longest missing gap 149 days > 7; excluded"
+      "exclusion_reason": null
     }
   },
   "forecast_indexing": "at origin t: x_t=(y_t,...,y_{t-L+1}), target y_{t+H}",
@@ -328,6 +331,147 @@
         "method": "rolling conformal (W=365)"
       },
       "test_samples": 718
+    },
+    "New York_H1": {
+      "point_metrics": {
+        "Linear AR": {
+          "MSE": 0.5949644159930673,
+          "MAE": 0.6091250859738931,
+          "RMSE": 0.7713393649964114
+        },
+        "Quadratic NARX": {
+          "MSE": 0.598457803540318,
+          "MAE": 0.6040843040067306,
+          "RMSE": 0.7736005452042533
+        },
+        "MLP": {
+          "MSE": 0.6094365520500639,
+          "MAE": 0.6131842500686533,
+          "RMSE": 0.7806641736688471
+        },
+        "Persistence": {
+          "MSE": 0.7719727891156463,
+          "MAE": 0.6911564625850339,
+          "RMSE": 0.8786198205797808
+        }
+      },
+      "conformal_global": {
+        "coverage": 0.9183673469387755,
+        "coverage_ci95_wilson": [
+          0.862736754375693,
+          0.9526881681920867
+        ],
+        "mean_width": 2.7226019574005527,
+        "mean_interval_score": 3.3134619227952933,
+        "q_mean": 1.3613009787002763,
+        "method": "global split-conformal"
+      },
+      "conformal_rolling": {
+        "coverage": 0.9115646258503401,
+        "coverage_ci95_wilson": [
+          0.8545755913443044,
+          0.9475903893931049
+        ],
+        "mean_width": 2.6530342069541235,
+        "mean_interval_score": 3.311183747900757,
+        "q_mean": 1.3265171034770618,
+        "method": "rolling conformal (W=365)"
+      },
+      "test_samples": 147
+    },
+    "New York_H7": {
+      "point_metrics": {
+        "Linear AR": {
+          "MSE": 0.7696982297341509,
+          "MAE": 0.6934932273807283,
+          "RMSE": 0.8773244723214729
+        },
+        "Quadratic NARX": {
+          "MSE": 0.8086197486924335,
+          "MAE": 0.7139569351460479,
+          "RMSE": 0.8992328667772511
+        },
+        "MLP": {
+          "MSE": 0.8060124365926583,
+          "MAE": 0.7089836055501483,
+          "RMSE": 0.8977819538132065
+        },
+        "Persistence": {
+          "MSE": 1.4251063829787234,
+          "MAE": 0.9262411347517728,
+          "RMSE": 1.1937781967261436
+        }
+      },
+      "conformal_global": {
+        "coverage": 0.900709219858156,
+        "coverage_ci95_wilson": [
+          0.8402321307958763,
+          0.939930474422514
+        ],
+        "mean_width": 3.046635986725508,
+        "mean_interval_score": 3.7282083515325932,
+        "q_mean": 1.523317993362754,
+        "method": "global split-conformal"
+      },
+      "conformal_rolling": {
+        "coverage": 0.8865248226950354,
+        "coverage_ci95_wilson": [
+          0.8236114617593251,
+          0.9289347680531044
+        ],
+        "mean_width": 3.0290711865396838,
+        "mean_interval_score": 3.746616455902203,
+        "q_mean": 1.5145355932698419,
+        "method": "rolling conformal (W=365)"
+      },
+      "test_samples": 141
+    },
+    "New York_H30": {
+      "point_metrics": {
+        "Linear AR": {
+          "MSE": 0.8657869265654835,
+          "MAE": 0.73435282914988,
+          "RMSE": 0.9304767200556301
+        },
+        "Quadratic NARX": {
+          "MSE": 0.9103355129729161,
+          "MAE": 0.7550323437450417,
+          "RMSE": 0.954115041791563
+        },
+        "MLP": {
+          "MSE": 0.9573277493746545,
+          "MAE": 0.7708770737095355,
+          "RMSE": 0.9784312696222737
+        },
+        "Persistence": {
+          "MSE": 1.4793220338983053,
+          "MAE": 1.0016949152542374,
+          "RMSE": 1.2162738317904835
+        }
+      },
+      "conformal_global": {
+        "coverage": 0.8220338983050848,
+        "coverage_ci95_wilson": [
+          0.7432095996681496,
+          0.880551086337287
+        ],
+        "mean_width": 2.759070830300559,
+        "mean_interval_score": 4.309322307929572,
+        "q_mean": 1.3795354151502794,
+        "method": "global split-conformal"
+      },
+      "conformal_rolling": {
+        "coverage": 0.8305084745762712,
+        "coverage_ci95_wilson": [
+          0.7526576836199572,
+          0.8875177572803592
+        ],
+        "mean_width": 2.8794542832875796,
+        "mean_interval_score": 4.21065846007836,
+        "q_mean": 1.4397271416437898,
+        "method": "rolling conformal (W=365)"
+      },
+      "test_samples": 118
     }
   },
   "buffalo_H1_multi_seed": [
@@ -463,6 +607,11 @@
         0.3866326861226515,
         0.0695851970773071,
         0.08158474038879016
+      ],
+      "New York": [
+        0.37040994689619977,
+        0.030571489200369346,
+        0.09349567616132624
       ]
     },
     "lag_spearman_correlation": [
@@ -565,6 +714,44 @@
             0.9915145095821637
           ],
           "n": 184
+        }
+      }
+    },
+    "New York": {
+      "winter_DJF": {
+        "global": {
+          "coverage": 0.9032258064516129,
+          "ci95_wilson": [
+            0.7509971000182295,
+            0.966535963905356
+          ],
+          "n": 31
+        },
+        "rolling": {
+          "coverage": 0.9032258064516129,
+          "ci95_wilson": [
+            0.7509971000182295,
+            0.966535963905356
+          ],
+          "n": 31
+        }
+      },
+      "summer_JJA": {
+        "global": {
+          "coverage": 0.96,
+          "ci95_wilson": [
+            0.8045552759497747,
+            0.9929039496133008
+          ],
+          "n": 25
+        },
+        "rolling": {
+          "coverage": 0.96,
+          "ci95_wilson": [
+            0.8045552759497747,
+            0.9929039496133008
+          ],
+          "n": 25
         }
       }
     }

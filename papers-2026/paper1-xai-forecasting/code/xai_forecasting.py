@@ -47,21 +47,34 @@ STATIONS = {
 
 
 def load_station(filename):
+    """Select the longest recent daily window satisfying the quality rule.
+
+    Quality rule: missing fraction <= 5% and longest consecutive missing gap <= 7 days.
+    Candidate windows are tried from longest to shortest; if none qualifies, return None.
+    """
     df = pd.read_csv(os.path.join(DATA_DIR, filename))
     df["DATE"] = pd.to_datetime(df["DATE"])
     df["AWND"] = pd.to_numeric(df["AWND"], errors="coerce")
     df = df.set_index("DATE").sort_index()
-    df = df[~df.index.duplicated(keep="first")].asfreq("D").tail(5000)
-    n_missing = int(df["AWND"].isna().sum())
-    n_days = int(len(df))
-    miss = df["AWND"].isna().to_numpy()
-    max_run = run = 0
-    for v in miss:
-        run = run + 1 if v else 0
-        max_run = max(max_run, run)
-    df["AWND"] = df["AWND"].interpolate(method="time", limit_direction="both")
-    df = df.dropna()
-    return df.index, df["AWND"].to_numpy(float), n_missing, n_days, int(max_run)
+    df = df[~df.index.duplicated(keep="first")].asfreq("D")
+    for tail in (5000, 4000, 3000, 2000, 1500, 1000):
+        d = df.tail(tail)
+        n_days = int(len(d))
+        if n_days == 0:
+            continue
+        miss = d["AWND"].isna().to_numpy()
+        n_missing = int(miss.sum())
+        max_run = run = 0
+        for v in miss:
+            run = run + 1 if v else 0
+            max_run = max(max_run, run)
+        missing_fraction = n_missing / n_days
+        if missing_fraction <= 0.05 and max_run <= 7:
+            d = d.copy()
+            d["AWND"] = d["AWND"].interpolate(method="time", limit_direction="both")
+            d = d.dropna()
+            return d.index, d["AWND"].to_numpy(float), n_missing, n_days, int(max_run), int(tail)
+    return None
 
 
 def make_samples(y, H, L):
@@ -265,25 +278,26 @@ data_info = {}
 series = {}
 included_stations = []
 for name, filename in STATIONS.items():
-    dates, y, n_missing, n_days, max_run = load_station(filename)
-    missing_fraction = n_missing / n_days if n_days else 1.0
-    included = (missing_fraction <= 0.05) and (max_run <= 7)
-    reason = None
-    if missing_fraction > 0.05:
-        reason = "missing fraction > 5%; excluded"
-    elif max_run > 7:
-        reason = f"longest missing gap {max_run} days > 7; excluded"
+    res = load_station(filename)
+    if res is None:
+        data_info[name] = {
+            "file": filename, "included": False, "units": "mph",
+            "exclusion_reason": "no recent window satisfying missing<=5% and max gap<=7 days",
+        }
+        continue
+    dates, y, n_missing, n_days, max_run, tail_used = res
+    missing_fraction = n_missing / n_days
     data_info[name] = {
         "file": filename, "station_rows_used": int(len(y)),
         "start": str(dates[0].date()), "end": str(dates[-1].date()),
+        "window_days_used": int(tail_used),
         "missing_daily_values": n_missing, "days_in_window": n_days,
         "missing_fraction": missing_fraction,
         "max_consecutive_missing_days": max_run,
-        "included": included, "units": "mph", "exclusion_reason": reason,
+        "included": True, "units": "mph", "exclusion_reason": None,
     }
-    if included:
-        series[name] = (dates, y)
-        included_stations.append(name)
+    series[name] = (dates, y)
+    included_stations.append(name)
 
 # ---------------------------------------------------------------------------
 # Main experiment: 3 stations x 3 horizons
@@ -326,9 +340,7 @@ for station, (dates, y) in series.items():
 # Real seasonal regime evaluation for H=1 (Buffalo and Boston)
 # ---------------------------------------------------------------------------
 seasonal_results = {}
-for station in ("Buffalo", "Boston"):
-    if station not in series:
-        continue
+for station in included_stations:
     key = f"{station}_H1"
     c = main_cache[key]
     dates, _ = series[station]
